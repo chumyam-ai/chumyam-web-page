@@ -1,0 +1,1473 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>自然三上 Ch4 靜電｜自然與資訊教學資源網</title>
+  <style>
+    /* 與首頁完全一致的設計系統 CSS 變數 */
+    :root {
+      --bg-top: #ffe4ec;
+      --bg-bottom: #ffffff;
+      --text-main: #4a2a35;
+      --text-muted: #7a4b5c;
+      --primary: #e86a8a;
+      --secondary: #d65c7a;
+      --card-bg: rgba(255, 255, 255, 0.95);
+      --card-border: #f7c6d4;
+      --soft-bg: #fff9fb;
+      --highlight-yellow: #fef08a;
+      --highlight-green: #bbf7d0;
+      --pos-color: #ef4444;
+      --neg-color: #2563eb;
+      --ok-color: #15803d;
+      --ok-bg: #dcfce7;
+      --err-color: #b91c1c;
+      --err-bg: #fee2e2;
+      --radius-lg: 20px;
+      --radius-md: 14px;
+    }
+
+    body.theme-yellow {
+      --bg-top: #fff9db;
+      --text-main: #5c4a1d;
+      --text-muted: #7d6731;
+      --primary: #c9a227;
+      --secondary: #a88b1f;
+      --card-border: #f0df9c;
+      --soft-bg: #fffdf2;
+    }
+
+    body.theme-orange {
+      --bg-top: #fff0e0;
+      --text-main: #5a3520;
+      --text-muted: #825338;
+      --primary: #f28c38;
+      --secondary: #d8732f;
+      --card-border: #f5cba7;
+      --soft-bg: #fff9f2;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      margin: 0;
+      font-family: "Microsoft JhengHei", "Noto Sans TC", sans-serif;
+      background: linear-gradient(180deg, var(--bg-top) 0%, var(--bg-bottom) 100%);
+      color: var(--text-main);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: flex-start;
+      padding: 20px 20px 100px 20px;
+      overflow-y: auto;
+      position: relative;
+      transition: background 0.3s ease, color 0.3s ease;
+    }
+
+    /* 背景隨風飄動的綠葉與小花特效 */
+    .falling-container {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 0;
+      overflow: hidden;
+    }
+
+    .leaf, .flower {
+      position: absolute;
+      display: inline-block;
+      animation: fall linear infinite;
+    }
+
+    @keyframes fall {
+      0% { transform: translateY(-20px) translateX(0) rotate(0deg); opacity: 0.7; }
+      100% { transform: translateY(105vh) translateX(70px) rotate(360deg); opacity: 0.3; }
+    }
+
+    .container {
+      width: 100%;
+      max-width: 1120px;
+      z-index: 1;
+    }
+
+    /* 頂部控制列 */
+    .top-controls {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      background: var(--card-bg);
+      border: 1px solid var(--card-border);
+      border-radius: 16px;
+      padding: 10px 18px;
+      margin-bottom: 18px;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+    }
+
+    .control-group {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.95rem;
+      font-weight: bold;
+    }
+
+    .home-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      text-decoration: none;
+      background: var(--primary);
+      color: #ffffff;
+      padding: 6px 14px;
+      border-radius: 999px;
+      font-size: 0.92rem;
+      font-weight: bold;
+      transition: background 0.2s;
+    }
+
+    .home-link:hover {
+      background: var(--secondary);
+    }
+
+    .ctrl-btn {
+      border: 1px solid var(--card-border);
+      background: #fff;
+      color: var(--text-main);
+      padding: 5px 12px;
+      border-radius: 999px;
+      cursor: pointer;
+      font-size: 0.9rem;
+      font-weight: bold;
+      transition: all 0.2s;
+    }
+
+    .ctrl-btn:hover, .ctrl-btn.active {
+      background: var(--primary);
+      color: #fff;
+      border-color: var(--primary);
+    }
+
+    /* 頁首 */
+    header {
+      text-align: center;
+      padding: 32px 24px 26px;
+      background: var(--card-bg);
+      border: 1px solid var(--card-border);
+      border-radius: var(--radius-lg);
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.06);
+      margin-bottom: 22px;
+    }
+
+    .chapter-badge {
+      display: inline-block;
+      background: var(--bg-top);
+      color: var(--secondary);
+      font-weight: bold;
+      padding: 4px 14px;
+      border-radius: 999px;
+      font-size: 0.92rem;
+      margin-bottom: 10px;
+    }
+
+    h1 {
+      color: var(--primary);
+      margin: 0 0 10px;
+      font-size: clamp(1.75rem, 3.2vw, 2.4rem);
+    }
+
+    header p {
+      font-size: clamp(1.02rem, 1.8vw, 1.18rem);
+      margin: 0 auto;
+      max-width: 780px;
+      line-height: 1.75;
+    }
+
+    /* 頁內導覽列 */
+    nav {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 10px;
+      margin-bottom: 26px;
+      position: sticky;
+      top: 10px;
+      z-index: 10;
+      padding: 8px;
+      background: rgba(255, 255, 255, 0.85);
+      backdrop-filter: blur(8px);
+      border-radius: 999px;
+      border: 1px solid var(--card-border);
+      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.05);
+    }
+
+    nav a {
+      text-decoration: none;
+      background: #ffffff;
+      color: var(--secondary);
+      border: 2px solid var(--primary);
+      padding: 7px 16px;
+      border-radius: 999px;
+      font-weight: bold;
+      font-size: 0.96rem;
+      transition: all 0.2s ease;
+    }
+
+    nav a:hover {
+      background: var(--primary);
+      color: #ffffff;
+    }
+
+    /* 內容卡片區塊 */
+    .section-card {
+      background: var(--card-bg);
+      border: 1px solid var(--card-border);
+      border-radius: var(--radius-lg);
+      padding: 26px 28px;
+      margin-bottom: 26px;
+      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.05);
+      scroll-margin-top: 84px;
+    }
+
+    h2 {
+      color: var(--secondary);
+      margin: 0 0 14px;
+      border-left: 6px solid var(--primary);
+      padding-left: 12px;
+      font-size: clamp(1.3rem, 2.2vw, 1.65rem);
+    }
+
+    h3 {
+      color: var(--secondary);
+      margin: 18px 0 10px;
+      font-size: 1.2rem;
+    }
+
+    p, li {
+      font-size: 1.05rem;
+      line-height: 1.8;
+    }
+
+    ul {
+      padding-left: 22px;
+      margin: 8px 0 14px;
+    }
+
+    /* 螢光筆與動態箭頭 */
+    .highlight {
+      background-color: var(--highlight-yellow);
+      padding: 2px 7px;
+      border-radius: 6px;
+      font-weight: bold;
+    }
+
+    .highlight-green {
+      background-color: var(--highlight-green);
+      padding: 2px 7px;
+      border-radius: 6px;
+      font-weight: bold;
+    }
+
+    .pos-text {
+      color: var(--pos-color);
+      font-weight: bold;
+    }
+
+    .neg-text {
+      color: var(--neg-color);
+      font-weight: bold;
+    }
+
+    .arrow-anim {
+      display: inline-block;
+      color: #10b981;
+      animation: pushArrow 1.5s infinite ease-in-out;
+      font-weight: bold;
+    }
+
+    @keyframes pushArrow {
+      0% { transform: translateX(0); opacity: 0.5; }
+      50% { transform: translateX(6px); opacity: 1; }
+      100% { transform: translateX(0); opacity: 0.5; }
+    }
+
+    /* 重點提示框 */
+    .key-box {
+      background: var(--soft-bg);
+      border: 1px solid var(--card-border);
+      border-left: 5px solid var(--primary);
+      border-radius: var(--radius-md);
+      padding: 16px 20px;
+      margin: 14px 0;
+    }
+
+    .two-col {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(290px, 1fr));
+      gap: 16px;
+      margin: 14px 0;
+    }
+
+    .mini-card {
+      background: #ffffff;
+      border: 1px solid var(--card-border);
+      border-radius: var(--radius-md);
+      padding: 18px;
+    }
+
+    /* 響應式表格 */
+    .table-wrap {
+      width: 100%;
+      overflow-x: auto;
+      margin: 16px 0;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--card-border);
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      min-width: 560px;
+      background: #ffffff;
+    }
+
+    th, td {
+      padding: 12px 14px;
+      border-bottom: 1px solid var(--card-border);
+      text-align: left;
+      font-size: 1rem;
+      line-height: 1.65;
+    }
+
+    th {
+      background: var(--bg-top);
+      color: var(--secondary);
+      font-weight: bold;
+    }
+
+    tr:last-child td {
+      border-bottom: none;
+    }
+
+    /* 互動模擬器容器 */
+    .sim-box {
+      background: #ffffff;
+      border: 2px dashed var(--primary);
+      border-radius: var(--radius-md);
+      padding: 20px;
+      margin-top: 18px;
+    }
+
+    .sim-title {
+      font-weight: bold;
+      color: var(--primary);
+      font-size: 1.12rem;
+      margin: 0 0 12px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .sim-controls {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 14px;
+      align-items: center;
+    }
+
+    .action-btn {
+      background: var(--primary);
+      color: #ffffff;
+      border: none;
+      padding: 9px 18px;
+      border-radius: 10px;
+      font-size: 0.98rem;
+      font-weight: bold;
+      cursor: pointer;
+      transition: background 0.2s, transform 0.1s;
+    }
+
+    .action-btn:hover {
+      background: var(--secondary);
+    }
+
+    .action-btn:active {
+      transform: scale(0.98);
+    }
+
+    .action-btn.outline {
+      background: #ffffff;
+      color: var(--secondary);
+      border: 2px solid var(--primary);
+    }
+
+    .action-btn.outline:hover, .action-btn.outline.active {
+      background: var(--primary);
+      color: #ffffff;
+    }
+
+    .sim-stage {
+      background: #fafafa;
+      border: 1px solid #e5e7eb;
+      border-radius: 12px;
+      padding: 16px;
+      text-align: center;
+    }
+
+    .sim-stage svg {
+      max-width: 100%;
+      height: auto;
+    }
+
+    .sim-status {
+      margin-top: 12px;
+      padding: 12px 16px;
+      border-radius: 10px;
+      background: var(--soft-bg);
+      border: 1px solid var(--card-border);
+      font-size: 1rem;
+      line-height: 1.65;
+      text-align: left;
+    }
+
+    /* 公式展示 */
+    .formula-box {
+      text-align: center;
+      background: var(--soft-bg);
+      border: 2px solid var(--card-border);
+      border-radius: 14px;
+      padding: 18px;
+      margin: 14px 0;
+      font-size: 1.4rem;
+      font-weight: bold;
+      color: var(--secondary);
+    }
+
+    .slider-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 14px;
+      margin-bottom: 16px;
+    }
+
+    .slider-item {
+      background: var(--soft-bg);
+      padding: 12px 14px;
+      border-radius: 12px;
+      border: 1px solid var(--card-border);
+    }
+
+    .slider-item label {
+      display: flex;
+      justify-content: space-between;
+      font-weight: bold;
+      font-size: 0.96rem;
+      margin-bottom: 6px;
+    }
+
+    .slider-item input[type="range"] {
+      width: 100%;
+      accent-color: var(--primary);
+    }
+
+    /* 隨堂測驗樣式 */
+    .quiz-header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      background: var(--soft-bg);
+      border: 1px solid var(--card-border);
+      border-radius: 14px;
+      padding: 14px 18px;
+      margin-bottom: 18px;
+    }
+
+    .score-pill {
+      font-size: 1.08rem;
+      font-weight: bold;
+      color: var(--secondary);
+    }
+
+    .quiz-item {
+      background: #ffffff;
+      border: 1px solid var(--card-border);
+      border-radius: 14px;
+      padding: 18px 20px;
+      margin-bottom: 14px;
+    }
+
+    .quiz-q {
+      font-weight: bold;
+      margin: 0 0 12px;
+      font-size: 1.08rem;
+      line-height: 1.65;
+    }
+
+    .quiz-options {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 10px;
+    }
+
+    .opt-btn {
+      text-align: left;
+      padding: 11px 14px;
+      border-radius: 10px;
+      border: 1.5px solid var(--card-border);
+      background: #ffffff;
+      color: var(--text-main);
+      font-size: 1rem;
+      cursor: pointer;
+      transition: all 0.18s;
+      font-family: inherit;
+    }
+
+    .opt-btn:hover:not(:disabled) {
+      border-color: var(--primary);
+      background: var(--soft-bg);
+    }
+
+    .opt-btn.correct {
+      background: var(--ok-bg);
+      border-color: var(--ok-color);
+      color: var(--ok-color);
+      font-weight: bold;
+    }
+
+    .opt-btn.wrong {
+      background: var(--err-bg);
+      border-color: var(--err-color);
+      color: var(--err-color);
+      font-weight: bold;
+    }
+
+    .quiz-feedback {
+      margin-top: 10px;
+      padding: 10px 14px;
+      border-radius: 10px;
+      font-size: 0.96rem;
+      line-height: 1.6;
+      display: none;
+    }
+
+    .quiz-feedback.show {
+      display: block;
+    }
+
+    .quiz-feedback.ok {
+      background: var(--ok-bg);
+      color: var(--ok-color);
+    }
+
+    .quiz-feedback.err {
+      background: var(--err-bg);
+      color: var(--err-color);
+    }
+
+    /* 投影大字模式（響應式安全放大） */
+    body.large-text p,
+    body.large-text li,
+    body.large-text .sim-status,
+    body.large-text .quiz-q,
+    body.large-text .opt-btn,
+    body.large-text .quiz-feedback {
+      font-size: 1.38rem;
+      line-height: 1.75;
+    }
+
+    body.large-text th,
+    body.large-text td {
+      font-size: 1.28rem;
+    }
+
+    body.large-text h2 {
+      font-size: 1.85rem;
+    }
+
+    body.large-text h3 {
+      font-size: 1.48rem;
+    }
+
+    footer {
+      text-align: center;
+      color: var(--text-muted);
+      font-size: 0.95rem;
+      margin-top: 16px;
+    }
+
+    @media (max-width: 640px) {
+      nav {
+        position: static;
+        border-radius: 16px;
+      }
+      .section-card {
+        padding: 20px 16px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="falling-container" id="fallingContainer"></div>
+
+  <div class="container">
+    <!-- 頂部控制列 -->
+    <div class="top-controls">
+      <div class="control-group">
+        <a class="home-link" href="../index.html">⬅ 返回首頁</a>
+      </div>
+      <div class="control-group">
+        <span>🎨 主題：</span>
+        <button class="ctrl-btn active" data-theme="pink" onclick="setTheme('pink')">粉紅</button>
+        <button class="ctrl-btn" data-theme="yellow" onclick="setTheme('yellow')">淡黃</button>
+        <button class="ctrl-btn" data-theme="orange" onclick="setTheme('orange')">淡橘</button>
+      </div>
+      <div class="control-group">
+        <button class="ctrl-btn" id="fontToggleBtn" onclick="toggleLargeText()">🔍 切換投影大字模式</button>
+      </div>
+    </div>
+
+    <!-- 單元標題 -->
+    <header>
+      <span class="chapter-badge">國中自然（三上）Ch4</span>
+      <h1>⚡ 靜電現象與庫侖定律</h1>
+      <p>
+        認識 <span class="highlight">摩擦起電</span>、<span class="highlight-green">靜電感應與感應起電</span>、
+        基本電荷電量與 <span class="highlight">庫侖定律</span>，並透過互動模擬器與隨堂測驗檢核觀念！
+      </p>
+    </header>
+
+    <!-- 頁內導覽 -->
+    <nav>
+      <a href="#friction">1. 摩擦起電</a>
+      <a href="#induction">2. 靜電感應與起電</a>
+      <a href="#coulomb">3. 電量與庫侖定律</a>
+      <a href="#life">4. 生活應用與延伸</a>
+      <a href="#quiz">5. 隨堂互動測驗 (18題)</a>
+    </nav>
+
+    <!-- 一、摩擦起電 -->
+    <section class="section-card" id="friction">
+      <h2>一、摩擦起電與電荷基本觀念</h2>
+      <div class="key-box">
+        <p style="margin:0;">
+          <strong>核心原理：</strong>兩個不同材質的<span class="highlight">絕緣體</span>互相摩擦時，
+          真正發生轉移的是原子外圍的 <span class="neg-text">電子（e⁻）</span>（質子位於原子核內，<strong>不會移動</strong>）。
+          <br>
+          <span class="arrow-anim">➔</span> 容易失去電子的物體帶 <span class="pos-text">正電（+）</span>；容易得到電子的物體帶 <span class="neg-text">負電（−）</span>。
+          <br>
+          <span class="arrow-anim">➔</span> <strong>電荷守恆：</strong>摩擦起電後，兩物體所帶的<span class="highlight-green">電量相等、電性相反</span>，整體總電量維持不變。
+        </p>
+      </div>
+
+      <ul>
+        <li><strong>正負電的命名：</strong>由科學家 <strong>富蘭克林（Benjamin Franklin）</strong> 提出正電與負電的概念，用來解釋摩擦起電現象。</li>
+        <li><strong>靜電力交互作用規則：</strong><span class="highlight">同性電相斥、異性電相吸</span>（正電與負電互相吸引；同為正電或同為負電則互相排斥）。</li>
+      </ul>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>摩擦組合</th>
+              <th>電子轉移方向</th>
+              <th>失去電子（帶正電 +）</th>
+              <th>得到電子（帶負電 −）</th>
+              <th>靠近時的作用力</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>塑膠棒 × 毛皮</strong></td>
+              <td>毛皮 <span class="arrow-anim">➔</span> 塑膠棒</td>
+              <td><span class="pos-text">毛皮（+）</span></td>
+              <td><span class="neg-text">塑膠棒（−）</span></td>
+              <td>異性電相吸</td>
+            </tr>
+            <tr>
+              <td><strong>玻璃棒 × 絲絹</strong></td>
+              <td>玻璃棒 <span class="arrow-anim">➔</span> 絲絹</td>
+              <td><span class="pos-text">玻璃棒（+）</span></td>
+              <td><span class="neg-text">絲絹（−）</span></td>
+              <td>異性電相吸</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <!-- 互動模擬器 1：摩擦起電 -->
+      <div class="sim-box">
+        <div class="sim-title">🧪 互動模擬 1：摩擦起電與電子轉移觀察器</div>
+        <div class="sim-controls">
+          <button class="action-btn outline active" id="pairPlasticBtn" onclick="selectFrictionPair('plastic')">組合 A：塑膠棒 × 毛皮</button>
+          <button class="action-btn outline" id="pairGlassBtn" onclick="selectFrictionPair('glass')">組合 B：玻璃棒 × 絲絹</button>
+          <button class="action-btn" onclick="doFriction()">⚡ 執行摩擦起電</button>
+          <button class="action-btn outline" onclick="resetFriction()">↺ 恢復電中性</button>
+        </div>
+        <div class="sim-stage">
+          <svg id="frictionSvg" viewBox="0 0 680 210" width="680" height="210" aria-label="摩擦起電模擬圖">
+            <!-- 左物體 -->
+            <rect id="leftObj" x="45" y="45" width="210" height="110" rx="18" fill="#fef3c7" stroke="#d97706" stroke-width="3"></rect>
+            <text id="leftTitle" x="150" y="34" text-anchor="middle" font-size="18" font-weight="bold" fill="#4a2a35">毛皮</text>
+            <g id="leftCharges"></g>
+
+            <!-- 中間箭頭 -->
+            <g id="transferArrow" opacity="0.25">
+              <line id="arrowLine" x1="275" y1="100" x2="405" y2="100" stroke="#2563eb" stroke-width="5" stroke-dasharray="8 6"></line>
+              <polygon id="arrowHead" points="405,100 390,90 390,110" fill="#2563eb"></polygon>
+              <text id="arrowLabel" x="340" y="82" text-anchor="middle" font-size="15" font-weight="bold" fill="#2563eb">電子 (e⁻) 移動</text>
+            </g>
+
+            <!-- 右物體 -->
+            <rect id="rightObj" x="425" y="45" width="210" height="110" rx="18" fill="#e0e7ff" stroke="#4f46e5" stroke-width="3"></rect>
+            <text id="rightTitle" x="530" y="34" text-anchor="middle" font-size="18" font-weight="bold" fill="#4a2a35">塑膠棒</text>
+            <g id="rightCharges"></g>
+
+            <!-- 下方淨電荷標示 -->
+            <text id="leftNet" x="150" y="185" text-anchor="middle" font-size="16" font-weight="bold" fill="#374151">電中性（+4 / −4）</text>
+            <text id="rightNet" x="530" y="185" text-anchor="middle" font-size="16" font-weight="bold" fill="#374151">電中性（+4 / −4）</text>
+          </svg>
+          <div class="sim-status" id="frictionStatus">
+            目前兩物體皆為<strong>電中性</strong>（正、負電荷數量相等）。請點擊上方「<strong>⚡ 執行摩擦起電</strong>」觀察電子移動方向！
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 二、導體、靜電感應與感應起電 -->
+    <section class="section-card" id="induction">
+      <h2>二、導體與絕緣體、靜電感應與感應起電</h2>
+      <div class="two-col">
+        <div class="mini-card">
+          <h3>🔌 導體（如金屬：銅、鐵、鋁）</h3>
+          <p>內部具有可以自由移動的<span class="highlight">自由電子</span>，容易導電，也容易因帶電體靠近而產生<strong>靜電感應</strong>。</p>
+        </div>
+        <div class="mini-card">
+          <h3>🧤 絕緣體（如塑膠、玻璃、毛皮、橡膠）</h3>
+          <p>電子被原子核束縛得較緊、不易自由移動，摩擦後的電荷不易散失，因此<strong>適合用來摩擦起電</strong>。</p>
+        </div>
+      </div>
+
+      <div class="key-box">
+        <p style="margin:0;">
+          <strong>✨ 靜電感應 vs. 感應起電的關鍵差別：</strong><br>
+          1. <strong>靜電感應：</strong>帶電體靠近導體（<strong>不接觸</strong>），使導體內的電子重新分布，近端感應出<span class="highlight">異性電</span>、遠端感應出<span class="highlight">同性電</span>；但導體總電量仍為零，<strong>還沒有真正帶電</strong>（帶電體移開後即恢復原狀）。<br>
+          2. <strong>感應起電：</strong>在靜電感應的狀態下加上「<strong>接地（手指碰觸）→ 移開手指 → 移開帶電體</strong>」步驟，使導體留下淨電荷，最終帶與原帶電體<span class="highlight-green">相反電性</span>的電。
+        </p>
+      </div>
+
+      <!-- 互動模擬器 2：感應起電四步驟 -->
+      <div class="sim-box">
+        <div class="sim-title">🧭 互動模擬 2：感應起電四步驟演示（觀察電子流向）</div>
+        <div class="sim-controls">
+          <button class="action-btn outline active" id="indNegRodBtn" onclick="setInductionRod('neg')">帶負電棒 (−) 靠近</button>
+          <button class="action-btn outline" id="indPosRodBtn" onclick="setInductionRod('pos')">帶正電棒 (+) 靠近</button>
+        </div>
+        <div class="sim-controls">
+          <button class="action-btn outline active" data-step="0" onclick="setInductionStep(0)">步驟 0：初始電中性</button>
+          <button class="action-btn outline" data-step="1" onclick="setInductionStep(1)">步驟 1：帶電棒靠近（靜電感應）</button>
+          <button class="action-btn outline" data-step="2" onclick="setInductionStep(2)">步驟 2：手指接地</button>
+          <button class="action-btn outline" data-step="3" onclick="setInductionStep(3)">步驟 3：移開手指</button>
+          <button class="action-btn outline" data-step="4" onclick="setInductionStep(4)">步驟 4：移開帶電棒</button>
+        </div>
+        <div class="sim-stage">
+          <svg id="inductionSvg" viewBox="0 0 680 230" width="680" height="230" aria-label="感應起電步驟模擬圖">
+            <!-- 帶電棒 -->
+            <g id="indRodGroup">
+              <rect x="45" y="75" width="145" height="44" rx="10" fill="#dbeafe" stroke="#2563eb" stroke-width="3"></rect>
+              <text id="indRodText" x="117" y="103" text-anchor="middle" font-size="18" font-weight="bold" fill="#2563eb">− − − −</text>
+              <text id="indRodLabel" x="117" y="64" text-anchor="middle" font-size="15" font-weight="bold" fill="#2563eb">帶負電塑膠棒</text>
+            </g>
+
+            <!-- 絕緣支架與金屬球 -->
+            <rect x="368" y="162" width="16" height="48" fill="#9ca3af" rx="4"></rect>
+            <rect x="336" y="205" width="80" height="12" fill="#6b7280" rx="4"></rect>
+            <circle cx="376" cy="100" r="64" fill="#f3f4f6" stroke="#4b5563" stroke-width="3"></circle>
+            <text x="376" y="25" text-anchor="middle" font-size="16" font-weight="bold" fill="#374151">絕緣支架上的金屬導體球</text>
+            <g id="sphereCharges"></g>
+
+            <!-- 接地符號與電子流向 -->
+            <g id="groundGroup" opacity="0">
+              <line x1="440" y1="100" x2="545" y2="100" stroke="#059669" stroke-width="4"></line>
+              <line x1="545" y1="100" x2="545" y2="150" stroke="#059669" stroke-width="4"></line>
+              <line x1="523" y1="150" x2="567" y2="150" stroke="#059669" stroke-width="4"></line>
+              <line x1="530" y1="160" x2="560" y2="160" stroke="#059669" stroke-width="3"></line>
+              <line x1="538" y1="170" x2="552" y2="170" stroke="#059669" stroke-width="3"></line>
+              <text x="545" y="195" text-anchor="middle" font-size="15" font-weight="bold" fill="#059669">接地（手指觸碰）</text>
+              <text id="groundFlowText" x="495" y="88" text-anchor="middle" font-size="15" font-weight="bold" fill="#2563eb">e⁻ 流向地面 ➔</text>
+            </g>
+          </svg>
+          <div class="sim-status" id="inductionStatus"></div>
+        </div>
+      </div>
+
+      <h3>三種起電方式比較整理</h3>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>起電方式</th>
+              <th>適用對象</th>
+              <th>是否需接觸</th>
+              <th>起電後電性結果</th>
+              <th>備註重點</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>摩擦起電</strong></td>
+              <td>兩種不同<strong>絕緣體</strong></td>
+              <td>是（摩擦）</td>
+              <td>兩物體帶<strong>異性電</strong>、電量相等</td>
+              <td>由容易失電子的一方轉移電子給另一方</td>
+            </tr>
+            <tr>
+              <td><strong>接觸起電</strong></td>
+              <td>帶電體與<strong>導體</strong></td>
+              <td>是（接觸）</td>
+              <td>導體帶與原帶電體<strong>同性電</strong></td>
+              <td>原帶電體的總電量會被分擔減少</td>
+            </tr>
+            <tr>
+              <td><strong>感應起電</strong></td>
+              <td>帶電體與<strong>導體</strong></td>
+              <td>否（靠近＋接地）</td>
+              <td>導體帶與原帶電體<strong>異性電</strong></td>
+              <td>原帶電體本身電量<strong>不會減少</strong></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- 三、電量與庫侖定律 -->
+    <section class="section-card" id="coulomb">
+      <h2>三、電量單位與庫侖定律</h2>
+      <ul>
+        <li><strong>電量（Q）：</strong>用來表示物體帶電的多寡，國際單位為 <strong>庫侖（C）</strong>。</li>
+        <li><strong>基本電荷（e）：</strong>一個質子或一個電子所帶的電量大小為 <span class="highlight">1.6 × 10<sup>-19</sup> C</span>（質子為 +1.6 × 10<sup>-19</sup> C，電子為 −1.6 × 10<sup>-19</sup> C）。</li>
+        <li><strong>電量量子化規則：</strong>任何帶電體的電量必為基本電荷 <em>e</em> 的<strong>整數倍</strong>（例如 2<em>e</em>、100<em>e</em>；<strong>不可能出現 2.5<em>e</em></strong>）。</li>
+        <li><strong>1 庫侖的意義：</strong>1 C 約等於 <strong>6.25 × 10<sup>18</sup> 個</strong>基本電荷所帶的總電量。</li>
+      </ul>
+
+      <div class="formula-box">
+        庫侖定律： F ＝ k × (Q₁ × Q₂) / r²
+        <div style="font-size: 0.96rem; font-weight: normal; color: var(--text-main); margin-top: 8px;">
+          靜電力 <strong>F</strong> 與兩電荷電量乘積（Q₁ × Q₂）成<strong>正比</strong>，與兩者距離平方（r²）成<strong>反比</strong>。
+        </div>
+      </div>
+
+      <div class="key-box">
+        <p style="margin:0;">
+          ✔ <strong>電量越大</strong> <span class="arrow-anim">➔</span> 吸引或排斥的靜電力越強。<br>
+          ✔ <strong>距離越遠</strong> <span class="arrow-anim">➔</span> 靜電力越弱（例如距離變為 <strong>2 倍</strong>，靜電力變為原來的 <strong>1/4</strong>；距離變為 <strong>3 倍</strong>，變為 <strong>1/9</strong>）。
+        </p>
+      </div>
+
+      <!-- 互動模擬器 3：庫侖定律 -->
+      <div class="sim-box">
+        <div class="sim-title">📐 互動模擬 3：庫侖定律力量變化拉桿</div>
+        <div class="slider-grid">
+          <div class="slider-item">
+            <label for="q1Range"><span>電荷 Q₁</span><span id="q1Val">+2 單位</span></label>
+            <input type="range" id="q1Range" min="-4" max="4" step="1" value="2" oninput="updateCoulomb()">
+          </div>
+          <div class="slider-item">
+            <label for="q2Range"><span>電荷 Q₂</span><span id="q2Val">-2 單位</span></label>
+            <input type="range" id="q2Range" min="-4" max="4" step="1" value="-2" oninput="updateCoulomb()">
+          </div>
+          <div class="slider-item">
+            <label for="rRange"><span>距離 r</span><span id="rVal">2 單位</span></label>
+            <input type="range" id="rRange" min="1" max="4" step="1" value="2" oninput="updateCoulomb()">
+          </div>
+        </div>
+        <div class="sim-stage">
+          <svg id="coulombSvg" viewBox="0 0 680 170" width="680" height="170" aria-label="庫侖定律模擬圖">
+            <!-- 距離標示線 -->
+            <line id="distLine" x1="220" y1="138" x2="460" y2="138" stroke="#6b7280" stroke-width="2" stroke-dasharray="5 5"></line>
+            <text id="distText" x="340" y="158" text-anchor="middle" font-size="15" font-weight="bold" fill="#4b5563">距離 r = 2</text>
+
+            <!-- 力量箭頭 -->
+            <g id="forceArrows"></g>
+
+            <!-- 電荷球 1 -->
+            <circle id="ball1" cx="220" cy="80" r="32" fill="#fee2e2" stroke="#ef4444" stroke-width="3"></circle>
+            <text id="ball1Text" x="220" y="86" text-anchor="middle" font-size="18" font-weight="bold" fill="#ef4444">+2</text>
+
+            <!-- 電荷球 2 -->
+            <circle id="ball2" cx="460" cy="80" r="32" fill="#dbeafe" stroke="#2563eb" stroke-width="3"></circle>
+            <text id="ball2Text" x="460" y="86" text-anchor="middle" font-size="18" font-weight="bold" fill="#2563eb">-2</text>
+          </svg>
+          <div class="sim-status" id="coulombStatus"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 四、生活中的靜電與模擬實驗延伸 -->
+    <section class="section-card" id="life">
+      <h2>四、生活中的靜電現象與模擬實驗延伸</h2>
+      <div class="two-col">
+        <div class="mini-card">
+          <h3>⚠️ 靜電帶來的生活困擾與防範</h3>
+          <ul>
+            <li><strong>乾燥天穿脫毛衣：</strong>衣物纖維摩擦起電，容易聽到劈啪聲並吸附毛髮灰塵。</li>
+            <li><strong>觸碰金屬門把被電到：</strong>人體累積靜電瞬間放電（觸碰前可先輕摸牆壁釋放電荷）。</li>
+            <li><strong>油罐車與加油站安全：</strong>行駛摩擦易產生靜電火花，油罐車底部會加裝<strong>接地導電鏈／條</strong>，自助加油前須先觸摸<strong>靜電消除區</strong>。</li>
+            <li><strong>天空閃電：</strong>雲層內水滴與冰晶微粒劇烈對流摩擦，累積大量電荷後發生劇烈放電。</li>
+          </ul>
+        </div>
+        <div class="mini-card">
+          <h3>💡 靜電帶來的生活便利與應用</h3>
+          <ul>
+            <li><strong>靜電除塵機／空氣清淨機：</strong>使灰塵微粒帶電後，利用異性電相吸原理吸附在集塵板上。</li>
+            <li><strong>雷射印表機與影印機：</strong>利用靜電將碳粉精準吸附在紙張指定位置上再加熱定影。</li>
+            <li><strong>靜電噴漆：</strong>讓霧化漆粒與金屬車殼帶異性電，使烤漆均勻附著且減少油漆浪費。</li>
+            <li><strong>保鮮膜貼附：</strong>拉開時摩擦產生微弱靜電，幫助保鮮膜服貼碗口。</li>
+          </ul>
+        </div>
+      </div>
+
+      <h3>🔬 課堂線上互動模擬實驗（延伸閱讀）</h3>
+      <div class="two-col">
+        <div class="mini-card">
+          <span class="chapter-badge">PhET 模擬實驗</span>
+          <h3 style="margin-top:6px;">氣球與靜電引力</h3>
+          <p>用氣球摩擦毛衣觀察電子轉移，再靠近牆壁觀察牆面電荷的靜電感應現象。</p>
+          <a class="home-link" href="https://phet.colorado.edu/zh_TW/simulations/balloons-and-static-electricity" target="_blank" rel="noopener noreferrer">開啟 PhET 模擬實驗 ↗</a>
+        </div>
+        <div class="mini-card">
+          <span class="chapter-badge">銜接下節：基本電路</span>
+          <h3 style="margin-top:6px;">直流電路虛擬實驗室（DC Virtual Lab）</h3>
+          <p>當靜止電荷開始沿著封閉導體迴路持續流動時，即形成「電流」，可銜接電路串並聯模擬實驗。</p>
+          <a class="home-link" href="https://phet.colorado.edu/zh_TW/simulations/circuit-construction-kit-dc" target="_blank" rel="noopener noreferrer">開啟直流電路實驗 ↗</a>
+        </div>
+      </div>
+    </section>
+
+    <!-- 五、隨堂互動測驗 -->
+    <section class="section-card" id="quiz">
+      <h2>五、隨堂互動測驗（共 18 題）</h2>
+      <p>點選選項即可立即核對答案與重點解析，檢核自己對摩擦起電、靜電感應、基本電荷與庫侖定律的掌握度！</p>
+
+      <div class="quiz-header">
+        <div class="score-pill" id="quizScore">作答進度：0 / 18 題 ｜ 答對：0 題</div>
+        <div style="display:flex; gap:8px; flex-wrap:wrap;">
+          <button class="action-btn outline" onclick="filterWrongOnly()">只看答錯題目</button>
+          <button class="action-btn outline" onclick="showAllQuiz()">顯示全部題目</button>
+          <button class="action-btn" onclick="resetQuiz()">↺ 重新測驗</button>
+        </div>
+      </div>
+
+      <div id="quizContainer"></div>
+    </section>
+
+    <footer>
+      <p>自然與資訊教學資源網 ｜ 國中自然三上 Ch4 靜電（適用 GitHub Pages 靜態網站架構）</p>
+    </footer>
+  </div>
+
+  <script>
+    /* ========= 1. 背景飄落動畫 ========= */
+    (function initFalling() {
+      const container = document.getElementById('fallingContainer');
+      const items = ['🍁', '🍃', '🌸', '🌼', '🌿'];
+      for (let i = 0; i < 18; i++) {
+        const item = document.createElement('span');
+        item.className = Math.random() > 0.5 ? 'leaf' : 'flower';
+        item.innerText = items[Math.floor(Math.random() * items.length)];
+        item.style.left = Math.random() * 100 + 'vw';
+        item.style.top = Math.random() * -20 + 'px';
+        item.style.fontSize = Math.random() * 14 + 16 + 'px';
+        item.style.animationDuration = Math.random() * 6 + 7 + 's';
+        item.style.animationDelay = Math.random() * 5 + 's';
+        container.appendChild(item);
+      }
+    })();
+
+    /* ========= 2. 主題色票與投影大字模式（跨頁面記憶） ========= */
+    function setTheme(theme) {
+      document.body.classList.remove('theme-yellow', 'theme-orange');
+      if (theme === 'yellow') document.body.classList.add('theme-yellow');
+      if (theme === 'orange') document.body.classList.add('theme-orange');
+      document.querySelectorAll('[data-theme]').forEach(btn => {
+        btn.classList.toggle('active', btn.dataset.theme === theme);
+      });
+      try { localStorage.setItem('sci_theme', theme); } catch (e) {}
+    }
+
+    function toggleLargeText(forceState) {
+      const isLarge = typeof forceState === 'boolean'
+        ? document.body.classList.toggle('large-text', forceState)
+        : document.body.classList.toggle('large-text');
+      const btn = document.getElementById('fontToggleBtn');
+      btn.classList.toggle('active', isLarge);
+      btn.innerText = isLarge ? '🔍 恢復標準字級' : '🔍 切換投影大字模式';
+      try { localStorage.setItem('sci_large_text', isLarge ? '1' : '0'); } catch (e) {}
+    }
+
+    (function restorePrefs() {
+      try {
+        const savedTheme = localStorage.getItem('sci_theme');
+        if (savedTheme) setTheme(savedTheme);
+        if (localStorage.getItem('sci_large_text') === '1') toggleLargeText(true);
+      } catch (e) {}
+    })();
+
+    /* ========= 3. 互動模擬 1：摩擦起電 ========= */
+    let currentPair = 'plastic';
+    let isRubbed = false;
+
+    const frictionPairs = {
+      plastic: {
+        leftName: '毛皮',
+        rightName: '塑膠棒',
+        leftFill: '#fef3c7', leftStroke: '#d97706',
+        rightFill: '#e0e7ff', rightStroke: '#4f46e5',
+        dir: 'right', // 電子由左(毛皮)移向右(塑膠棒)
+        rubbedDesc: '摩擦完成！<strong>電子（e⁻）由毛皮移向塑膠棒</strong>：毛皮因失去 2 個電子而帶 <span class="pos-text">正電（+2）</span>，塑膠棒因得到 2 個電子而帶 <span class="neg-text">負電（−2）</span>；兩者電量相等、電性相反，彼此會<strong>互相吸引</strong>。'
+      },
+      glass: {
+        leftName: '玻璃棒',
+        rightName: '絲絹',
+        leftFill: '#e0f2fe', leftStroke: '#0284c7',
+        rightFill: '#fce7f3', rightStroke: '#db2777',
+        dir: 'right', // 電子由左(玻璃棒)移向右(絲絹)
+        rubbedDesc: '摩擦完成！<strong>電子（e⁻）由玻璃棒移向絲絹</strong>：玻璃棒因失去 2 個電子而帶 <span class="pos-text">正電（+2）</span>，絲絹因得到 2 個電子而帶 <span class="neg-text">負電（−2）</span>；兩者電量相等、電性相反，彼此會<strong>互相吸引</strong>。'
+      }
+    };
+
+    function drawChargeDots(groupEl, startX, posCount, negCount) {
+      groupEl.innerHTML = '';
+      // 畫質子 (+) 固定在上排
+      for (let i = 0; i < posCount; i++) {
+        const cx = startX + 35 + i * 46;
+        const cy = 80;
+        groupEl.innerHTML += `<circle cx="${cx}" cy="${cy}" r="13" fill="#fee2e2" stroke="#ef4444" stroke-width="2"></circle>`
+          + `<text x="${cx}" y="${cy + 5}" text-anchor="middle" font-size="16" font-weight="bold" fill="#ef4444">+</text>`;
+      }
+      // 畫電子 (-) 在下排
+      const spacing = negCount > 4 ? 32 : 46;
+      const offsetX = negCount > 4 ? 22 : 35;
+      for (let i = 0; i < negCount; i++) {
+        const cx = startX + offsetX + i * spacing;
+        const cy = 122;
+        groupEl.innerHTML += `<circle cx="${cx}" cy="${cy}" r="12" fill="#dbeafe" stroke="#2563eb" stroke-width="2"></circle>`
+          + `<text x="${cx}" y="${cy + 5}" text-anchor="middle" font-size="16" font-weight="bold" fill="#2563eb">−</text>`;
+      }
+    }
+
+    function renderFriction() {
+      const cfg = frictionPairs[currentPair];
+      document.getElementById('leftTitle').textContent = cfg.leftName;
+      document.getElementById('rightTitle').textContent = cfg.rightName;
+      document.getElementById('leftObj').setAttribute('fill', cfg.leftFill);
+      document.getElementById('leftObj').setAttribute('stroke', cfg.leftStroke);
+      document.getElementById('rightObj').setAttribute('fill', cfg.rightFill);
+      document.getElementById('rightObj').setAttribute('stroke', cfg.rightStroke);
+
+      const leftNeg = isRubbed ? 2 : 4;
+      const rightNeg = isRubbed ? 6 : 4;
+      drawChargeDots(document.getElementById('leftCharges'), 45, 4, leftNeg);
+      drawChargeDots(document.getElementById('rightCharges'), 425, 4, rightNeg);
+
+      document.getElementById('transferArrow').setAttribute('opacity', isRubbed ? '1' : '0.25');
+      document.getElementById('leftNet').textContent = isRubbed ? '帶正電（+4 / −2 → 淨電荷 +2）' : '電中性（+4 / −4）';
+      document.getElementById('leftNet').setAttribute('fill', isRubbed ? '#ef4444' : '#374151');
+      document.getElementById('rightNet').textContent = isRubbed ? '帶負電（+4 / −6 → 淨電荷 −2）' : '電中性（+4 / −4）';
+      document.getElementById('rightNet').setAttribute('fill', isRubbed ? '#2563eb' : '#374151');
+
+      document.getElementById('frictionStatus').innerHTML = isRubbed
+        ? cfg.rubbedDesc
+        : `目前已選擇 <strong>${cfg.leftName} × ${cfg.rightName}</strong>，兩物體皆為<strong>電中性</strong>。點擊「<strong>⚡ 執行摩擦起電</strong>」觀察電子移動！`;
+    }
+
+    function selectFrictionPair(pair) {
+      currentPair = pair;
+      isRubbed = false;
+      document.getElementById('pairPlasticBtn').classList.toggle('active', pair === 'plastic');
+      document.getElementById('pairGlassBtn').classList.toggle('active', pair === 'glass');
+      renderFriction();
+    }
+
+    function doFriction() { isRubbed = true; renderFriction(); }
+    function resetFriction() { isRubbed = false; renderFriction(); }
+
+    /* ========= 4. 互動模擬 2：感應起電四步驟 ========= */
+    let indRod = 'neg';
+    let indStep = 0;
+
+    function setInductionRod(type) {
+      indRod = type;
+      document.getElementById('indNegRodBtn').classList.toggle('active', type === 'neg');
+      document.getElementById('indPosRodBtn').classList.toggle('active', type === 'pos');
+      renderInduction();
+    }
+
+    function setInductionStep(step) {
+      indStep = step;
+      document.querySelectorAll('[data-step]').forEach(btn => {
+        btn.classList.toggle('active', Number(btn.dataset.step) === step);
+      });
+      renderInduction();
+    }
+
+    function renderInduction() {
+      const rodGroup = document.getElementById('indRodGroup');
+      const rodRect = rodGroup.querySelector('rect');
+      const rodText = document.getElementById('indRodText');
+      const rodLabel = document.getElementById('indRodLabel');
+      const sphere = document.getElementById('sphereCharges');
+      const ground = document.getElementById('groundGroup');
+      const flowText = document.getElementById('groundFlowText');
+      const status = document.getElementById('inductionStatus');
+
+      const isNeg = indRod === 'neg';
+      rodRect.setAttribute('fill', isNeg ? '#dbeafe' : '#fee2e2');
+      rodRect.setAttribute('stroke', isNeg ? '#2563eb' : '#ef4444');
+      rodText.setAttribute('fill', isNeg ? '#2563eb' : '#ef4444');
+      rodLabel.setAttribute('fill', isNeg ? '#2563eb' : '#ef4444');
+      rodText.textContent = isNeg ? '− − − −' : '+ + + +';
+      rodLabel.textContent = isNeg ? '帶負電塑膠棒' : '帶正電玻璃棒';
+
+      // 帶電棒位置
+      if (indStep === 0 || indStep === 4) {
+        rodGroup.setAttribute('transform', 'translate(-30, 0)');
+        rodGroup.setAttribute('opacity', '0.2');
+      } else {
+        rodGroup.setAttribute('transform', 'translate(75, 0)');
+        rodGroup.setAttribute('opacity', '1');
+      }
+
+      // 接地顯示
+      ground.setAttribute('opacity', indStep === 2 ? '1' : '0');
+      flowText.textContent = isNeg ? 'e⁻ 流向地面 ➔' : '⬅ 地面 e⁻ 流入';
+
+      // 金屬球電荷繪製
+      let charges = [];
+      const addPos = (x, y) => charges.push(`<text x="${x}" y="${y}" text-anchor="middle" font-size="22" font-weight="bold" fill="#ef4444">+</text>`);
+      const addNeg = (x, y) => charges.push(`<text x="${x}" y="${y}" text-anchor="middle" font-size="22" font-weight="bold" fill="#2563eb">−</text>`);
+
+      if (indStep === 0) {
+        [[345,82],[376,72],[407,82],[360,126],[394,126]].forEach(([x,y]) => addPos(x,y));
+        [[358,98],[392,98],[345,112],[376,142],[408,112]].forEach(([x,y]) => addNeg(x,y));
+        status.innerHTML = '<strong>步驟 0（電中性）：</strong>金屬球內正、負電荷均勻分布且數量相等，此時不帶電。';
+      } else if (indStep === 1) {
+        if (isNeg) {
+          [[330,80],[325,105],[332,130]].forEach(([x,y]) => addPos(x,y));
+          [[422,80],[427,105],[420,130]].forEach(([x,y]) => addNeg(x,y));
+          status.innerHTML = '<strong>步驟 1（靜電感應）：</strong>帶負電棒靠近時，排斥金屬球內的自由電子到右側（遠端），使左側（近端）顯現 <span class="pos-text">正電</span>、右側顯現 <span class="neg-text">負電</span>。此時金屬球<strong>尚未真正帶電</strong>！';
+        } else {
+          [[330,80],[325,105],[332,130]].forEach(([x,y]) => addNeg(x,y));
+          [[422,80],[427,105],[420,130]].forEach(([x,y]) => addPos(x,y));
+          status.innerHTML = '<strong>步驟 1（靜電感應）：</strong>帶正電棒靠近時，吸引金屬球內的自由電子移向左側（近端），使左側顯現 <span class="neg-text">負電</span>、右側（遠端）顯現 <span class="pos-text">正電</span>。此時金屬球<strong>尚未真正帶電</strong>！';
+        }
+      } else if (indStep === 2) {
+        if (isNeg) {
+          [[330,80],[325,105],[332,130]].forEach(([x,y]) => addPos(x,y));
+          status.innerHTML = '<strong>步驟 2（手指接地）：</strong>手指觸碰金屬球提供電子通路，被排斥的自由電子（e⁻）經由人體<strong>流向地面</strong>，右側遠端呈現電中性。';
+        } else {
+          [[330,80],[325,105],[332,130]].forEach(([x,y]) => addNeg(x,y));
+          status.innerHTML = '<strong>步驟 2（手指接地）：</strong>手指觸碰金屬球時，正電棒吸引<strong>地面的自由電子（e⁻）流入</strong>金屬球中和右側正電。注意：永遠是電子在移動！';
+        }
+      } else if (indStep === 3) {
+        if (isNeg) {
+          [[330,80],[325,105],[332,130]].forEach(([x,y]) => addPos(x,y));
+          status.innerHTML = '<strong>步驟 3（先移開手指）：</strong>切斷接地通路，使流失的電子無法回流，金屬球已鎖定呈現淨正電狀態。';
+        } else {
+          [[330,80],[325,105],[332,130]].forEach(([x,y]) => addNeg(x,y));
+          status.innerHTML = '<strong>步驟 3（先移開手指）：</strong>切斷接地通路，多出來的電子被留在金屬球內，金屬球已鎖定呈現淨負電狀態。';
+        }
+      } else if (indStep === 4) {
+        if (isNeg) {
+          [[342,76],[410,76],[376,105],[342,136],[410,136]].forEach(([x,y]) => addPos(x,y));
+          status.innerHTML = '<strong>步驟 4（移開帶電棒 → 感應起電完成！）：</strong>正電荷均勻分布於金屬球表面，金屬球最終帶 <span class="pos-text">正電</span>（與原來的負電棒<strong>電性相反</strong>）。';
+        } else {
+          [[342,76],[410,76],[376,105],[342,136],[410,136]].forEach(([x,y]) => addNeg(x,y));
+          status.innerHTML = '<strong>步驟 4（移開帶電棒 → 感應起電完成！）：</strong>負電荷均勻分布於金屬球表面，金屬球最終帶 <span class="neg-text">負電</span>（與原來的正電棒<strong>電性相反</strong>）。';
+        }
+      }
+      sphere.innerHTML = charges.join('');
+    }
+
+    /* ========= 5. 互動模擬 3：庫侖定律 ========= */
+    function updateCoulomb() {
+      const q1 = Number(document.getElementById('q1Range').value);
+      const q2 = Number(document.getElementById('q2Range').value);
+      const r = Number(document.getElementById('rRange').value);
+
+      document.getElementById('q1Val').textContent = (q1 > 0 ? '+' : '') + q1 + ' 單位';
+      document.getElementById('q2Val').textContent = (q2 > 0 ? '+' : '') + q2 + ' 單位';
+      document.getElementById('rVal').textContent = r + ' 單位';
+
+      const halfDist = 65 + r * 42;
+      const x1 = 340 - halfDist;
+      const x2 = 340 + halfDist;
+
+      const styleBall = (ballId, textId, x, q) => {
+        const b = document.getElementById(ballId);
+        const t = document.getElementById(textId);
+        b.setAttribute('cx', x);
+        t.setAttribute('x', x);
+        t.textContent = q === 0 ? '0' : (q > 0 ? '+' + q : String(q));
+        if (q > 0) {
+          b.setAttribute('fill', '#fee2e2'); b.setAttribute('stroke', '#ef4444'); t.setAttribute('fill', '#ef4444');
+        } else if (q < 0) {
+          b.setAttribute('fill', '#dbeafe'); b.setAttribute('stroke', '#2563eb'); t.setAttribute('fill', '#2563eb');
+        } else {
+          b.setAttribute('fill', '#f3f4f6'); b.setAttribute('stroke', '#6b7280'); t.setAttribute('fill', '#4b5563');
+        }
+      };
+
+      styleBall('ball1', 'ball1Text', x1, q1);
+      styleBall('ball2', 'ball2Text', x2, q2);
+
+      document.getElementById('distLine').setAttribute('x1', x1);
+      document.getElementById('distLine').setAttribute('x2', x2);
+      document.getElementById('distText').textContent = `距離 r = ${r}（距離平方 r² = ${r * r}）`;
+
+      const forceMag = Math.abs(q1 * q2) / (r * r);
+      const arrows = document.getElementById('forceArrows');
+      arrows.innerHTML = '';
+
+      const status = document.getElementById('coulombStatus');
+      if (q1 === 0 || q2 === 0) {
+        status.innerHTML = '其中一個物體電量為 <strong>0（電中性）</strong>，兩者間庫侖靜電力 <strong>F = 0</strong>。';
+        return;
+      }
+
+      const isAttract = (q1 * q2) < 0;
+      const len = Math.min(95, Math.max(24, forceMag * 26));
+      const color = isAttract ? '#059669' : '#dc2626';
+
+      if (isAttract) {
+        // 相吸：箭頭朝內
+        arrows.innerHTML = `
+          <line x1="${x1 + 35}" y1="80" x2="${x1 + 35 + len}" y2="80" stroke="${color}" stroke-width="5"></line>
+          <polygon points="${x1 + 42 + len},80 ${x1 + 30 + len},72 ${x1 + 30 + len},88" fill="${color}"></polygon>
+          <line x1="${x2 - 35}" y1="80" x2="${x2 - 35 - len}" y2="80" stroke="${color}" stroke-width="5"></line>
+          <polygon points="${x2 - 42 - len},80 ${x2 - 30 - len},72 ${x2 - 30 - len},88" fill="${color}"></polygon>
+        `;
+      } else {
+        // 相斥：箭頭朝外
+        arrows.innerHTML = `
+          <line x1="${x1 - 35}" y1="80" x2="${x1 - 35 - len}" y2="80" stroke="${color}" stroke-width="5"></line>
+          <polygon points="${x1 - 42 - len},80 ${x1 - 30 - len},72 ${x1 - 30 - len},88" fill="${color}"></polygon>
+          <line x1="${x2 + 35}" y1="80" x2="${x2 + 35 + len}" y2="80" stroke="${color}" stroke-width="5"></line>
+          <polygon points="${x2 + 42 + len},80 ${x2 + 30 + len},72 ${x2 + 30 + len},88" fill="${color}"></polygon>
+        `;
+      }
+
+      status.innerHTML = `作用類型：<strong style="color:${color};">${isAttract ? '異性電相吸（吸引力）' : '同性電相斥（排斥力）'}</strong><br>`
+        + `相對靜電力大小：<strong>F ∝ |${q1} × ${q2}| / ${r}² ＝ ${forceMag.toFixed(2)} 倍基準力</strong>`
+        + `（提示：試著把距離 r 從 1 拉到 2，看看力量是不是立刻變成 1/4！）`;
+    }
+
+    /* ========= 6. 隨堂互動測驗（18題：含《靜電》題庫16題 + 進階2題） ========= */
+    const quizData = [
+      {
+        q: '1. 什麼是摩擦起電？',
+        options: ['(A) 物體受熱後產生電', '(B) 物體摩擦時產生磁力', '(C) 物體摩擦時電子轉移', '(D) 物體碰撞後產生電流'],
+        ans: 2,
+        exp: '摩擦起電是兩個不同絕緣體互相摩擦時，電子由一方轉移至另一方，使兩者分別帶上相反電荷。'
+      },
+      {
+        q: '2. 摩擦起電時，真正移動的是？',
+        options: ['(A) 原子核', '(B) 質子', '(C) 電子', '(D) 中子'],
+        ans: 2,
+        exp: '質子與中子位於原子核內不易移動，真正發生轉移的是原子外圍的電子。'
+      },
+      {
+        q: '3. 若一物體失去電子，則該物體會？',
+        options: ['(A) 帶負電', '(B) 帶正電', '(C) 不帶電', '(D) 變成導體'],
+        ans: 1,
+        exp: '物體原本正負電平衡，失去帶負電的電子後，質子數多於電子數，故呈現帶正電。'
+      },
+      {
+        q: '4. 若一物體得到電子，則該物體會？',
+        options: ['(A) 帶正電', '(B) 帶負電', '(C) 不帶電', '(D) 變成絕緣體'],
+        ans: 1,
+        exp: '得到額外電子後，電子數多於質子數，因此呈現帶負電。'
+      },
+      {
+        q: '5. 摩擦起電後，兩物體通常會？',
+        options: ['(A) 帶相同電量與電性', '(B) 都不帶電', '(C) 帶不同電性', '(D) 只一個帶電'],
+        ans: 2,
+        exp: '一方失電子帶正電、另一方得電子帶負電，兩者帶相反電性。'
+      },
+      {
+        q: '6. 摩擦起電後，電子移動的方向是？',
+        options: ['(A) 從正電到負電', '(B) 從容易失去電子到容易得到電子', '(C) 從重的物體到輕的物體', '(D) 隨機移動'],
+        ans: 1,
+        exp: '不同物質對電子的束縛力不同，電子會從容易失去電子的物體轉移到容易得到電子的物體。'
+      },
+      {
+        q: '7. 下列敘述何者正確？',
+        options: ['(A) 摩擦時質子會移動', '(B) 摩擦起電不涉及電子', '(C) 電子可在物體間轉移', '(D) 原子核容易移動'],
+        ans: 2,
+        exp: '摩擦起電的本質正是電子在兩物體之間轉移，原子核與質子不會移動。'
+      },
+      {
+        q: '8. 摩擦起電後，兩物體的電量通常是？',
+        options: ['(A) 不相等', '(B) 無法比較', '(C) 相等但電性相反', '(D) 都為正'],
+        ans: 2,
+        exp: '依電荷守恆定律，一方失去多少電子、另一方就得到多少電子，因此兩者電量相等但電性相反。'
+      },
+      {
+        q: '9. 正電與負電之間的作用力為？',
+        options: ['(A) 排斥', '(B) 吸引', '(C) 無作用', '(D) 磁力'],
+        ans: 1,
+        exp: '靜電力遵守「異性電相吸、同性電相斥」，故正電與負電互相吸引。'
+      },
+      {
+        q: '10. 塑膠棒摩擦毛皮後，塑膠棒通常帶？',
+        options: ['(A) 正電', '(B) 負電', '(C) 不帶電', '(D) 不一定'],
+        ans: 1,
+        exp: '塑膠棒摩擦毛皮時，塑膠棒容易得到電子而帶負電，毛皮失去電子帶正電。'
+      },
+      {
+        q: '11. 塑膠棒摩擦毛皮時，電子移動方向為？',
+        options: ['(A) 毛皮 → 塑膠棒', '(B) 塑膠棒 → 毛皮', '(C) 隨機', '(D) 不移動'],
+        ans: 0,
+        exp: '毛皮較易失去電子、塑膠棒較易得到電子，所以電子由毛皮移向塑膠棒。'
+      },
+      {
+        q: '12. 絲絹摩擦玻璃棒後，絲絹帶？',
+        options: ['(A) 正電', '(B) 負電', '(C) 不帶電', '(D) 中性電'],
+        ans: 1,
+        exp: '絲絹摩擦玻璃棒時，玻璃棒失電子帶正電，絲絹得電子帶負電。'
+      },
+      {
+        q: '13. 電量用來表示？',
+        options: ['(A) 電子的速度', '(B) 帶電多少', '(C) 電流大小', '(D) 電壓高低'],
+        ans: 1,
+        exp: '電量（單位：庫侖 C）代表物體帶電的多寡。'
+      },
+      {
+        q: '14. 一個基本電荷的大小約為？',
+        options: ['(A) 1.6 × 10⁻¹⁹ C', '(B) 1.6 × 10¹⁹ C', '(C) 1.6 C', '(D) 1 C'],
+        ans: 0,
+        exp: '一個電子或一個質子所帶的基本電荷電量大小約為 1.6 × 10⁻¹⁹ 庫侖（C）。'
+      },
+      {
+        q: '15. 兩電荷距離增加時，靜電力會？',
+        options: ['(A) 變大', '(B) 不變', '(C) 變小', '(D) 變成磁力'],
+        ans: 2,
+        exp: '依庫侖定律，靜電力與距離平方成反比，距離越遠，靜電力越弱。'
+      },
+      {
+        q: '16. 根據庫侖定律，何者會使靜電力變強？',
+        options: ['(A) 距離變遠', '(B) 電量變小', '(C) 電量變大', '(D) 改變電性'],
+        ans: 2,
+        exp: '靜電力與兩電荷的電量乘積成正比，電量越大，靜電力越強。'
+      },
+      {
+        q: '17. 【進階觀念】對於帶電物體的帶電量而言，下列哪一種帶電量「不可能」出現？',
+        options: ['(A) 1.6 × 10⁻¹⁹ 庫侖', '(B) 1000 庫侖', '(C) 1.6 × 10¹⁹ e', '(D) 2.5 e'],
+        ans: 3,
+        exp: '任何帶電體的帶電量必為基本電荷 e 的整數倍，因此不可能出現 2.5 e 這種非整數倍的電量。'
+      },
+      {
+        q: '18. 【進階觀念】塑膠與毛皮互相摩擦後，將帶正電的毛皮靠近不帶電的金屬導體但不接觸，則導體靠近毛皮的一側會？',
+        options: ['(A) 被感應成正電', '(B) 被感應成負電', '(C) 保持不帶電', '(D) 視導體大小而定'],
+        ans: 1,
+        exp: '靜電感應中，近端會感應出與帶電體相反的電性。帶正電的毛皮會吸引導體內的自由電子靠近，因此近端被感應成負電。'
+      }
+    ];
+
+    const userAnswers = {};
+
+    function renderQuiz() {
+      const container = document.getElementById('quizContainer');
+      container.innerHTML = '';
+      quizData.forEach((item, idx) => {
+        const div = document.createElement('div');
+        div.className = 'quiz-item';
+        div.id = `q-item-${idx}`;
+
+        let optsHtml = '';
+        item.options.forEach((opt, optIdx) => {
+          optsHtml += `<button class="opt-btn" onclick="answerQuiz(${idx}, ${optIdx})">${opt}</button>`;
+        });
+
+        div.innerHTML = `
+          <div class="quiz-q">${item.q}</div>
+          <div class="quiz-options">${optsHtml}</div>
+          <div class="quiz-feedback" id="q-fb-${idx}"></div>
+        `;
+        container.appendChild(div);
+      });
+      updateScore();
+    }
+
+    function answerQuiz(qIdx, optIdx) {
+      if (userAnswers[qIdx] !== undefined) return;
+      userAnswers[qIdx] = optIdx;
+      const item = quizData[qIdx];
+      const card = document.getElementById(`q-item-${qIdx}`);
+      const btns = card.querySelectorAll('.opt-btn');
+      const fb = document.getElementById(`q-fb-${qIdx}`);
+
+      btns.forEach((b, i) => {
+        b.disabled = true;
+        if (i === item.ans) b.classList.add('correct');
+        else if (i === optIdx) b.classList.add('wrong');
+      });
+
+      const isRight = optIdx === item.ans;
+      fb.className = `quiz-feedback show ${isRight ? 'ok' : 'err'}`;
+      fb.innerHTML = `${isRight ? '✅ 答對了！' : '❌ 答錯了，正確答案為 ' + item.options[item.ans]}<br><strong>觀念解析：</strong>${item.exp}`;
+      updateScore();
+    }
+
+    function updateScore() {
+      const total = quizData.length;
+      const answered = Object.keys(userAnswers).length;
+      let correct = 0;
+      for (const k in userAnswers) {
+        if (userAnswers[k] === quizData[k].ans) correct++;
+      }
+      document.getElementById('quizScore').textContent = `作答進度：${answered} / ${total} 題 ｜ 答對：${correct} 題`;
+    }
+
+    function filterWrongOnly() {
+      quizData.forEach((item, idx) => {
+        const el = document.getElementById(`q-item-${idx}`);
+        const isWrong = userAnswers[idx] !== undefined && userAnswers[idx] !== item.ans;
+        el.style.display = isWrong ? 'block' : 'none';
+      });
+    }
+
+    function showAllQuiz() {
+      quizData.forEach((_, idx) => {
+        document.getElementById(`q-item-${idx}`).style.display = 'block';
+      });
+    }
+
+    function resetQuiz() {
+      for (const k in userAnswers) delete userAnswers[k];
+      renderQuiz();
+    }
+
+    /* ========= 初始化所有互動元件 ========= */
+    renderFriction();
+    renderInduction();
+    updateCoulomb();
+    renderQuiz();
+  </script>
+</body>
+</html>
