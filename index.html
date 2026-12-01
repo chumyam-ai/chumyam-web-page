@@ -1,0 +1,329 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>自然與資訊教學資源網 - 首頁</title>
+  <style>
+    :root {
+      --bg-top: #ffe4ec;
+      --bg-bottom: #ffffff;
+      --text-main: #4a2a35;
+      --primary: #e86a8a;
+      --secondary: #d65c7a;
+      --card-bg: rgba(255, 255, 255, 0.9);
+      --highlight-yellow: #fef08a;
+      --highlight-green: #bbf7d0;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      font-family: "Microsoft JhengHei", "Noto Sans TC", sans-serif;
+      background: linear-gradient(180deg, var(--bg-top) 0%, var(--bg-bottom) 100%);
+      color: var(--text-main);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: flex-start;
+      padding: 20px 20px 80px 20px;
+      overflow-y: auto;
+      position: relative;
+    }
+
+    /* 背景隨風飄動的綠葉與小花特效 */
+    .falling-container {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 0;
+      overflow: hidden;
+    }
+
+    .leaf, .flower {
+      position: absolute;
+      display: inline-block;
+      animation: fall linear infinite;
+    }
+
+    @keyframes fall {
+      0% {
+        transform: translateY(-20px) translateX(0) rotate(0deg);
+        opacity: 0.9;
+      }
+      100% {
+        transform: translateY(105vh) translateX(80px) rotate(360deg);
+        opacity: 0.5;
+      }
+    }
+
+    .container {
+      width: 100%;
+      max-width: 1080px;
+      z-index: 1;
+    }
+
+    header {
+      text-align: center;
+      padding: 36px 20px 24px;
+      background: var(--card-bg);
+      border-radius: 20px;
+      box-shadow: 0 8px 24px rgba(232, 106, 138, 0.15);
+      margin-bottom: 24px;
+    }
+
+    h1 {
+      color: var(--primary);
+      margin: 0 0 12px;
+      font-size: 2.2rem;
+    }
+
+    header p {
+      font-size: 1.15rem;
+      margin: 0;
+      line-height: 1.7;
+    }
+
+    /* 頁內導覽列 */
+    nav {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 12px;
+      margin-bottom: 28px;
+    }
+
+    nav a {
+      text-decoration: none;
+      background: #ffffff;
+      color: var(--secondary);
+      border: 2px solid var(--primary);
+      padding: 10px 20px;
+      border-radius: 999px;
+      font-weight: bold;
+      font-size: 1.05rem;
+      transition: all 0.2s ease;
+    }
+
+    nav a:hover {
+      background: var(--primary);
+      color: #ffffff;
+    }
+
+    .section-card {
+      background: var(--card-bg);
+      border-radius: 18px;
+      padding: 24px 28px;
+      margin-bottom: 24px;
+      box-shadow: 0 6px 20px rgba(74, 42, 53, 0.08);
+    }
+
+    h2 {
+      color: var(--secondary);
+      margin-top: 0;
+      border-left: 6px solid var(--primary);
+      padding-left: 12px;
+      font-size: 1.5rem;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      gap: 16px;
+      margin-top: 16px;
+    }
+
+    .topic-box {
+      background: #fff9fb;
+      border: 1px solid #f7c6d4;
+      border-radius: 14px;
+      padding: 18px;
+      transition: transform 0.2s ease;
+    }
+
+    .topic-box:hover {
+      transform: translateY(-3px);
+    }
+
+    .topic-box h3 {
+      margin: 0 0 8px;
+      color: var(--secondary);
+      font-size: 1.2rem;
+    }
+
+    .topic-box p {
+      margin: 0 0 12px;
+      font-size: 1rem;
+      line-height: 1.6;
+    }
+
+    .highlight {
+      background-color: var(--highlight-yellow);
+      padding: 2px 8px;
+      border-radius: 6px;
+      font-weight: bold;
+    }
+
+    .highlight-green {
+      background-color: var(--highlight-green);
+      padding: 2px 8px;
+      border-radius: 6px;
+      font-weight: bold;
+    }
+
+    .arrow-anim {
+      display: inline-block;
+      color: #10b981;
+      animation: pushArrow 1.5s infinite ease-in-out;
+      font-weight: bold;
+    }
+
+    @keyframes pushArrow {
+      0% { transform: translateX(0); opacity: 0.5; }
+      50% { transform: translateX(6px); opacity: 1; }
+      100% { transform: translateX(0); opacity: 0.5; }
+    }
+
+    .quiz-btn {
+      display: inline-block;
+      background: var(--primary);
+      color: #fff;
+      border: none;
+      padding: 10px 18px;
+      border-radius: 10px;
+      font-size: 1rem;
+      font-weight: bold;
+      cursor: pointer;
+    }
+
+    .quiz-btn:hover {
+      background: var(--secondary);
+    }
+
+    #demo-msg {
+      margin-top: 12px;
+      font-weight: bold;
+      color: #0f766e;
+    }
+  </style>
+</head>
+<body>
+  <div class="falling-container" id="fallingContainer"></div>
+
+  <div class="container">
+    <header>
+      <h1>🌿 自然與資訊教學資源網</h1>
+      <p>
+        結合國中自然科學（生物、理化、地科）與資訊科技課程，提供
+        <span class="highlight">重點整理</span> 與
+        <span class="highlight-green">互動練習</span>。
+      </p>
+    </header>
+
+    <nav>
+      <a href="#bio">一上｜生物篇</a>
+      <a href="#chem-phys">二上下｜理化篇</a>
+      <a href="#earth-phys">三上下｜運動與地科</a>
+      <a href="#tools">題庫與互動工具</a>
+    </nav>
+
+    <section class="section-card" id="bio">
+      <h2>一、國中自然（一上）生物單元</h2>
+      <div class="grid">
+        <div class="topic-box">
+          <h3>Ch1 生命現象</h3>
+          <p>代謝、生長、感應與繁殖四大生命現象與細胞構造重點。</p>
+          <span class="arrow-anim">➔</span> <span>準備進入章節</span>
+        </div>
+        <div class="topic-box">
+          <h3>Ch2 養分</h3>
+          <p>醣類、蛋白質、脂質與酵素活性影響因素實驗解析。</p>
+          <span class="arrow-anim">➔</span> <span>準備進入章節</span>
+        </div>
+        <div class="topic-box">
+          <h3>Ch3 生物的運輸與協調</h3>
+          <p>植物維管束運輸、人體循環系統與神經內分泌協調。</p>
+          <span class="arrow-anim">➔</span> <span>準備進入章節</span>
+        </div>
+      </div>
+    </section>
+
+    <section class="section-card" id="chem-phys">
+      <h2>二、國中自然（二上下）理化單元</h2>
+      <div class="grid">
+        <div class="topic-box">
+          <h3>二上：測量、物質、波、光、熱、元素</h3>
+          <p>密度計算、聲音三要素、面鏡透鏡成像與比熱熱量公式。</p>
+        </div>
+        <div class="topic-box">
+          <h3>二下：化學反應、氧化還原、酸鹼鹽</h3>
+          <p>莫耳數換算、活性大小比較、pH 值與酸鹼中和滴定。</p>
+        </div>
+        <div class="topic-box">
+          <h3>二下：反應速率、有機化合物與力</h3>
+          <p>碰撞學說、常見有機物性質、牛頓運動與浮力平衡。</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="section-card" id="earth-phys">
+      <h2>三、國中自然（三上下）運動、電與地科</h2>
+      <div class="grid">
+        <div class="topic-box">
+          <h3>三上：運動、牛頓定律、功與靜電</h3>
+          <p>等加速度直線運動、功與能轉換、板塊運動與天體運行。</p>
+        </div>
+        <div class="topic-box">
+          <h3>三下：電與磁、天氣與氣候變遷</h3>
+          <p>串並聯電路、電磁感應、氣壓與風向及全球氣候變遷。</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="section-card" id="tools">
+      <h2>四、題庫練習與資訊科技專區</h2>
+      <div class="grid">
+        <div class="topic-box">
+          <h3>物理題庫練習 & 遊戲區</h3>
+          <p>互動式觀念檢測與課堂複習小遊戲。</p>
+          <button class="quiz-btn" onclick="testInteraction()">點我測試網頁互動功能</button>
+          <div id="demo-msg"></div>
+        </div>
+        <div class="topic-box">
+          <h3>資訊科技 & 實用工具</h3>
+          <p>網頁設計語法範例、模擬實驗連結與學習小工具。</p>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <script>
+    // 動態生成飄落的綠葉與小花特效
+    const container = document.getElementById('fallingContainer');
+    const items = ['🍁', '🍃', '🌸', '🌼', '🌿'];
+    for (let i = 0; i < 24; i++) {
+      const item = document.createElement('span');
+      item.className = Math.random() > 0.5 ? 'leaf' : 'flower';
+      item.innerText = items[Math.floor(Math.random() * items.length)];
+      item.style.left = Math.random() * 100 + 'vw';
+      item.style.top = Math.random() * -20 + 'px';
+      item.style.fontSize = Math.random() * 16 + 18 + 'px';
+      item.style.animationDuration = Math.random() * 6 + 6 + 's';
+      item.style.animationDelay = Math.random() * 5 + 's';
+      container.appendChild(item);
+    }
+
+    function testInteraction() {
+      const msg = document.getElementById('demo-msg');
+      msg.innerText = '✅ 部署成功！互動按鈕與 JavaScript 運作正常。';
+    }
+  </script>
+</body>
+</html>
