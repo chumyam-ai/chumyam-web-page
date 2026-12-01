@@ -4,20 +4,50 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>自然與資訊教學資源網 - 首頁</title>
+  <link rel="stylesheet" href="assets/css/style.css">
   <style>
+    /* 統一設計系統 CSS 變數（支援一鍵切換主題色票） */
     :root {
       --bg-top: #ffe4ec;
       --bg-bottom: #ffffff;
       --text-main: #4a2a35;
+      --text-muted: #7a4b5c;
       --primary: #e86a8a;
       --secondary: #d65c7a;
-      --card-bg: rgba(255, 255, 255, 0.9);
+      --card-bg: rgba(255, 255, 255, 0.94);
+      --card-border: #f7c6d4;
       --highlight-yellow: #fef08a;
       --highlight-green: #bbf7d0;
+      --radius-lg: 20px;
+      --radius-md: 14px;
+    }
+
+    /* 主題切換：淡黃教學版 */
+    body.theme-yellow {
+      --bg-top: #fff9db;
+      --text-main: #5c4a1d;
+      --text-muted: #7d6731;
+      --primary: #c9a227;
+      --secondary: #a88b1f;
+      --card-border: #f0df9c;
+    }
+
+    /* 主題切換：淡橘教學版 */
+    body.theme-orange {
+      --bg-top: #fff0e0;
+      --text-main: #5a3520;
+      --text-muted: #825338;
+      --primary: #f28c38;
+      --secondary: #d8732f;
+      --card-border: #f5cba7;
     }
 
     * {
       box-sizing: border-box;
+    }
+
+    html {
+      scroll-behavior: smooth;
     }
 
     body {
@@ -30,12 +60,13 @@
       flex-direction: column;
       align-items: center;
       justify-content: flex-start;
-      padding: 20px 20px 80px 20px;
+      padding: 20px 20px 100px 20px; /* 預留充足底部留白，避免內容貼底 */
       overflow-y: auto;
       position: relative;
+      transition: background 0.3s ease, color 0.3s ease;
     }
 
-    /* 背景隨風飄動的綠葉與小花特效 */
+    /* 背景隨風飄動的綠葉與小花特效（適度控制數量與透明度，維持閱讀清晰度） */
     .falling-container {
       position: fixed;
       top: 0;
@@ -56,47 +87,111 @@
     @keyframes fall {
       0% {
         transform: translateY(-20px) translateX(0) rotate(0deg);
-        opacity: 0.9;
+        opacity: 0.75;
       }
       100% {
-        transform: translateY(105vh) translateX(80px) rotate(360deg);
-        opacity: 0.5;
+        transform: translateY(105vh) translateX(70px) rotate(360deg);
+        opacity: 0.35;
       }
     }
 
     .container {
       width: 100%;
-      max-width: 1080px;
+      max-width: 1120px;
       z-index: 1;
+    }
+
+    /* 頂部工具列：主題切換與字級調整 */
+    .top-controls {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      background: var(--card-bg);
+      border: 1px solid var(--card-border);
+      border-radius: 999px;
+      padding: 8px 18px;
+      margin-bottom: 18px;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+    }
+
+    .control-group {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.95rem;
+      font-weight: bold;
+    }
+
+    .ctrl-btn {
+      border: 1px solid var(--card-border);
+      background: #fff;
+      color: var(--text-main);
+      padding: 5px 12px;
+      border-radius: 999px;
+      cursor: pointer;
+      font-size: 0.9rem;
+      font-weight: bold;
+      transition: all 0.2s;
+    }
+
+    .ctrl-btn:hover, .ctrl-btn.active {
+      background: var(--primary);
+      color: #fff;
+      border-color: var(--primary);
     }
 
     header {
       text-align: center;
-      padding: 36px 20px 24px;
+      padding: 36px 24px 28px;
       background: var(--card-bg);
-      border-radius: 20px;
-      box-shadow: 0 8px 24px rgba(232, 106, 138, 0.15);
+      border: 1px solid var(--card-border);
+      border-radius: var(--radius-lg);
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.06);
       margin-bottom: 24px;
     }
 
     h1 {
       color: var(--primary);
       margin: 0 0 12px;
-      font-size: 2.2rem;
+      font-size: clamp(1.75rem, 3vw, 2.35rem);
     }
 
     header p {
-      font-size: 1.15rem;
-      margin: 0;
-      line-height: 1.7;
+      font-size: clamp(1.05rem, 1.8vw, 1.2rem);
+      margin: 0 auto 18px;
+      max-width: 760px;
+      line-height: 1.75;
     }
 
-    /* 頁內導覽列 */
+    /* 快速搜尋框 */
+    .search-bar {
+      max-width: 480px;
+      margin: 0 auto;
+    }
+
+    .search-bar input {
+      width: 100%;
+      padding: 12px 18px;
+      border-radius: 999px;
+      border: 2px solid var(--card-border);
+      font-size: 1rem;
+      outline: none;
+      color: var(--text-main);
+      background: #fff;
+    }
+
+    .search-bar input:focus {
+      border-color: var(--primary);
+    }
+
+    /* 頁內錨點導覽列 */
     nav {
       display: flex;
       flex-wrap: wrap;
       justify-content: center;
-      gap: 12px;
+      gap: 10px;
       margin-bottom: 28px;
     }
 
@@ -105,10 +200,10 @@
       background: #ffffff;
       color: var(--secondary);
       border: 2px solid var(--primary);
-      padding: 10px 20px;
+      padding: 9px 18px;
       border-radius: 999px;
       font-weight: bold;
-      font-size: 1.05rem;
+      font-size: 1rem;
       transition: all 0.2s ease;
     }
 
@@ -119,49 +214,98 @@
 
     .section-card {
       background: var(--card-bg);
-      border-radius: 18px;
-      padding: 24px 28px;
-      margin-bottom: 24px;
-      box-shadow: 0 6px 20px rgba(74, 42, 53, 0.08);
+      border: 1px solid var(--card-border);
+      border-radius: var(--radius-lg);
+      padding: 26px 28px;
+      margin-bottom: 26px;
+      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.05);
     }
 
     h2 {
       color: var(--secondary);
-      margin-top: 0;
+      margin: 0 0 8px;
       border-left: 6px solid var(--primary);
       padding-left: 12px;
-      font-size: 1.5rem;
+      font-size: clamp(1.3rem, 2.2vw, 1.6rem);
+    }
+
+    .section-desc {
+      margin: 0 0 18px;
+      color: var(--text-muted);
+      font-size: 1rem;
+      line-height: 1.6;
     }
 
     .grid {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
       gap: 16px;
-      margin-top: 16px;
     }
 
-    .topic-box {
-      background: #fff9fb;
-      border: 1px solid #f7c6d4;
-      border-radius: 14px;
-      padding: 18px;
-      transition: transform 0.2s ease;
+    .topic-card {
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      background: #ffffff;
+      border: 1px solid var(--card-border);
+      border-radius: var(--radius-md);
+      padding: 18px 20px;
+      transition: transform 0.2s ease, box-shadow 0.2s ease;
     }
 
-    .topic-box:hover {
+    .topic-card:hover {
       transform: translateY(-3px);
+      box-shadow: 0 8px 18px rgba(0, 0, 0, 0.07);
     }
 
-    .topic-box h3 {
+    .badge {
+      display: inline-block;
+      font-size: 0.82rem;
+      font-weight: bold;
+      padding: 3px 10px;
+      border-radius: 999px;
+      background: var(--bg-top);
+      color: var(--secondary);
+      margin-bottom: 8px;
+      width: fit-content;
+    }
+
+    .topic-card h3 {
       margin: 0 0 8px;
       color: var(--secondary);
       font-size: 1.2rem;
     }
 
-    .topic-box p {
-      margin: 0 0 12px;
+    .topic-card p {
+      margin: 0 0 14px;
       font-size: 1rem;
-      line-height: 1.6;
+      line-height: 1.65;
+      color: var(--text-main);
+    }
+
+    /* 放大字級模式（供投影教學切換，避免在小螢幕預設擠壓） */
+    body.large-text .topic-card p,
+    body.large-text .section-desc {
+      font-size: 1.35rem;
+      line-height: 1.75;
+    }
+
+    body.large-text .topic-card h3 {
+      font-size: 1.45rem;
+    }
+
+    .card-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      text-decoration: none;
+      color: var(--primary);
+      font-weight: bold;
+      font-size: 1rem;
+    }
+
+    .card-link:hover {
+      text-decoration: underline;
     }
 
     .highlight {
@@ -191,26 +335,11 @@
       100% { transform: translateX(0); opacity: 0.5; }
     }
 
-    .quiz-btn {
-      display: inline-block;
-      background: var(--primary);
-      color: #fff;
-      border: none;
-      padding: 10px 18px;
-      border-radius: 10px;
-      font-size: 1rem;
-      font-weight: bold;
-      cursor: pointer;
-    }
-
-    .quiz-btn:hover {
-      background: var(--secondary);
-    }
-
-    #demo-msg {
-      margin-top: 12px;
-      font-weight: bold;
-      color: #0f766e;
+    footer {
+      text-align: center;
+      color: var(--text-muted);
+      font-size: 0.95rem;
+      margin-top: 16px;
     }
   </style>
 </head>
@@ -218,111 +347,392 @@
   <div class="falling-container" id="fallingContainer"></div>
 
   <div class="container">
+    <!-- 頂部控制列：色票切換與投影大字模式 -->
+    <div class="top-controls">
+      <div class="control-group">
+        <span>🎨 主題色票：</span>
+        <button class="ctrl-btn active" onclick="setTheme('pink', this)">粉紅教學版</button>
+        <button class="ctrl-btn" onclick="setTheme('yellow', this)">淡黃教學版</button>
+        <button class="ctrl-btn" onclick="setTheme('orange', this)">淡橘教學版</button>
+      </div>
+      <div class="control-group">
+        <span>🔍 閱讀字級：</span>
+        <button class="ctrl-btn" id="fontToggleBtn" onclick="toggleLargeText()">切換投影大字模式</button>
+      </div>
+    </div>
+
     <header>
       <h1>🌿 自然與資訊教學資源網</h1>
       <p>
-        結合國中自然科學（生物、理化、地科）與資訊科技課程，提供
-        <span class="highlight">重點整理</span> 與
-        <span class="highlight-green">互動練習</span>。
+        整合國中自然科學（生物、理化、地科）與資訊科技課程，提供
+        <span class="highlight">單元重點整理</span>、
+        <span class="highlight-green">模擬實驗與互動題庫</span>。
       </p>
+      <div class="search-bar">
+        <input type="text" id="topicSearch" placeholder="輸入關鍵字快速篩選單元（例如：氧化還原、靜電、生命現象）..." oninput="filterTopics()">
+      </div>
     </header>
 
     <nav>
-      <a href="#bio">一上｜生物篇</a>
-      <a href="#chem-phys">二上下｜理化篇</a>
-      <a href="#earth-phys">三上下｜運動與地科</a>
-      <a href="#tools">題庫與互動工具</a>
+      <a href="#bio-1">國中自然一上</a>
+      <a href="#sci-2a">國中自然二上</a>
+      <a href="#sci-2b">國中自然二下</a>
+      <a href="#sci-3a">國中自然三上</a>
+      <a href="#sci-3b">國中自然三下</a>
+      <a href="#interactive">題庫與跨科專區</a>
     </nav>
 
-    <section class="section-card" id="bio">
-      <h2>一、國中自然（一上）生物單元</h2>
+    <!-- 一上：生物 -->
+    <section class="section-card" id="bio-1">
+      <h2>一、國中自然（一上）生物篇</h2>
+      <p class="section-desc">從生命現象與養分代謝出發，建立生物體構造與生理協調基礎。</p>
       <div class="grid">
-        <div class="topic-box">
-          <h3>Ch1 生命現象</h3>
-          <p>代謝、生長、感應與繁殖四大生命現象與細胞構造重點。</p>
-          <span class="arrow-anim">➔</span> <span>準備進入章節</span>
-        </div>
-        <div class="topic-box">
-          <h3>Ch2 養分</h3>
-          <p>醣類、蛋白質、脂質與酵素活性影響因素實驗解析。</p>
-          <span class="arrow-anim">➔</span> <span>準備進入章節</span>
-        </div>
-        <div class="topic-box">
-          <h3>Ch3 生物的運輸與協調</h3>
-          <p>植物維管束運輸、人體循環系統與神經內分泌協調。</p>
-          <span class="arrow-anim">➔</span> <span>準備進入章節</span>
-        </div>
+        <article class="topic-card" data-keywords="一上 生物 ch1 生命現象 細胞">
+          <div>
+            <span class="badge">一上 Ch1</span>
+            <h3>生命現象</h3>
+            <p>代謝、生長、感應與繁殖四大特徵，以及細胞基本構造重點。</p>
+          </div>
+          <a class="card-link" href="pages/bio-1a-ch1.html"><span class="arrow-anim">➔</span> 進入單元頁面</a>
+        </article>
+        <article class="topic-card" data-keywords="一上 生物 ch2 養分 酵素">
+          <div>
+            <span class="badge">一上 Ch2</span>
+            <h3>養分</h3>
+            <p>醣類、蛋白質、脂質檢測方法與酵素活性影響因素實驗。</p>
+          </div>
+          <a class="card-link" href="pages/bio-1a-ch2.html"><span class="arrow-anim">➔</span> 進入單元頁面</a>
+        </article>
+        <article class="topic-card" data-keywords="一上 生物 ch3 運輸 協調">
+          <div>
+            <span class="badge">一上 Ch3</span>
+            <h3>生物的運輸與協調</h3>
+            <p>植物維管束運輸、人體血液循環與神經、內分泌系統協調。</p>
+          </div>
+          <a class="card-link" href="pages/bio-1a-ch3.html"><span class="arrow-anim">➔</span> 進入單元頁面</a>
+        </article>
+        <article class="topic-card" data-keywords="生物主題統整 總複習">
+          <div>
+            <span class="badge">跨章節統整</span>
+            <h3>生物主題統整</h3>
+            <p>跨單元觀念比較表與會考核心圖表重點彙整。</p>
+          </div>
+          <a class="card-link" href="pages/bio-summary.html"><span class="arrow-anim">➔</span> 進入單元頁面</a>
+        </article>
       </div>
     </section>
 
-    <section class="section-card" id="chem-phys">
-      <h2>二、國中自然（二上下）理化單元</h2>
+    <!-- 二上：理化 -->
+    <section class="section-card" id="sci-2a">
+      <h2>二、國中自然（二上）理化篇</h2>
+      <p class="section-desc">涵蓋基本測量、物質性質、波動光學、熱學與元素週期表。</p>
       <div class="grid">
-        <div class="topic-box">
-          <h3>二上：測量、物質、波、光、熱、元素</h3>
-          <p>密度計算、聲音三要素、面鏡透鏡成像與比熱熱量公式。</p>
-        </div>
-        <div class="topic-box">
-          <h3>二下：化學反應、氧化還原、酸鹼鹽</h3>
-          <p>莫耳數換算、活性大小比較、pH 值與酸鹼中和滴定。</p>
-        </div>
-        <div class="topic-box">
-          <h3>二下：反應速率、有機化合物與力</h3>
-          <p>碰撞學說、常見有機物性質、牛頓運動與浮力平衡。</p>
-        </div>
+        <article class="topic-card" data-keywords="二上 理化 ch1 測量 密度">
+          <div>
+            <span class="badge">二上 Ch1</span>
+            <h3>基本測量</h3>
+            <p>長度、體積、質量測量誤差判讀與密度公式計算應用。</p>
+          </div>
+          <a class="card-link" href="pages/sci-2a-ch1.html"><span class="arrow-anim">➔</span> 進入單元頁面</a>
+        </article>
+        <article class="topic-card" data-keywords="二上 理化 ch2 物質 空氣 水溶液">
+          <div>
+            <span class="badge">二上 Ch2</span>
+            <h3>物質的世界</h3>
+            <p>純物質與混合物分離、水溶液濃度計算與空氣成分性質。</p>
+          </div>
+          <a class="card-link" href="pages/sci-2a-ch2.html"><span class="arrow-anim">➔</span> 進入單元頁面</a>
+        </article>
+        <article class="topic-card" data-keywords="二上 理化 ch3 波動 聲音">
+          <div>
+            <span class="badge">二上 Ch3</span>
+            <h3>波動與聲音</h3>
+            <p>橫波與縱波特性、波速計算、聲音三要素與回聲應用。</p>
+          </div>
+          <a class="card-link" href="pages/sci-2a-ch3.html"><span class="arrow-anim">➔</span> 進入單元頁面</a>
+        </article>
+        <article class="topic-card" data-keywords="二上 理化 ch4 光 透鏡 成像">
+          <div>
+            <span class="badge">二上 Ch4</span>
+            <h3>光、影像與顏色</h3>
+            <p>光的反射與折射、面鏡與透鏡成像規律及色光三原色。</p>
+          </div>
+          <a class="card-link" href="pages/sci-2a-ch4.html"><span class="arrow-anim">➔</span> 進入單元頁面</a>
+        </article>
+        <article class="topic-card" data-keywords="二上 理化 ch5 溫度 熱 比熱">
+          <div>
+            <span class="badge">二上 Ch5</span>
+            <h3>溫度與熱</h3>
+            <p>溫標換算、比熱與熱量計算、三態變化與熱傳播方式。</p>
+          </div>
+          <a class="card-link" href="pages/sci-2a-ch5.html"><span class="arrow-anim">➔</span> 進入單元頁面</a>
+        </article>
+        <article class="topic-card" data-keywords="二上 理化 ch6 元素 週期表 原子">
+          <div>
+            <span class="badge">二上 Ch6</span>
+            <h3>元素與化合物</h3>
+            <p>常見金屬與非金屬元素、週期表規律與原子結構模型。</p>
+          </div>
+          <a class="card-link" href="pages/sci-2a-ch6.html"><span class="arrow-anim">➔</span> 進入單元頁面</a>
+        </article>
       </div>
     </section>
 
-    <section class="section-card" id="earth-phys">
-      <h2>三、國中自然（三上下）運動、電與地科</h2>
+    <!-- 二下：理化 -->
+    <section class="section-card" id="sci-2b">
+      <h2>三、國中自然（二下）理化篇</h2>
+      <p class="section-desc">化學計量、氧化還原、酸鹼反應、反應速率、有機物與力學基礎。</p>
       <div class="grid">
-        <div class="topic-box">
-          <h3>三上：運動、牛頓定律、功與靜電</h3>
-          <p>等加速度直線運動、功與能轉換、板塊運動與天體運行。</p>
-        </div>
-        <div class="topic-box">
-          <h3>三下：電與磁、天氣與氣候變遷</h3>
-          <p>串並聯電路、電磁感應、氣壓與風向及全球氣候變遷。</p>
-        </div>
+        <article class="topic-card" data-keywords="二下 理化 ch1 化學反應 莫耳">
+          <div>
+            <span class="badge">二下 Ch1</span>
+            <h3>化學反應</h3>
+            <p>質量守恆定律、化學方程式平衡與莫耳數換算技巧。</p>
+          </div>
+          <a class="card-link" href="pages/sci-2b-ch1.html"><span class="arrow-anim">➔</span> 進入單元頁面</a>
+        </article>
+        <article class="topic-card" data-keywords="二下 理化 ch2 氧化還原 活性">
+          <div>
+            <span class="badge">二下 Ch2</span>
+            <h3>氧化還原反應</h3>
+            <p>元素對氧活性大小比較、高爐煉鐵與日常氧化還原應用。</p>
+          </div>
+          <a class="card-link" href="pages/sci-2b-ch2.html"><span class="arrow-anim">➔</span> 進入單元頁面</a>
+        </article>
+        <article class="topic-card" data-keywords="二下 理化 ch3 酸鹼鹽 電解質 pH">
+          <div>
+            <span class="badge">二下 Ch3</span>
+            <h3>酸、鹼、鹽</h3>
+            <p>電解質解離說、常見酸鹼性質、pH 值計算與酸鹼中和。</p>
+          </div>
+          <a class="card-link" href="pages/sci-2b-ch3.html"><span class="arrow-anim">➔</span> 進入單元頁面</a>
+        </article>
+        <article class="topic-card" data-keywords="二下 理化 ch4 反應速率 化學平衡">
+          <div>
+            <span class="badge">二下 Ch4</span>
+            <h3>反應速率與平衡</h3>
+            <p>碰撞學說、影響反應速率因素與可逆反應平衡移動。</p>
+          </div>
+          <a class="card-link" href="pages/sci-2b-ch4.html"><span class="arrow-anim">➔</span> 進入單元頁面</a>
+        </article>
+        <article class="topic-card" data-keywords="二下 理化 ch5 有機化合物 烴 醇 酸 酯">
+          <div>
+            <span class="badge">二下 Ch5</span>
+            <h3>有機化合物</h3>
+            <p>乾餾實驗、烴類、醇類、有機酸、酯化反應與聚合物。</p>
+          </div>
+          <a class="card-link" href="pages/sci-2b-ch5.html"><span class="arrow-anim">➔</span> 進入單元頁面</a>
+        </article>
+        <article class="topic-card" data-keywords="二下 理化 ch6 力 壓力 浮力 摩擦力">
+          <div>
+            <span class="badge">二下 Ch6</span>
+            <h3>力與壓力</h3>
+            <p>虎克定律、合力與平衡、摩擦力、大氣壓力與浮力原理。</p>
+          </div>
+          <a class="card-link" href="pages/sci-2b-ch6.html"><span class="arrow-anim">➔</span> 進入單元頁面</a>
+        </article>
       </div>
     </section>
 
-    <section class="section-card" id="tools">
-      <h2>四、題庫練習與資訊科技專區</h2>
+    <!-- 三上：運動、電與地科 -->
+    <section class="section-card" id="sci-3a">
+      <h2>四、國中自然（三上）運動、電與地球科學</h2>
+      <p class="section-desc">直線運動、牛頓運動定律、功與能、靜電現象與地科板塊天體。</p>
       <div class="grid">
-        <div class="topic-box">
-          <h3>物理題庫練習 & 遊戲區</h3>
-          <p>互動式觀念檢測與課堂複習小遊戲。</p>
-          <button class="quiz-btn" onclick="testInteraction()">點我測試網頁互動功能</button>
-          <div id="demo-msg"></div>
-        </div>
-        <div class="topic-box">
-          <h3>資訊科技 & 實用工具</h3>
-          <p>網頁設計語法範例、模擬實驗連結與學習小工具。</p>
-        </div>
+        <article class="topic-card" data-keywords="三上 ch1 直線運動 速度 加速度">
+          <div>
+            <span class="badge">三上 Ch1</span>
+            <h3>直線運動</h3>
+            <p>位移與路徑長、x-t 與 v-t 圖形判讀及等加速度運動。</p>
+          </div>
+          <a class="card-link" href="pages/sci-3a-ch1.html"><span class="arrow-anim">➔</span> 進入單元頁面</a>
+        </article>
+        <article class="topic-card" data-keywords="三上 ch2 牛頓運動定律 慣性 圓周運動">
+          <div>
+            <span class="badge">三上 Ch2</span>
+            <h3>力與運動（牛頓定律）</h3>
+            <p>牛頓三大運動定律、圓周運動向心力與萬有引力。</p>
+          </div>
+          <a class="card-link" href="pages/sci-3a-ch2.html"><span class="arrow-anim">➔</span> 進入單元頁面</a>
+        </article>
+        <article class="topic-card" data-keywords="三上 ch3 功與能 槓桿 滑輪">
+          <div>
+            <span class="badge">三上 Ch3</span>
+            <h3>功與能</h3>
+            <p>作功與功率計算、動能與位能轉換及簡單機械省力分析。</p>
+          </div>
+          <a class="card-link" href="pages/sci-3a-ch3.html"><span class="arrow-anim">➔</span> 進入單元頁面</a>
+        </article>
+        <article class="topic-card" data-keywords="三上 ch4 靜電 直流電路 電壓 電流 電阻">
+          <div>
+            <span class="badge">三上 Ch4</span>
+            <h3>靜電與基本電路</h3>
+            <p>摩擦起電、靜電感應、庫侖定律與串並聯電路模擬實驗。</p>
+          </div>
+          <a class="card-link" href="pages/sci-3a-ch4.html"><span class="arrow-anim">➔</span> 進入單元頁面</a>
+        </article>
+        <article class="topic-card" data-keywords="三上 ch5 水與陸地 地科">
+          <div>
+            <span class="badge">三上 Ch5</span>
+            <h3>水與陸地</h3>
+            <p>水循環、地下水與海水的運動及地貌變遷過程。</p>
+          </div>
+          <a class="card-link" href="pages/sci-3a-ch5.html"><span class="arrow-anim">➔</span> 進入單元頁面</a>
+        </article>
+        <article class="topic-card" data-keywords="三上 ch6 板塊運動 地震 火山">
+          <div>
+            <span class="badge">三上 Ch6</span>
+            <h3>板塊運動與地球歷史</h3>
+            <p>板塊邊界類型、臺灣地質構造、地震成因與地層紀錄。</p>
+          </div>
+          <a class="card-link" href="pages/sci-3a-ch6.html"><span class="arrow-anim">➔</span> 進入單元頁面</a>
+        </article>
+        <article class="topic-card" data-keywords="三上 ch7 天體 月相 日月食 潮汐">
+          <div>
+            <span class="badge">三上 Ch7</span>
+            <h3>太空與天體運行</h3>
+            <p>四季晝夜長短變化、月相盈虧週期、日月食與潮汐現象。</p>
+          </div>
+          <a class="card-link" href="pages/sci-3a-ch7.html"><span class="arrow-anim">➔</span> 進入單元頁面</a>
+        </article>
       </div>
     </section>
+
+    <!-- 三下：電磁與天氣 -->
+    <section class="section-card" id="sci-3b">
+      <h2>五、國中自然（三下）電磁與氣象變遷</h2>
+      <p class="section-desc">電的應用、電流磁效應與大氣天氣變化、全球氣候變遷。</p>
+      <div class="grid">
+        <article class="topic-card" data-keywords="三下 ch1 電 電功率 家庭用電">
+          <div>
+            <span class="badge">三下 Ch1</span>
+            <h3>電的應用</h3>
+            <p>電能與電功率計算、家庭用電安全及電池化學能轉換。</p>
+          </div>
+          <a class="card-link" href="pages/sci-3b-ch1.html"><span class="arrow-anim">➔</span> 進入單元頁面</a>
+        </article>
+        <article class="topic-card" data-keywords="三下 ch2 磁 電磁感應 安培右手">
+          <div>
+            <span class="badge">三下 Ch2</span>
+            <h3>電與磁</h3>
+            <p>磁場與磁力線、安培右手定則、馬達原理與電磁感應。</p>
+          </div>
+          <a class="card-link" href="pages/sci-3b-ch2.html"><span class="arrow-anim">➔</span> 進入單元頁面</a>
+        </article>
+        <article class="topic-card" data-keywords="三下 ch3 天氣 氣壓 風 鋒面">
+          <div>
+            <span class="badge">三下 Ch3</span>
+            <h3>千變萬化的天氣</h3>
+            <p>大氣分層、高低氣壓與風向、氣團鋒面及臺灣天氣系統。</p>
+          </div>
+          <a class="card-link" href="pages/sci-3b-ch3.html"><span class="arrow-anim">➔</span> 進入單元頁面</a>
+        </article>
+        <article class="topic-card" data-keywords="三下 ch4 全球氣候變遷 溫室效應">
+          <div>
+            <span class="badge">三下 Ch4</span>
+            <h3>全球氣候變遷</h3>
+            <p>溫室效應增強、聖嬰現象與永續環境調適行動。</p>
+          </div>
+          <a class="card-link" href="pages/sci-3b-ch4.html"><span class="arrow-anim">➔</span> 進入單元頁面</a>
+        </article>
+      </div>
+    </section>
+
+    <!-- 題庫與跨科專區 -->
+    <section class="section-card" id="interactive">
+      <h2>六、題庫練習、資訊科技與跨科工具</h2>
+      <p class="section-desc">提供互動檢測題庫、課堂遊戲與跨領域學習資源。</p>
+      <div class="grid">
+        <article class="topic-card" data-keywords="物理題庫練習 題庫 測驗">
+          <div>
+            <span class="badge">互動測驗</span>
+            <h3>物理題庫練習</h3>
+            <p>分單元線上互動練習題，支援即時對答與重點解析回饋。</p>
+          </div>
+          <a class="card-link" href="pages/physics-quiz.html"><span class="arrow-anim">➔</span> 開始練習題庫</a>
+        </article>
+        <article class="topic-card" data-keywords="遊戲區 課堂遊戲 闖關">
+          <div>
+            <span class="badge">趣味複習</span>
+            <h3>教學互動遊戲區</h3>
+            <p>結合自然科觀念的課堂闖關與複習互動小遊戲。</p>
+          </div>
+          <a class="card-link" href="pages/games.html"><span class="arrow-anim">➔</span> 進入遊戲區</a>
+        </article>
+        <article class="topic-card" data-keywords="資訊科技 網頁設計">
+          <div>
+            <span class="badge">資訊課程</span>
+            <h3>資訊科技</h3>
+            <p>網頁設計基礎、運算思維與數位工具實作教學。</p>
+          </div>
+          <a class="card-link" href="pages/it-course.html"><span class="arrow-anim">➔</span> 進入資訊科技</a>
+        </article>
+        <article class="topic-card" data-keywords="童軍三上 童軍">
+          <div>
+            <span class="badge">綜合活動</span>
+            <h3>童軍三上</h3>
+            <p>戶外探索、繩結與野外求生技能課程重點整理。</p>
+          </div>
+          <a class="card-link" href="pages/scout-3a.html"><span class="arrow-anim">➔</span> 進入童軍課程</a>
+        </article>
+        <article class="topic-card" data-keywords="tools 實用工具 模擬實驗">
+          <div>
+            <span class="badge">教學工具</span>
+            <h3>實用工具與模擬實驗</h3>
+            <p>DC 虛擬電路實驗室、月相模擬與課堂常用小工具。</p>
+          </div>
+          <a class="card-link" href="pages/tools.html"><span class="arrow-anim">➔</span> 開啟工具箱</a>
+        </article>
+      </div>
+    </section>
+
+    <footer>
+      <p>自然與資訊教學資源網 ｜ 專為課堂教學與自主複習設計（GitHub Pages 靜態網站架構）</p>
+    </footer>
   </div>
 
   <script>
-    // 動態生成飄落的綠葉與小花特效
+    // 1. 背景隨風飄落的綠葉與小花特效
     const container = document.getElementById('fallingContainer');
     const items = ['🍁', '🍃', '🌸', '🌼', '🌿'];
-    for (let i = 0; i < 24; i++) {
+    for (let i = 0; i < 20; i++) {
       const item = document.createElement('span');
       item.className = Math.random() > 0.5 ? 'leaf' : 'flower';
       item.innerText = items[Math.floor(Math.random() * items.length)];
       item.style.left = Math.random() * 100 + 'vw';
       item.style.top = Math.random() * -20 + 'px';
-      item.style.fontSize = Math.random() * 16 + 18 + 'px';
-      item.style.animationDuration = Math.random() * 6 + 6 + 's';
+      item.style.fontSize = Math.random() * 14 + 16 + 'px';
+      item.style.animationDuration = Math.random() * 6 + 7 + 's';
       item.style.animationDelay = Math.random() * 5 + 's';
       container.appendChild(item);
     }
 
-    function testInteraction() {
-      const msg = document.getElementById('demo-msg');
-      msg.innerText = '✅ 部署成功！互動按鈕與 JavaScript 運作正常。';
+    // 2. 主題色票切換（粉紅 / 淡黃 / 淡橘）
+    function setTheme(theme, btn) {
+      document.body.classList.remove('theme-yellow', 'theme-orange');
+      if (theme === 'yellow') document.body.classList.add('theme-yellow');
+      if (theme === 'orange') document.body.classList.add('theme-orange');
+
+      document.querySelectorAll('.top-controls .control-group:first-child .ctrl-btn')
+        .forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+    }
+
+    // 3. 投影大字模式切換
+    function toggleLargeText() {
+      const isLarge = document.body.classList.toggle('large-text');
+      const btn = document.getElementById('fontToggleBtn');
+      btn.classList.toggle('active', isLarge);
+      btn.innerText = isLarge ? '恢復標準字級' : '切換投影大字模式';
+    }
+
+    // 4. 單元關鍵字即時篩選
+    function filterTopics() {
+      const keyword = document.getElementById('topicSearch').value.trim().toLowerCase();
+      document.querySelectorAll('.topic-card').forEach(card => {
+        const text = (card.innerText + ' ' + (card.dataset.keywords || '')).toLowerCase();
+        card.style.display = text.includes(keyword) ? 'flex' : 'none';
+      });
     }
   </script>
 </body>
