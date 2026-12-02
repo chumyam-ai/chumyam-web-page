@@ -1,0 +1,496 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>自然三上 Ch3 功與能｜自然與資訊教學資源網</title>
+  <style>
+    :root {
+      --bg-top: #ffe4ec;
+      --bg-bottom: #ffffff;
+      --text-main: #4a2a35;
+      --text-muted: #7a4b5c;
+      --primary: #e86a8a;
+      --secondary: #d65c7a;
+      --card-bg: rgba(255, 255, 255, 0.95);
+      --card-border: #f7c6d4;
+      --soft-bg: #fff9fb;
+      --highlight-yellow: #fef08a;
+      --highlight-green: #bbf7d0;
+      --pos-color: #ef4444;
+      --neg-color: #2563eb;
+      --ok-color: #15803d;
+      --ok-bg: #dcfce7;
+      --err-color: #b91c1c;
+      --err-bg: #fee2e2;
+      --radius-lg: 20px;
+      --radius-md: 14px;
+    }
+    body.theme-yellow {
+      --bg-top: #fff9db;
+      --text-main: #5c4a1d;
+      --text-muted: #7d6731;
+      --primary: #c9a227;
+      --secondary: #a88b1f;
+      --card-border: #f0df9c;
+      --soft-bg: #fffdf2;
+    }
+    body.theme-orange {
+      --bg-top: #fff0e0;
+      --text-main: #5a3520;
+      --text-muted: #825338;
+      --primary: #f28c38;
+      --secondary: #d8732f;
+      --card-border: #f5cba7;
+      --soft-bg: #fff9f2;
+    }
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      font-family: "Microsoft JhengHei", "Noto Sans TC", sans-serif;
+      background: linear-gradient(180deg, var(--bg-top) 0%, var(--bg-bottom) 100%);
+      color: var(--text-main);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: flex-start;
+      padding: 20px 20px 100px 20px;
+      overflow-y: auto;
+      position: relative;
+      transition: background 0.3s ease, color 0.3s ease;
+    }
+    .falling-container {
+      position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+      pointer-events: none; z-index: 0; overflow: hidden;
+    }
+    body.no-falling .falling-container { display: none; }
+    .leaf, .flower { position: absolute; display: inline-block; animation: fall linear infinite; }
+    @keyframes fall {
+      0% { transform: translateY(-20px) translateX(0) rotate(0deg); opacity: 0.72; }
+      100% { transform: translateY(105vh) translateX(70px) rotate(360deg); opacity: 0.32; }
+    }
+    .container { width: 100%; max-width: 1120px; z-index: 1; }
+    .top-controls {
+      display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center;
+      gap: 10px; background: var(--card-bg); border: 1px solid var(--card-border);
+      border-radius: 16px; padding: 10px 18px; margin-bottom: 18px;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+    }
+    .control-group { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; font-size: 0.95rem; font-weight: bold; }
+    .home-link {
+      display: inline-flex; align-items: center; gap: 6px; text-decoration: none;
+      background: var(--primary); color: #ffffff; padding: 7px 15px; border-radius: 999px;
+      font-size: 0.92rem; font-weight: bold; transition: background 0.2s;
+    }
+    .home-link:hover { background: var(--secondary); }
+    .ctrl-btn {
+      border: 1px solid var(--card-border); background: #fff; color: var(--text-main);
+      padding: 5px 12px; border-radius: 999px; cursor: pointer; font-size: 0.9rem;
+      font-weight: bold; font-family: inherit; transition: all 0.2s;
+    }
+    .ctrl-btn:hover, .ctrl-btn.active { background: var(--primary); color: #fff; border-color: var(--primary); }
+    header {
+      text-align: center; padding: 32px 24px 26px; background: var(--card-bg);
+      border: 1px solid var(--card-border); border-radius: var(--radius-lg);
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.06); margin-bottom: 22px;
+    }
+    .chapter-badge, .badge {
+      display: inline-block; background: var(--bg-top); color: var(--secondary);
+      font-weight: bold; padding: 4px 14px; border-radius: 999px; font-size: 0.88rem;
+      margin-bottom: 10px; width: fit-content;
+    }
+    h1 { color: var(--primary); margin: 0 0 10px; font-size: clamp(1.75rem, 3.2vw, 2.4rem); }
+    header p { font-size: clamp(1.02rem, 1.8vw, 1.18rem); margin: 0 auto; max-width: 800px; line-height: 1.75; }
+    nav {
+      display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; margin-bottom: 26px;
+      position: sticky; top: 10px; z-index: 10; padding: 8px 12px;
+      background: rgba(255, 255, 255, 0.88); backdrop-filter: blur(8px);
+      border-radius: 999px; border: 1px solid var(--card-border);
+      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.05);
+    }
+    nav a {
+      text-decoration: none; background: #ffffff; color: var(--secondary);
+      border: 2px solid var(--primary); padding: 7px 16px; border-radius: 999px;
+      font-weight: bold; font-size: 0.96rem; transition: all 0.2s ease;
+    }
+    nav a:hover { background: var(--primary); color: #ffffff; }
+    .section-card {
+      background: var(--card-bg); border: 1px solid var(--card-border);
+      border-radius: var(--radius-lg); padding: 26px 28px; margin-bottom: 26px;
+      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.05); scroll-margin-top: 84px;
+    }
+    h2 {
+      color: var(--secondary); margin: 0 0 14px; border-left: 6px solid var(--primary);
+      padding-left: 12px; font-size: clamp(1.3rem, 2.2vw, 1.65rem);
+    }
+    h3 { color: var(--secondary); margin: 16px 0 8px; font-size: 1.2rem; }
+    p, li { font-size: 1.05rem; line-height: 1.8; }
+    ul, ol { padding-left: 22px; margin: 8px 0 14px; }
+    .highlight { background-color: var(--highlight-yellow); padding: 2px 7px; border-radius: 6px; font-weight: bold; }
+    .highlight-green { background-color: var(--highlight-green); padding: 2px 7px; border-radius: 6px; font-weight: bold; }
+    .pos-text { color: var(--pos-color); font-weight: bold; }
+    .neg-text { color: var(--neg-color); font-weight: bold; }
+    .arrow-anim { display: inline-block; color: #10b981; animation: pushArrow 1.5s infinite ease-in-out; font-weight: bold; }
+    @keyframes pushArrow {
+      0% { transform: translateX(0); opacity: 0.5; }
+      50% { transform: translateX(6px); opacity: 1; }
+      100% { transform: translateX(0); opacity: 0.5; }
+    }
+    .key-box {
+      background: var(--soft-bg); border: 1px solid var(--card-border);
+      border-left: 5px solid var(--primary); border-radius: var(--radius-md);
+      padding: 16px 20px; margin: 14px 0;
+    }
+    .formula-box {
+      text-align: center; background: var(--soft-bg); border: 2px solid var(--card-border);
+      border-radius: 14px; padding: 16px 18px; margin: 14px 0;
+      font-size: 1.32rem; font-weight: bold; color: var(--secondary);
+    }
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 16px; margin: 14px 0; }
+    .two-col { display: grid; grid-template-columns: repeat(auto-fit, minmax(290px, 1fr)); gap: 16px; margin: 14px 0; }
+    .mini-card, .topic-card {
+      background: #ffffff; border: 1px solid var(--card-border); border-radius: var(--radius-md); padding: 18px 20px;
+    }
+    .table-wrap { width: 100%; overflow-x: auto; margin: 16px 0; border-radius: var(--radius-md); border: 1px solid var(--card-border); }
+    table { width: 100%; border-collapse: collapse; min-width: 540px; background: #ffffff; }
+    th, td { padding: 12px 14px; border-bottom: 1px solid var(--card-border); text-align: left; font-size: 1rem; line-height: 1.65; }
+    th { background: var(--bg-top); color: var(--secondary); font-weight: bold; }
+    tr:last-child td { border-bottom: none; }
+    .sim-box { background: #ffffff; border: 2px dashed var(--primary); border-radius: var(--radius-md); padding: 20px; margin-top: 18px; }
+    .sim-title { font-weight: bold; color: var(--primary); font-size: 1.12rem; margin: 0 0 12px; display: flex; align-items: center; gap: 8px; }
+    .sim-controls { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 14px; align-items: center; }
+    .input-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px; margin-bottom: 14px; }
+    .input-group { background: var(--soft-bg); border: 1px solid var(--card-border); border-radius: 12px; padding: 10px 14px; }
+    .input-group label { display: flex; justify-content: space-between; font-weight: bold; font-size: 0.94rem; margin-bottom: 6px; color: var(--secondary); }
+    .input-group input, .input-group select {
+      width: 100%; padding: 8px 10px; border-radius: 8px; border: 1.5px solid var(--card-border);
+      font-size: 1rem; font-family: inherit; color: var(--text-main); background: #fff;
+    }
+    .input-group input[type="range"] { padding: 0; border: none; accent-color: var(--primary); }
+    .sim-stage { background: #fafafa; border: 1px solid #e5e7eb; border-radius: 12px; padding: 16px; text-align: center; }
+    .sim-stage svg { max-width: 100%; height: auto; }
+    .sim-result, .sim-status {
+      margin-top: 12px; padding: 14px 16px; border-radius: 12px; background: var(--soft-bg);
+      border: 1px solid var(--card-border); font-size: 1.02rem; line-height: 1.7; text-align: left;
+    }
+    .action-btn {
+      background: var(--primary); color: #ffffff; border: none; padding: 9px 18px; border-radius: 10px;
+      font-size: 0.98rem; font-weight: bold; cursor: pointer; font-family: inherit; transition: background 0.2s, transform 0.1s;
+    }
+    .action-btn:hover { background: var(--secondary); }
+    .action-btn:active { transform: scale(0.98); }
+    .action-btn.outline { background: #ffffff; color: var(--secondary); border: 2px solid var(--primary); }
+    .action-btn.outline:hover, .action-btn.outline.active { background: var(--primary); color: #ffffff; }
+    .quiz-header {
+      display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px;
+      background: var(--soft-bg); border: 1px solid var(--card-border); border-radius: 14px;
+      padding: 14px 18px; margin-bottom: 18px;
+    }
+    .score-pill { font-size: 1.08rem; font-weight: bold; color: var(--secondary); }
+    .quiz-item { background: #ffffff; border: 1px solid var(--card-border); border-radius: 14px; padding: 18px 20px; margin-bottom: 14px; }
+    .quiz-q { font-weight: bold; margin: 0 0 12px; font-size: 1.08rem; line-height: 1.65; }
+    .quiz-options { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 10px; }
+    .opt-btn {
+      text-align: left; padding: 11px 14px; border-radius: 10px; border: 1.5px solid var(--card-border);
+      background: #ffffff; color: var(--text-main); font-size: 1rem; cursor: pointer;
+      font-family: inherit; transition: all 0.18s;
+    }
+    .opt-btn:hover:not(:disabled) { border-color: var(--primary); background: var(--soft-bg); }
+    .opt-btn.correct { background: var(--ok-bg); border-color: var(--ok-color); color: var(--ok-color); font-weight: bold; }
+    .opt-btn.wrong { background: var(--err-bg); border-color: var(--err-color); color: var(--err-color); font-weight: bold; }
+    .quiz-feedback { margin-top: 10px; padding: 10px 14px; border-radius: 10px; font-size: 0.96rem; line-height: 1.6; display: none; }
+    .quiz-feedback.show { display: block; }
+    .quiz-feedback.ok { background: var(--ok-bg); color: var(--ok-color); }
+    .quiz-feedback.err { background: var(--err-bg); color: var(--err-color); }
+    .chapter-nav { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 12px; margin: 12px 0 20px; }
+    .chapter-nav a {
+      text-decoration: none; background: var(--card-bg); color: var(--secondary);
+      border: 2px solid var(--primary); padding: 10px 18px; border-radius: 12px; font-weight: bold; transition: all 0.2s;
+    }
+    .chapter-nav a:hover { background: var(--primary); color: #fff; }
+    .bar-track { background: #e5e7eb; height: 22px; border-radius: 999px; overflow: hidden; margin-top: 4px; }
+    .bar-fill { height: 100%; transition: width 0.25s ease; border-radius: 999px; }
+    body.large-text p, body.large-text li, body.large-text .sim-result, body.large-text .sim-status,
+    body.large-text .quiz-q, body.large-text .opt-btn, body.large-text .quiz-feedback { font-size: 1.38rem; line-height: 1.75; }
+    body.large-text th, body.large-text td { font-size: 1.28rem; }
+    body.large-text h2 { font-size: 1.85rem; }
+    body.large-text h3 { font-size: 1.48rem; }
+    footer { text-align: center; color: var(--text-muted); font-size: 0.95rem; margin-top: 16px; }
+    @media (max-width: 640px) {
+      nav { position: static; border-radius: 16px; }
+      .section-card { padding: 20px 16px; }
+    }
+</style>
+</head>
+<body>
+  <div class="falling-container" id="fallingContainer"></div>
+  <div class="container">
+    <div class="top-controls">
+      <div class="control-group"><a class="home-link" href="../index.html">⬅ 返回首頁</a></div>
+      <div class="control-group">
+        <span>🎨 主題：</span>
+        <button class="ctrl-btn active" data-theme="pink" onclick="setTheme('pink')">粉紅</button>
+        <button class="ctrl-btn" data-theme="yellow" onclick="setTheme('yellow')">淡黃</button>
+        <button class="ctrl-btn" data-theme="orange" onclick="setTheme('orange')">淡橘</button>
+      </div>
+      <div class="control-group">
+        <button class="ctrl-btn" id="fontToggleBtn" onclick="toggleLargeText()">🔍 切換投影大字模式</button>
+        <button class="ctrl-btn active" id="fallingToggleBtn" onclick="toggleFalling()">🌸 關閉飄落特效</button>
+      </div>
+    </div>
+
+    <header>
+      <span class="chapter-badge">國中自然（三上）理化 Ch3</span>
+      <h1>⚙️ 功、功率、力學能守恆與簡單機械</h1>
+      <p>釐清 <span class="highlight">作功為零的三大陷阱</span>，透過 <span class="highlight-green">位能動能守恆轉換條狀圖與槓桿計算器</span> 精通能量與省力機械！</p>
+    </header>
+
+    <nav>
+      <a href="#work">1. 作功與功率</a>
+      <a href="#energy">2. 力學能守恆模擬器</a>
+      <a href="#machine">3. 槓桿、滑輪與斜面</a>
+      <a href="#quiz">4. 隨堂測驗 (10題)</a>
+    </nav>
+
+    
+    <section class="section-card" id="work">
+      <h2>一、功（Work）與功率（Power）</h2>
+      <div class="formula-box">作功 W ＝ F × S（焦耳 J ＝ N·m） ｜ 功率 P ＝ W ÷ t（瓦特 W ＝ J/s）</div>
+      <div class="key-box">
+        <strong>🚫 會考最愛考：「作功為零（W ＝ 0）」的三種情況！</strong><br>
+        1. <strong>有力無位移（S ＝ 0）：</strong>用力推大石頭卻推不動。<br>
+        2. <strong>有位移無受力（F ＝ 0）：</strong>光滑冰面上物體靠慣性等速滑行。<br>
+        3. <strong>施力方向與位移方向垂直（F ⊥ S）：</strong><span class="highlight">提著書包走水平路</span>、人造衛星繞地球的<strong>向心力</strong>，皆<strong>不作功（W ＝ 0）</strong>！
+      </div>
+    </section>
+
+    <section class="section-card" id="energy">
+      <h2>二、動能、重力位能與力學能守恆模擬器</h2>
+      <ul>
+        <li><strong>動能（K）：</strong><strong>K ＝ ½ m v²</strong>（與質量成正比，與<strong>速度平方</strong>成正比）。</li>
+        <li><strong>重力位能（U）：</strong><strong>U ＝ m g h</strong>（與質量、高度成正比；爬樓梯增加位能）。</li>
+        <li><strong>力學能守恆：</strong>在<strong>無摩擦力與空氣阻力</strong>的環境下，物體下滑或上拋過程中，<strong>總力學能（E ＝ K ＋ U）保持定值不變</strong>（位能減少量 ＝ 動能增加量）。</li>
+      </ul>
+
+      <div class="sim-box">
+        <div class="sim-title">🎢 互動模擬 1：雲霄飛車／自由落體「位能 ⟷ 動能」力學能守恆觀察器（m = 2 kg，g = 10 m/s²）</div>
+        <div class="input-group" style="margin-bottom:14px;">
+          <label for="hSlider"><span>目前離地高度 h（最高點 20 m 自由滑落）</span><span id="hSliderVal">20 m</span></label>
+          <input type="range" id="hSlider" min="0" max="20" step="1" value="20" oninput="updateEnergy()">
+        </div>
+        <div class="sim-stage" style="text-align:left;">
+          <div style="margin-bottom:10px;">
+            <strong>🟢 重力位能 U = mgh：</strong><span id="uText">400 J</span>
+            <div class="bar-track"><div id="uBar" class="bar-fill" style="width:100%; background:#16a34a;"></div></div>
+          </div>
+          <div style="margin-bottom:10px;">
+            <strong>🔴 動能 K = ½mv²：</strong><span id="kText">0 J</span>
+            <div class="bar-track"><div id="kBar" class="bar-fill" style="width:0%; background:#ef4444;"></div></div>
+          </div>
+          <div style="margin-bottom:6px;">
+            <strong>🟣 總力學能 E = U + K：</strong><span id="eText">400 J（守恆不變！）</span>
+            <div class="bar-track"><div class="bar-fill" style="width:100%; background:#8b5cf6;"></div></div>
+          </div>
+          <div class="sim-status" id="energyStatus"></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section-card" id="machine">
+      <h2>三、力矩、槓桿、滑輪與斜面（功的原理）</h2>
+      <div class="key-box">
+        <strong>⚙️ 功的原理：</strong>使用任何簡單機械<strong>都不能省功</strong>（不計摩擦時：<strong>施力作功 ＝ 抗力作功</strong>）。<span class="highlight">省力必費時（費距離）；省時必費力</span>！
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>簡單機械</th><th>省力／費力特性</th><th>生活實例與重點</th></tr></thead>
+          <tbody>
+            <tr><td><strong>省力槓桿（施力臂 &gt; 抗力臂）</strong></td><td>省力、費時</td><td>開瓶器、指甲剪、裁紙刀、獨輪車、拔釘器</td></tr>
+            <tr><td><strong>費力槓桿（施力臂 &lt; 抗力臂）</strong></td><td>費力、省時（操作靈活）</td><td><strong>筷子、麵包夾、鑷子、掃把、釣魚竿</strong></td></tr>
+            <tr><td><strong>定滑輪</strong></td><td><strong>不省力也不費力</strong></td><td>僅能<strong>改變施力方向</strong>（旗桿頂端滑輪）</td></tr>
+            <tr><td><strong>動滑輪</strong></td><td><strong>省一半力（F = W/2）</strong>，但拉繩距離變 2 倍</td><td>吊車吊鉤（若計動滑輪本身重量，F = (W + W輪)/2）</td></tr>
+            <tr><td><strong>輪軸與斜面</strong></td><td>力施在大輪（方向盤、螺絲起子）與緩斜面（盤山公路）皆<strong>省力</strong></td><td>斜面越平緩越省力，但走的路越長、總作功不變</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="sim-box">
+        <div class="sim-title">⚖️ 互動模擬 2：槓桿平衡計算器（F₁ × d₁ ＝ F₂ × d₂）</div>
+        <div class="input-grid">
+          <div class="input-group"><label for="loadW">物體抗力 W（N）</label><input type="number" id="loadW" value="60" min="1" oninput="calcLever()"></div>
+          <div class="input-group"><label for="loadArm">抗力臂 d₂（cm）</label><input type="number" id="loadArm" value="20" min="1" oninput="calcLever()"></div>
+          <div class="input-group"><label for="effArm">施力臂 d₁（cm）</label><input type="number" id="effArm" value="60" min="1" oninput="calcLever()"></div>
+        </div>
+        <div class="sim-result" id="leverResult"></div>
+      </div>
+    </section>
+  
+
+    <section class="section-card" id="quiz">
+      <h2>📝 隨堂互動測驗（共 10 題）</h2>
+      <p>點選選項即可立即核對答案與觀念解析，並可篩選錯題反覆複習！</p>
+      <div class="quiz-header">
+        <div class="score-pill" id="quizScore">作答進度：0 / 10 題 ｜ 答對：0 題</div>
+        <div style="display:flex; gap:8px; flex-wrap:wrap;">
+          <button class="action-btn outline" onclick="filterWrongOnly()">只看答錯題目</button>
+          <button class="action-btn outline" onclick="showAllQuiz()">顯示全部題目</button>
+          <button class="action-btn" onclick="resetQuiz()">↺ 重新測驗</button>
+        </div>
+      </div>
+      <div id="quizContainer"></div>
+    </section>
+
+    <div class="chapter-nav"><a href="sci-3a-ch2.html">⬅ 上一單元：三上 Ch2 力與運動（牛頓定律）</a><a href="sci-3a-ch4.html">下一單元：三上 Ch4 靜電 ➡</a></div>
+
+    <footer>
+      <p>自然與資訊教學資源網 ｜ 自然三上 Ch3 功與能（GitHub Pages 獨立網頁版）</p>
+    </footer>
+  </div>
+
+  <script>
+    (function initCommon() {
+      const container = document.getElementById('fallingContainer');
+      if (container) {
+        const items = ['🍁', '🍃', '🌸', '🌼', '🌿'];
+        for (let i = 0; i < 18; i++) {
+          const item = document.createElement('span');
+          item.className = Math.random() > 0.5 ? 'leaf' : 'flower';
+          item.innerText = items[Math.floor(Math.random() * items.length)];
+          item.style.left = Math.random() * 100 + 'vw';
+          item.style.top = Math.random() * -20 + 'px';
+          item.style.fontSize = Math.random() * 14 + 16 + 'px';
+          item.style.animationDuration = Math.random() * 6 + 7 + 's';
+          item.style.animationDelay = Math.random() * 5 + 's';
+          container.appendChild(item);
+        }
+      }
+      window.setTheme = function(theme) {
+        document.body.classList.remove('theme-yellow', 'theme-orange');
+        if (theme === 'yellow') document.body.classList.add('theme-yellow');
+        if (theme === 'orange') document.body.classList.add('theme-orange');
+        document.querySelectorAll('[data-theme]').forEach(btn => {
+          btn.classList.toggle('active', btn.dataset.theme === theme);
+        });
+        try { localStorage.setItem('sci_theme', theme); } catch (e) {}
+      };
+      window.toggleLargeText = function(force) {
+        const isLarge = typeof force === 'boolean'
+          ? document.body.classList.toggle('large-text', force)
+          : document.body.classList.toggle('large-text');
+        const btn = document.getElementById('fontToggleBtn');
+        if (btn) {
+          btn.classList.toggle('active', isLarge);
+          btn.innerText = isLarge ? '🔍 恢復標準字級' : '🔍 切換投影大字模式';
+        }
+        try { localStorage.setItem('sci_large_text', isLarge ? '1' : '0'); } catch (e) {}
+      };
+      window.toggleFalling = function(force) {
+        const isOff = typeof force === 'boolean'
+          ? document.body.classList.toggle('no-falling', force)
+          : document.body.classList.toggle('no-falling');
+        const btn = document.getElementById('fallingToggleBtn');
+        if (btn) {
+          btn.classList.toggle('active', !isOff);
+          btn.innerText = isOff ? '🌸 開啟飄落特效' : '🌸 關閉飄落特效';
+        }
+        try { localStorage.setItem('sci_no_falling', isOff ? '1' : '0'); } catch (e) {}
+      };
+      try {
+        const t = localStorage.getItem('sci_theme');
+        if (t) window.setTheme(t);
+        if (localStorage.getItem('sci_large_text') === '1') window.toggleLargeText(true);
+        if (localStorage.getItem('sci_no_falling') === '1') window.toggleFalling(true);
+      } catch (e) {}
+    })();
+
+    function initQuiz(quizData) {
+      const container = document.getElementById('quizContainer');
+      const scoreEl = document.getElementById('quizScore');
+      if (!container) return;
+      const answers = {};
+      function updateScore() {
+        const done = Object.keys(answers).length;
+        let ok = 0;
+        for (const k in answers) if (answers[k] === quizData[k].ans) ok++;
+        scoreEl.textContent = `作答進度：${done} / ${quizData.length} 題 ｜ 答對：${ok} 題`;
+      }
+      function render() {
+        container.innerHTML = '';
+        quizData.forEach((item, idx) => {
+          const div = document.createElement('div');
+          div.className = 'quiz-item';
+          div.id = `q-item-${idx}`;
+          const opts = item.options.map((o, oi) => `<button class="opt-btn" data-q="${idx}" data-o="${oi}">${o}</button>`).join('');
+          div.innerHTML = `<div class="quiz-q">${idx + 1}. ${item.q}</div><div class="quiz-options">${opts}</div><div class="quiz-feedback" id="q-fb-${idx}"></div>`;
+          container.appendChild(div);
+        });
+        container.querySelectorAll('.opt-btn').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const qi = Number(btn.dataset.q), oi = Number(btn.dataset.o);
+            if (answers[qi] !== undefined) return;
+            answers[qi] = oi;
+            const item = quizData[qi];
+            document.getElementById(`q-item-${qi}`).querySelectorAll('.opt-btn').forEach((b, i) => {
+              b.disabled = true;
+              if (i === item.ans) b.classList.add('correct');
+              else if (i === oi) b.classList.add('wrong');
+            });
+            const fb = document.getElementById(`q-fb-${qi}`);
+            const right = oi === item.ans;
+            fb.className = `quiz-feedback show ${right ? 'ok' : 'err'}`;
+            fb.innerHTML = `${right ? '✅ 答對了！' : '❌ 答錯了，正確答案為 ' + item.options[item.ans]}<br><strong>觀念解析：</strong>${item.exp}`;
+            updateScore();
+          });
+        });
+        updateScore();
+      }
+      window.filterWrongOnly = () => quizData.forEach((item, idx) => {
+        const el = document.getElementById(`q-item-${idx}`);
+        el.style.display = (answers[idx] !== undefined && answers[idx] !== item.ans) ? 'block' : 'none';
+      });
+      window.showAllQuiz = () => quizData.forEach((_, idx) => {
+        document.getElementById(`q-item-${idx}`).style.display = 'block';
+      });
+      window.resetQuiz = () => { for (const k in answers) delete answers[k]; render(); };
+      render();
+    }
+
+    const pageQuiz = [{"q": "小育背著書包從一樓「等速」走到五樓，請問小育在這過程中，主要增加了下列何種能量？", "options": ["(A) 動能", "(B) 重力位能", "(C) 化學能", "(D) 核能"], "ans": 1, "exp": "等速移動速度不變故動能不變；高度上升使重力位能（U = mgh）增加。"}, {"q": "小明手提重 50 N 的書包，沿著「水平路面」等速前進 10 公尺，請問小明提書包的力對書包作功多少焦耳？", "options": ["(A) 0 焦耳", "(B) 50 焦耳", "(C) 500 焦耳", "(D) 5 焦耳"], "ans": 0, "exp": "手向上提的施力方向與水平位移方向「互相垂直」，因此作功 W ＝ 0 焦耳！"}, {"q": "將一顆球鉛直向上拋出，在球到達「最高點瞬間」（不計空氣阻力），下列敘述何者「錯誤」？", "options": ["(A) 重力位能最大", "(B) 動能最小（為 0）", "(C) 瞬時速度為 0", "(D) 此時不受任何外力作用"], "ans": 3, "exp": "球在最高點瞬間速度為 0，但地球重力仍然一直向下吸引它（加速度 g 向下），絕非不受力！"}, {"q": "遊樂園雲霄飛車啟動後，通常會先緩慢爬升到最高處再俯衝下滑，先爬高主要是為了？", "options": ["(A) 增加高度以儲存大量重力位能", "(B) 增加車廂質量", "(C) 減少重力加速度", "(D) 消除摩擦力"], "ans": 0, "exp": "先利用馬達把車拉到高處儲存重力位能，下滑時再轉換成巨大動能高速奔馳。"}, {"q": "跳傘員張開降落傘後「維持等速」向下飄落，在等速下落過程中，他的動能與重力位能變化為？", "options": ["(A) 動能不變、位能減少", "(B) 動能增加、位能減少", "(C) 動能減少、位能增加", "(D) 動能與位能皆不變"], "ans": 0, "exp": "速率不變故動能不變；高度不斷降低故重力位能減少（減少的位能因空氣阻力轉換成熱能散失，總力學能減少）。"}, {"q": "將質量 2 kg 的球從 5 公尺高處自由落下（不計阻力，g = 10 m/s²），在球著地前瞬間的動能與速率各為？", "options": ["(A) 100 J、10 m/s", "(B) 100 J、5 m/s", "(C) 50 J、10 m/s", "(D) 200 J、20 m/s"], "ans": 0, "exp": "最高點位能 U = 2×10×5 = 100 J，著地時全轉為動能 K = 100 J；由 ½×2×v² = 100 得 v = 10 m/s。"}, {"q": "下列哪一種日常工具屬於「費力但省時（施力臂 ＜ 抗力臂）」的槓桿應用？", "options": ["(A) 開瓶器", "(B) 裁紙刀", "(C) 夾菜的筷子與鑷子", "(D) 獨輪推車"], "ans": 2, "exp": "筷子、鑷子、麵包夾的支點在尾端、施力點在中間、抗力點在前端，施力臂小於抗力臂，費力但操作靈活省時。"}, {"q": "利用單一個「動滑輪」（不計滑輪重與摩擦）將重 100 N 的貨物向上拉高 2 公尺，施力大小與拉繩長度各為？", "options": ["(A) 100 N、2 公尺", "(B) 50 N、4 公尺", "(C) 50 N、2 公尺", "(D) 200 N、1 公尺"], "ans": 1, "exp": "動滑輪省一半力（50 N），但依功的原理必須費兩倍距離（拉繩 4 公尺），總作功皆為 200 J。"}, {"q": "甲、乙兩台起重機同時把相同重量的鋼筋吊到 10 樓，甲花 20 秒、乙花 40 秒，兩者作功與功率比較為？", "options": ["(A) 作功相同，甲功率較大", "(B) 甲作功較大，功率相同", "(C) 乙作功與功率皆較大", "(D) 作功與功率皆相同"], "ans": 0, "exp": "吊相同重物至同高度，作功 W 相同；甲花的時間較短，由 P = W/t 知甲的功率為乙的 2 倍。"}, {"q": "高山道路常修築成蜿蜒曲折的「盤山公路」（斜面應用），其主要目的是為了？", "options": ["(A) 省功", "(B) 省力（減小上坡所需推力）", "(C) 縮短行車距離", "(D) 增加重力位能"], "ans": 1, "exp": "斜面拉長距離使坡度變緩，能大幅省力讓車輛順利爬坡，但無法省功。"}];
+    initQuiz(pageQuiz);
+
+    function updateEnergy() {
+      const h = Number(document.getElementById('hSlider').value);
+      const m = 2, g = 10, maxH = 20;
+      const E = m * g * maxH; // 400 J
+      const U = m * g * h;
+      const K = E - U;
+      const v = Math.sqrt((2 * K) / m);
+      document.getElementById('hSliderVal').textContent = h + ' m';
+      document.getElementById('uText').textContent = `${U} J（占 ${Math.round(U/E*100)}%）`;
+      document.getElementById('kText').textContent = `${K} J（占 ${Math.round(K/E*100)}%）`;
+      document.getElementById('uBar').style.width = (U / E * 100) + '%';
+      document.getElementById('kBar').style.width = (K / E * 100) + '%';
+      document.getElementById('energyStatus').innerHTML =
+        `🎢 目前離地高度 <strong>${h} m</strong>：瞬時速率 <strong>v ＝ ${v.toFixed(1)} m/s</strong><br>`
+        + `💡 減少的重力位能（${E - U} J）已 <strong>100% 轉換為動能（${K} J）</strong>，總力學能始終維持 <strong>400 J</strong>！`;
+    }
+    function calcLever() {
+      const W = Math.max(1, Number(document.getElementById('loadW').value) || 1);
+      const d2 = Math.max(1, Number(document.getElementById('loadArm').value) || 1);
+      const d1 = Math.max(1, Number(document.getElementById('effArm').value) || 1);
+      const F = (W * d2) / d1;
+      const type = d1 > d2 ? '<span class="highlight-green">省力槓桿（省力但費時）</span>'
+                 : (d1 < d2 ? '<span class="highlight">費力槓桿（費力但省時靈活）</span>'
+                 : '<strong>等臂槓桿（不省力也不費力，如天平）</strong>');
+      document.getElementById('leverResult').innerHTML =
+        `平衡所需施力：<strong>F₁ ＝ (${W} × ${d2}) ÷ ${d1} ＝ ${F.toFixed(1)} N</strong><br>`
+        + `機械類型：${type}（抗力矩 ＝ 施力矩 ＝ ${(W * d2).toFixed(0)} N·cm）`;
+    }
+    updateEnergy();
+    calcLever();
+  
+  </script>
+</body>
+</html>

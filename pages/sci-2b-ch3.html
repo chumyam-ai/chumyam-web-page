@@ -1,0 +1,493 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>自然二下 Ch3 酸、鹼、鹽｜自然與資訊教學資源網</title>
+  <style>
+    :root {
+      --bg-top: #ffe4ec;
+      --bg-bottom: #ffffff;
+      --text-main: #4a2a35;
+      --text-muted: #7a4b5c;
+      --primary: #e86a8a;
+      --secondary: #d65c7a;
+      --card-bg: rgba(255, 255, 255, 0.95);
+      --card-border: #f7c6d4;
+      --soft-bg: #fff9fb;
+      --highlight-yellow: #fef08a;
+      --highlight-green: #bbf7d0;
+      --pos-color: #ef4444;
+      --neg-color: #2563eb;
+      --ok-color: #15803d;
+      --ok-bg: #dcfce7;
+      --err-color: #b91c1c;
+      --err-bg: #fee2e2;
+      --radius-lg: 20px;
+      --radius-md: 14px;
+    }
+    body.theme-yellow {
+      --bg-top: #fff9db;
+      --text-main: #5c4a1d;
+      --text-muted: #7d6731;
+      --primary: #c9a227;
+      --secondary: #a88b1f;
+      --card-border: #f0df9c;
+      --soft-bg: #fffdf2;
+    }
+    body.theme-orange {
+      --bg-top: #fff0e0;
+      --text-main: #5a3520;
+      --text-muted: #825338;
+      --primary: #f28c38;
+      --secondary: #d8732f;
+      --card-border: #f5cba7;
+      --soft-bg: #fff9f2;
+    }
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      font-family: "Microsoft JhengHei", "Noto Sans TC", sans-serif;
+      background: linear-gradient(180deg, var(--bg-top) 0%, var(--bg-bottom) 100%);
+      color: var(--text-main);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: flex-start;
+      padding: 20px 20px 100px 20px;
+      overflow-y: auto;
+      position: relative;
+      transition: background 0.3s ease, color 0.3s ease;
+    }
+    .falling-container {
+      position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+      pointer-events: none; z-index: 0; overflow: hidden;
+    }
+    body.no-falling .falling-container { display: none; }
+    .leaf, .flower { position: absolute; display: inline-block; animation: fall linear infinite; }
+    @keyframes fall {
+      0% { transform: translateY(-20px) translateX(0) rotate(0deg); opacity: 0.72; }
+      100% { transform: translateY(105vh) translateX(70px) rotate(360deg); opacity: 0.32; }
+    }
+    .container { width: 100%; max-width: 1120px; z-index: 1; }
+    .top-controls {
+      display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center;
+      gap: 10px; background: var(--card-bg); border: 1px solid var(--card-border);
+      border-radius: 16px; padding: 10px 18px; margin-bottom: 18px;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+    }
+    .control-group { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; font-size: 0.95rem; font-weight: bold; }
+    .home-link {
+      display: inline-flex; align-items: center; gap: 6px; text-decoration: none;
+      background: var(--primary); color: #ffffff; padding: 7px 15px; border-radius: 999px;
+      font-size: 0.92rem; font-weight: bold; transition: background 0.2s;
+    }
+    .home-link:hover { background: var(--secondary); }
+    .ctrl-btn {
+      border: 1px solid var(--card-border); background: #fff; color: var(--text-main);
+      padding: 5px 12px; border-radius: 999px; cursor: pointer; font-size: 0.9rem;
+      font-weight: bold; font-family: inherit; transition: all 0.2s;
+    }
+    .ctrl-btn:hover, .ctrl-btn.active { background: var(--primary); color: #fff; border-color: var(--primary); }
+    header {
+      text-align: center; padding: 32px 24px 26px; background: var(--card-bg);
+      border: 1px solid var(--card-border); border-radius: var(--radius-lg);
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.06); margin-bottom: 22px;
+    }
+    .chapter-badge, .badge {
+      display: inline-block; background: var(--bg-top); color: var(--secondary);
+      font-weight: bold; padding: 4px 14px; border-radius: 999px; font-size: 0.88rem;
+      margin-bottom: 10px; width: fit-content;
+    }
+    h1 { color: var(--primary); margin: 0 0 10px; font-size: clamp(1.75rem, 3.2vw, 2.4rem); }
+    header p { font-size: clamp(1.02rem, 1.8vw, 1.18rem); margin: 0 auto; max-width: 800px; line-height: 1.75; }
+    nav {
+      display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; margin-bottom: 26px;
+      position: sticky; top: 10px; z-index: 10; padding: 8px 12px;
+      background: rgba(255, 255, 255, 0.88); backdrop-filter: blur(8px);
+      border-radius: 999px; border: 1px solid var(--card-border);
+      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.05);
+    }
+    nav a {
+      text-decoration: none; background: #ffffff; color: var(--secondary);
+      border: 2px solid var(--primary); padding: 7px 16px; border-radius: 999px;
+      font-weight: bold; font-size: 0.96rem; transition: all 0.2s ease;
+    }
+    nav a:hover { background: var(--primary); color: #ffffff; }
+    .section-card {
+      background: var(--card-bg); border: 1px solid var(--card-border);
+      border-radius: var(--radius-lg); padding: 26px 28px; margin-bottom: 26px;
+      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.05); scroll-margin-top: 84px;
+    }
+    h2 {
+      color: var(--secondary); margin: 0 0 14px; border-left: 6px solid var(--primary);
+      padding-left: 12px; font-size: clamp(1.3rem, 2.2vw, 1.65rem);
+    }
+    h3 { color: var(--secondary); margin: 16px 0 8px; font-size: 1.2rem; }
+    p, li { font-size: 1.05rem; line-height: 1.8; }
+    ul, ol { padding-left: 22px; margin: 8px 0 14px; }
+    .highlight { background-color: var(--highlight-yellow); padding: 2px 7px; border-radius: 6px; font-weight: bold; }
+    .highlight-green { background-color: var(--highlight-green); padding: 2px 7px; border-radius: 6px; font-weight: bold; }
+    .pos-text { color: var(--pos-color); font-weight: bold; }
+    .neg-text { color: var(--neg-color); font-weight: bold; }
+    .arrow-anim { display: inline-block; color: #10b981; animation: pushArrow 1.5s infinite ease-in-out; font-weight: bold; }
+    @keyframes pushArrow {
+      0% { transform: translateX(0); opacity: 0.5; }
+      50% { transform: translateX(6px); opacity: 1; }
+      100% { transform: translateX(0); opacity: 0.5; }
+    }
+    .key-box {
+      background: var(--soft-bg); border: 1px solid var(--card-border);
+      border-left: 5px solid var(--primary); border-radius: var(--radius-md);
+      padding: 16px 20px; margin: 14px 0;
+    }
+    .formula-box {
+      text-align: center; background: var(--soft-bg); border: 2px solid var(--card-border);
+      border-radius: 14px; padding: 16px 18px; margin: 14px 0;
+      font-size: 1.32rem; font-weight: bold; color: var(--secondary);
+    }
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 16px; margin: 14px 0; }
+    .two-col { display: grid; grid-template-columns: repeat(auto-fit, minmax(290px, 1fr)); gap: 16px; margin: 14px 0; }
+    .mini-card, .topic-card {
+      background: #ffffff; border: 1px solid var(--card-border); border-radius: var(--radius-md); padding: 18px 20px;
+    }
+    .table-wrap { width: 100%; overflow-x: auto; margin: 16px 0; border-radius: var(--radius-md); border: 1px solid var(--card-border); }
+    table { width: 100%; border-collapse: collapse; min-width: 540px; background: #ffffff; }
+    th, td { padding: 12px 14px; border-bottom: 1px solid var(--card-border); text-align: left; font-size: 1rem; line-height: 1.65; }
+    th { background: var(--bg-top); color: var(--secondary); font-weight: bold; }
+    tr:last-child td { border-bottom: none; }
+    .sim-box { background: #ffffff; border: 2px dashed var(--primary); border-radius: var(--radius-md); padding: 20px; margin-top: 18px; }
+    .sim-title { font-weight: bold; color: var(--primary); font-size: 1.12rem; margin: 0 0 12px; display: flex; align-items: center; gap: 8px; }
+    .sim-controls { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 14px; align-items: center; }
+    .input-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px; margin-bottom: 14px; }
+    .input-group { background: var(--soft-bg); border: 1px solid var(--card-border); border-radius: 12px; padding: 10px 14px; }
+    .input-group label { display: flex; justify-content: space-between; font-weight: bold; font-size: 0.94rem; margin-bottom: 6px; color: var(--secondary); }
+    .input-group input, .input-group select {
+      width: 100%; padding: 8px 10px; border-radius: 8px; border: 1.5px solid var(--card-border);
+      font-size: 1rem; font-family: inherit; color: var(--text-main); background: #fff;
+    }
+    .input-group input[type="range"] { padding: 0; border: none; accent-color: var(--primary); }
+    .sim-stage { background: #fafafa; border: 1px solid #e5e7eb; border-radius: 12px; padding: 16px; text-align: center; }
+    .sim-stage svg { max-width: 100%; height: auto; }
+    .sim-result, .sim-status {
+      margin-top: 12px; padding: 14px 16px; border-radius: 12px; background: var(--soft-bg);
+      border: 1px solid var(--card-border); font-size: 1.02rem; line-height: 1.7; text-align: left;
+    }
+    .action-btn {
+      background: var(--primary); color: #ffffff; border: none; padding: 9px 18px; border-radius: 10px;
+      font-size: 0.98rem; font-weight: bold; cursor: pointer; font-family: inherit; transition: background 0.2s, transform 0.1s;
+    }
+    .action-btn:hover { background: var(--secondary); }
+    .action-btn:active { transform: scale(0.98); }
+    .action-btn.outline { background: #ffffff; color: var(--secondary); border: 2px solid var(--primary); }
+    .action-btn.outline:hover, .action-btn.outline.active { background: var(--primary); color: #ffffff; }
+    .quiz-header {
+      display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px;
+      background: var(--soft-bg); border: 1px solid var(--card-border); border-radius: 14px;
+      padding: 14px 18px; margin-bottom: 18px;
+    }
+    .score-pill { font-size: 1.08rem; font-weight: bold; color: var(--secondary); }
+    .quiz-item { background: #ffffff; border: 1px solid var(--card-border); border-radius: 14px; padding: 18px 20px; margin-bottom: 14px; }
+    .quiz-q { font-weight: bold; margin: 0 0 12px; font-size: 1.08rem; line-height: 1.65; }
+    .quiz-options { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 10px; }
+    .opt-btn {
+      text-align: left; padding: 11px 14px; border-radius: 10px; border: 1.5px solid var(--card-border);
+      background: #ffffff; color: var(--text-main); font-size: 1rem; cursor: pointer;
+      font-family: inherit; transition: all 0.18s;
+    }
+    .opt-btn:hover:not(:disabled) { border-color: var(--primary); background: var(--soft-bg); }
+    .opt-btn.correct { background: var(--ok-bg); border-color: var(--ok-color); color: var(--ok-color); font-weight: bold; }
+    .opt-btn.wrong { background: var(--err-bg); border-color: var(--err-color); color: var(--err-color); font-weight: bold; }
+    .quiz-feedback { margin-top: 10px; padding: 10px 14px; border-radius: 10px; font-size: 0.96rem; line-height: 1.6; display: none; }
+    .quiz-feedback.show { display: block; }
+    .quiz-feedback.ok { background: var(--ok-bg); color: var(--ok-color); }
+    .quiz-feedback.err { background: var(--err-bg); color: var(--err-color); }
+    .chapter-nav { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 12px; margin: 12px 0 20px; }
+    .chapter-nav a {
+      text-decoration: none; background: var(--card-bg); color: var(--secondary);
+      border: 2px solid var(--primary); padding: 10px 18px; border-radius: 12px; font-weight: bold; transition: all 0.2s;
+    }
+    .chapter-nav a:hover { background: var(--primary); color: #fff; }
+    body.large-text p, body.large-text li, body.large-text .sim-result, body.large-text .sim-status,
+    body.large-text .quiz-q, body.large-text .opt-btn, body.large-text .quiz-feedback { font-size: 1.38rem; line-height: 1.75; }
+    body.large-text th, body.large-text td { font-size: 1.28rem; }
+    body.large-text h2 { font-size: 1.85rem; }
+    body.large-text h3 { font-size: 1.48rem; }
+    footer { text-align: center; color: var(--text-muted); font-size: 0.95rem; margin-top: 16px; }
+    @media (max-width: 640px) {
+      nav { position: static; border-radius: 16px; }
+      .section-card { padding: 20px 16px; }
+    }
+</style>
+</head>
+<body>
+  <div class="falling-container" id="fallingContainer"></div>
+  <div class="container">
+    <div class="top-controls">
+      <div class="control-group"><a class="home-link" href="../index.html">⬅ 返回首頁</a></div>
+      <div class="control-group">
+        <span>🎨 主題：</span>
+        <button class="ctrl-btn active" data-theme="pink" onclick="setTheme('pink')">粉紅</button>
+        <button class="ctrl-btn" data-theme="yellow" onclick="setTheme('yellow')">淡黃</button>
+        <button class="ctrl-btn" data-theme="orange" onclick="setTheme('orange')">淡橘</button>
+      </div>
+      <div class="control-group">
+        <button class="ctrl-btn" id="fontToggleBtn" onclick="toggleLargeText()">🔍 切換投影大字模式</button>
+        <button class="ctrl-btn active" id="fallingToggleBtn" onclick="toggleFalling()">🌸 關閉飄落特效</button>
+      </div>
+    </div>
+
+    <header>
+      <span class="chapter-badge">國中自然（二下）理化 Ch3</span>
+      <h1>🍋 酸、鹼、鹽與 pH 值</h1>
+      <p>搞懂 <span class="highlight">電解質解離說</span>，透過 <span class="highlight-green">pH 值與四大指示劑即時變色模擬器</span> 精通酸鹼度、常見酸鹼與中和滴定！</p>
+    </header>
+
+    <nav>
+      <a href="#elec">1. 電解質與解離說</a>
+      <a href="#ph">2. pH 值與指示劑模擬器</a>
+      <a href="#acidbase">3. 常見酸鹼與鹽類</a>
+      <a href="#neutral">4. 酸鹼中和</a>
+      <a href="#quiz">5. 隨堂測驗 (10題)</a>
+    </nav>
+
+    
+    <section class="section-card" id="elec">
+      <h2>一、電解質與阿瑞尼斯解離說</h2>
+      <ul>
+        <li><strong>電解質定義：</strong>凡是<strong>溶於水後能導電的化合物</strong>稱為電解質（包含<strong>酸、鹼、鹽類</strong>）；如食鹽（NaCl）、鹽酸（HCl）、氫氧化鈉（NaOH）。</li>
+        <li><strong>非電解質：</strong>溶於水不解離、不導電的化合物，如<strong>蔗糖、葡萄糖、酒精（乙醇）</strong>。（注意：銅、石墨雖能導電但屬於「元素」非化合物，故不算電解質！）</li>
+        <li><strong>解離說核心（電中性原則）：</strong>電解質溶水會解離成正離子與負離子；溶液中<strong>正離子總電量 ＝ 負離子總電量</strong>（注意：是「總電量」相等，<strong>不一定</strong>正負離子「個數」相等，例如 CaCl₂ ➔ Ca²⁺ ＋ 2Cl⁻！）。</li>
+      </ul>
+    </section>
+
+    <section class="section-card" id="ph">
+      <h2>二、pH 值（酸鹼度）與四大指示劑互動模擬器</h2>
+      <div class="key-box">
+        <strong>🧪 25°C 純水與 pH 定義：</strong>pH ＝ －log[H⁺]。<br>
+        • <strong>pH &lt; 7（酸性）：</strong>[H⁺] &gt; [OH⁻]；pH 越小酸性越強（pH 每差 1，[H⁺] 濃度差 <strong>10 倍</strong>！）。<br>
+        • <strong>pH ＝ 7（中性）：</strong>[H⁺] ＝ [OH⁻] ＝ 10⁻⁷ M。<br>
+        • <strong>pH &gt; 7（鹼性）：</strong>[H⁺] &lt; [OH⁻]；pH 越大鹼性越強。
+      </div>
+
+      <div class="sim-box">
+        <div class="sim-title">🎨 互動模擬：拖拉 pH 值滑桿，即時觀察 4 種酸鹼指示劑變色與常見溶液</div>
+        <div class="input-group" style="margin-bottom:14px;">
+          <label for="phSlider"><span>目前溶液 pH 值</span><span id="phVal">pH = 7（中性）</span></label>
+          <input type="range" id="phSlider" min="1" max="13" step="1" value="7" oninput="updatePhSim()">
+        </div>
+        <div class="grid" id="indCards"></div>
+        <div class="sim-status" id="phDetail"></div>
+      </div>
+    </section>
+
+    <section class="section-card" id="acidbase">
+      <h2>三、常見酸、鹼、鹽性質整理</h2>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>物質名稱與化學式</th><th>類別</th><th>必考性質與安全提醒</th></tr></thead>
+          <tbody>
+            <tr><td><strong>濃硫酸（H₂SO₄）</strong></td><td>強酸</td><td>具強烈<strong>脫水性</strong>（使蔗糖碳化變黑）與吸水放熱；<span class="pos-text">稀釋時必將濃硫酸沿玻棒緩慢倒入水中</span>（酸入水！）</td></tr>
+            <tr><td><strong>鹽酸（HCl）</strong></td><td>強酸</td><td>氯化氫水溶液，具揮發性白霧；與活潑金屬（Mg, Zn）反應產生<strong>氫氣</strong>，與大理石產生 <strong>CO₂</strong></td></tr>
+            <tr><td><strong>濃硝酸（HNO₃）</strong></td><td>強酸</td><td>照光易分解出紅棕色二氧化氮（NO₂），須裝在<strong>棕色玻璃瓶</strong>中保存；與銅反應產紅棕色氣體</td></tr>
+            <tr><td><strong>氫氧化鈉（NaOH）</strong></td><td>強鹼</td><td>俗稱<strong>燒鹼／苛性鈉</strong>，易潮解且吸收空氣中 CO₂，用於製造肥皂</td></tr>
+            <tr><td><strong>碳酸鈉（Na₂CO₃）</strong></td><td>鹽（弱鹼性）</td><td>俗稱<strong>蘇打／洗滌鹼</strong>，水溶液呈弱鹼性</td></tr>
+            <tr><td><strong>碳酸氫鈉（NaHCO₃）</strong></td><td>鹽（弱鹼性）</td><td>俗稱<strong>小蘇打</strong>，烘焙發粉、乾粉滅火器、胃藥，加熱分解出 CO₂</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="section-card" id="neutral">
+      <h2>四、酸鹼中和反應</h2>
+      <div class="formula-box">酸 ＋ 鹼 ➔ 鹽 ＋ 水 ＋ 熱（必為放熱反應！淨反應：H⁺ ＋ OH⁻ ➔ H₂O）</div>
+      <ul>
+        <li><strong>生活應用：</strong>胃酸過多吃弱鹼性胃藥（如小蘇打、氫氧化鎂）；酸性土壤撒草木灰或熟石灰改良；被螞蟻／蜜蜂叮咬（蟻酸）可塗氨水舒緩。</li>
+      </ul>
+    </section>
+  
+
+    <section class="section-card" id="quiz">
+      <h2>📝 隨堂互動測驗（共 10 題）</h2>
+      <p>點選選項即可立即核對答案與觀念解析，並可篩選錯題反覆複習！</p>
+      <div class="quiz-header">
+        <div class="score-pill" id="quizScore">作答進度：0 / 10 題 ｜ 答對：0 題</div>
+        <div style="display:flex; gap:8px; flex-wrap:wrap;">
+          <button class="action-btn outline" onclick="filterWrongOnly()">只看答錯題目</button>
+          <button class="action-btn outline" onclick="showAllQuiz()">顯示全部題目</button>
+          <button class="action-btn" onclick="resetQuiz()">↺ 重新測驗</button>
+        </div>
+      </div>
+      <div id="quizContainer"></div>
+    </section>
+
+    <div class="chapter-nav"><a href="sci-2b-ch2.html">⬅ 上一單元：二下 Ch2 氧化還原反應</a><a href="sci-2b-ch4.html">下一單元：二下 Ch4 反應速率與平衡 ➡</a></div>
+
+    <footer>
+      <p>自然與資訊教學資源網 ｜ 自然二下 Ch3 酸、鹼、鹽（GitHub Pages 獨立網頁版）</p>
+    </footer>
+  </div>
+
+  <script>
+    (function initCommon() {
+      const container = document.getElementById('fallingContainer');
+      if (container) {
+        const items = ['🍁', '🍃', '🌸', '🌼', '🌿'];
+        for (let i = 0; i < 18; i++) {
+          const item = document.createElement('span');
+          item.className = Math.random() > 0.5 ? 'leaf' : 'flower';
+          item.innerText = items[Math.floor(Math.random() * items.length)];
+          item.style.left = Math.random() * 100 + 'vw';
+          item.style.top = Math.random() * -20 + 'px';
+          item.style.fontSize = Math.random() * 14 + 16 + 'px';
+          item.style.animationDuration = Math.random() * 6 + 7 + 's';
+          item.style.animationDelay = Math.random() * 5 + 's';
+          container.appendChild(item);
+        }
+      }
+      window.setTheme = function(theme) {
+        document.body.classList.remove('theme-yellow', 'theme-orange');
+        if (theme === 'yellow') document.body.classList.add('theme-yellow');
+        if (theme === 'orange') document.body.classList.add('theme-orange');
+        document.querySelectorAll('[data-theme]').forEach(btn => {
+          btn.classList.toggle('active', btn.dataset.theme === theme);
+        });
+        try { localStorage.setItem('sci_theme', theme); } catch (e) {}
+      };
+      window.toggleLargeText = function(force) {
+        const isLarge = typeof force === 'boolean'
+          ? document.body.classList.toggle('large-text', force)
+          : document.body.classList.toggle('large-text');
+        const btn = document.getElementById('fontToggleBtn');
+        if (btn) {
+          btn.classList.toggle('active', isLarge);
+          btn.innerText = isLarge ? '🔍 恢復標準字級' : '🔍 切換投影大字模式';
+        }
+        try { localStorage.setItem('sci_large_text', isLarge ? '1' : '0'); } catch (e) {}
+      };
+      window.toggleFalling = function(force) {
+        const isOff = typeof force === 'boolean'
+          ? document.body.classList.toggle('no-falling', force)
+          : document.body.classList.toggle('no-falling');
+        const btn = document.getElementById('fallingToggleBtn');
+        if (btn) {
+          btn.classList.toggle('active', !isOff);
+          btn.innerText = isOff ? '🌸 開啟飄落特效' : '🌸 關閉飄落特效';
+        }
+        try { localStorage.setItem('sci_no_falling', isOff ? '1' : '0'); } catch (e) {}
+      };
+      try {
+        const t = localStorage.getItem('sci_theme');
+        if (t) window.setTheme(t);
+        if (localStorage.getItem('sci_large_text') === '1') window.toggleLargeText(true);
+        if (localStorage.getItem('sci_no_falling') === '1') window.toggleFalling(true);
+      } catch (e) {}
+    })();
+
+    function initQuiz(quizData) {
+      const container = document.getElementById('quizContainer');
+      const scoreEl = document.getElementById('quizScore');
+      if (!container) return;
+      const answers = {};
+      function updateScore() {
+        const done = Object.keys(answers).length;
+        let ok = 0;
+        for (const k in answers) if (answers[k] === quizData[k].ans) ok++;
+        scoreEl.textContent = `作答進度：${done} / ${quizData.length} 題 ｜ 答對：${ok} 題`;
+      }
+      function render() {
+        container.innerHTML = '';
+        quizData.forEach((item, idx) => {
+          const div = document.createElement('div');
+          div.className = 'quiz-item';
+          div.id = `q-item-${idx}`;
+          const opts = item.options.map((o, oi) => `<button class="opt-btn" data-q="${idx}" data-o="${oi}">${o}</button>`).join('');
+          div.innerHTML = `<div class="quiz-q">${idx + 1}. ${item.q}</div><div class="quiz-options">${opts}</div><div class="quiz-feedback" id="q-fb-${idx}"></div>`;
+          container.appendChild(div);
+        });
+        container.querySelectorAll('.opt-btn').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const qi = Number(btn.dataset.q), oi = Number(btn.dataset.o);
+            if (answers[qi] !== undefined) return;
+            answers[qi] = oi;
+            const item = quizData[qi];
+            document.getElementById(`q-item-${qi}`).querySelectorAll('.opt-btn').forEach((b, i) => {
+              b.disabled = true;
+              if (i === item.ans) b.classList.add('correct');
+              else if (i === oi) b.classList.add('wrong');
+            });
+            const fb = document.getElementById(`q-fb-${qi}`);
+            const right = oi === item.ans;
+            fb.className = `quiz-feedback show ${right ? 'ok' : 'err'}`;
+            fb.innerHTML = `${right ? '✅ 答對了！' : '❌ 答錯了，正確答案為 ' + item.options[item.ans]}<br><strong>觀念解析：</strong>${item.exp}`;
+            updateScore();
+          });
+        });
+        updateScore();
+      }
+      window.filterWrongOnly = () => quizData.forEach((item, idx) => {
+        const el = document.getElementById(`q-item-${idx}`);
+        el.style.display = (answers[idx] !== undefined && answers[idx] !== item.ans) ? 'block' : 'none';
+      });
+      window.showAllQuiz = () => quizData.forEach((_, idx) => {
+        document.getElementById(`q-item-${idx}`).style.display = 'block';
+      });
+      window.resetQuiz = () => { for (const k in answers) delete answers[k]; render(); };
+      render();
+    }
+
+    const pageQuiz = [{"q": "下列哪一種物質溶於水後「不能」導電，屬於非電解質？", "options": ["(A) 食鹽（NaCl）", "(B) 氫氧化鈉（NaOH）", "(C) 葡萄糖（C₆H₁₂O₆）", "(D) 硫酸（H₂SO₄）"], "ans": 2, "exp": "糖類（葡萄糖、蔗糖）與酒精溶於水不會解離出自由移動的離子，屬於非電解質。"}, {"q": "氯化鈣（CaCl₂）溶於水完全解離成 Ca²⁺ 與 Cl⁻，關於此水溶液的敘述何者正確？", "options": ["(A) Ca²⁺ 與 Cl⁻ 個數比為 1：1", "(B) 正離子總電量等於負離子總電量，溶液呈電中性", "(C) 水溶液整體帶負電", "(D) 導電時電子在水中自由移動"], "ans": 1, "exp": "CaCl₂ ➔ Ca²⁺ ＋ 2 Cl⁻，離子數比 1：2，但正電總量 (+2×1) ＝ 負電總量 (-1×2)，溶液保持電中性。"}, {"q": "稀釋「濃硫酸」時，為了避免劇烈放熱造成酸液噴濺，正確的安全操作方式為？", "options": ["(A) 將水快速倒入濃硫酸中", "(B) 將濃硫酸沿玻棒緩慢倒入大量水中並攪拌", "(C) 同時等量倒入量筒中", "(D) 先將濃硫酸加熱再加水"], "ans": 1, "exp": "濃硫酸密度比水大且溶水劇烈放熱，必須「酸入水」沿玻棒緩慢加入水中散熱。"}, {"q": "比較 25°C 下 pH＝2 的甲溶液與 pH＝4 的乙溶液，甲溶液的氫離子濃度 [H⁺] 是乙溶液的幾倍？", "options": ["(A) 2 倍", "(B) 10 倍", "(C) 100 倍", "(D) 1/100 倍"], "ans": 2, "exp": "pH 每減少 1，[H⁺] 變為 10 倍；pH 差 2，故甲的 [H⁺] 為乙的 10² ＝ 100 倍。"}, {"q": "將酚酞指示劑滴入某透明水溶液中，溶液瞬間變成鮮豔「紅色」，推測此溶液最可能為？", "options": ["(A) 食醋", "(B) 稀鹽酸", "(C) 純水", "(D) 氫氧化鈉水溶液"], "ans": 3, "exp": "酚酞指示劑在酸性與中性皆為無色，遇到鹼性溶液（約 pH > 8.2）會變成粉紅／紅色。"}, {"q": "實驗室保存濃硝酸（HNO₃）時，通常裝在「棕色玻璃瓶」中，主要原因是？", "options": ["(A) 防止酸液腐蝕透明玻璃", "(B) 濃硝酸照光容易分解產生有毒紅棕色 NO₂ 氣體", "(C) 讓外觀更容易辨識", "(D) 防止濃硝酸揮發結冰"], "ans": 1, "exp": "濃硝酸見光易分解（4HNO₃ ➔ 4NO₂ ＋ O₂ ＋ 2H₂O），用棕色瓶可遮光減緩分解。"}, {"q": "烘焙蛋糕常添加的「小蘇打粉」，其正確化學名稱與受熱產生的氣體是？", "options": ["(A) 碳酸鈉、氧氣", "(B) 碳酸氫鈉、二氧化碳", "(C) 氯化鈉、氫氣", "(D) 氫氧化鈉、氨氣"], "ans": 1, "exp": "小蘇打即碳酸氫鈉（NaHCO₃），受熱會分解產生二氧化碳（CO₂）使麵團膨鬆。"}, {"q": "酸鹼中和反應（如鹽酸滴入氫氧化鈉中）的溫度變化與真正參與反應的離子分別為？", "options": ["(A) 吸熱；Na⁺ 與 Cl⁻", "(B) 放熱；H⁺ 與 OH⁻", "(C) 吸熱；H⁺ 與 OH⁻", "(D) 溫度不變；Na⁺ 與 OH⁻"], "ans": 1, "exp": "酸鹼中和必為放熱反應（試管變溫熱），其淨離子反應式為 H⁺ ＋ OH⁻ ➔ H₂O。"}, {"q": "將一杯 pH＝3 的稀鹽酸不斷加入大量純水稀釋，其 pH 值變化趨勢為何？", "options": ["(A) 越來越小趨近 0", "(B) 越來越大，但永遠小於 7（趨近 7）", "(C) 直接超過 7 變成鹼性", "(D) 完全維持在 3 不變"], "ans": 1, "exp": "稀釋酸性溶液使 [H⁺] 變小、pH 漸漸上升，但不管加多少水仍為酸性，不會超過 7。"}, {"q": "下列哪一種物質的水溶液加入「廣用指示劑」後會呈現「綠色」？", "options": ["(A) 檸檬汁", "(B) 肥皂水", "(C) 食鹽水", "(D) 氨水"], "ans": 2, "exp": "廣用指示劑呈紅橙黃（酸）、綠（中性 pH 7）、藍靛紫（鹼）；食鹽水（NaCl）為中性呈綠色。"}];
+    initQuiz(pageQuiz);
+
+    function updatePhSim() {
+      const ph = Number(document.getElementById('phSlider').value);
+      const nature = ph < 7 ? '酸性' : (ph === 7 ? '中性' : '鹼性');
+      document.getElementById('phVal').textContent = `pH = ${ph}（${nature}）`;
+
+      const litmus = ph < 7 ? {txt:'藍色石蕊變紅（紅不變）', bg:'#fee2e2', col:'#b91c1c'}
+                   : (ph === 7 ? {txt:'紅、藍石蕊皆不變色', bg:'#f3f4f6', col:'#374151'}
+                   : {txt:'紅色石蕊變藍（藍不變）', bg:'#dbeafe', col:'#1d4ed8'});
+
+      const phen = ph >= 9 ? {txt:'粉紅／紅色', bg:'#fce7f3', col:'#be185d'}
+                 : {txt:'無色透明', bg:'#f8fafc', col:'#475569'};
+
+      const btb = ph <= 6 ? {txt:'黃色', bg:'#fef9c3', col:'#a16207'}
+                : (ph === 7 ? {txt:'綠色', bg:'#dcfce7', col:'#15803d'}
+                : {txt:'藍色', bg:'#dbeafe', col:'#1d4ed8'});
+
+      const univColors = {
+        1:['深紅','#ef4444','#fff'], 2:['紅','#f87171','#fff'], 3:['橘紅','#fb923c','#fff'],
+        4:['橘黃','#fdba74','#7c2d12'], 5:['黃','#fde047','#713f12'], 6:['黃綠','#bef264','#365314'],
+        7:['綠','#22c55e','#fff'], 8:['藍綠','#2dd4bf','#134e4a'], 9:['淺藍','#38bdf8','#0c4a6e'],
+        10:['藍','#3b82f6','#fff'], 11:['靛藍','#6366f1','#fff'], 12:['紫','#8b5cf6','#fff'], 13:['深紫','#6d28d9','#fff']
+      }[ph];
+
+      const cards = [
+        {title:'石蕊試紙', txt:litmus.txt, bg:litmus.bg, col:litmus.col},
+        {title:'酚酞指示劑', txt:phen.txt, bg:phen.bg, col:phen.col},
+        {title:'溴瑞香草酚藍 (BTB)', txt:btb.txt, bg:btb.bg, col:btb.col},
+        {title:'廣用指示劑', txt:univColors[0], bg:univColors[1], col:univColors[2]}
+      ];
+
+      document.getElementById('indCards').innerHTML = cards.map(c =>
+        `<div class="mini-card" style="text-align:center;">
+          <div style="font-weight:bold; margin-bottom:8px;">${c.title}</div>
+          <div style="padding:10px; border-radius:10px; background:${c.bg}; color:${c.col}; font-weight:bold;">${c.txt}</div>
+        </div>`
+      ).join('');
+
+      const exMap = {
+        1:'胃酸、濃鹽酸', 2:'檸檬汁、稀鹽酸', 3:'食醋、汽水', 4:'番茄汁、酸雨', 5:'黑咖啡', 6:'牛奶、正常雨水',
+        7:'純水、食鹽水', 8:'海水、小蘇打水', 9:'牙膏、洗手乳', 10:'肥皂水', 11:'氨水', 12:'漂白水', 13:'氫氧化鈉強鹼'
+      };
+      document.getElementById('phDetail').innerHTML =
+        `🔬 <strong>離子濃度：</strong>[H⁺] ＝ <strong>10<sup>-${ph}</sup> M</strong> ｜ [OH⁻] ＝ <strong>10<sup>-${14-ph}</sup> M</strong>（25°C 時兩者乘積恆為 10⁻¹⁴）<br>`
+        + `🥤 <strong>生活常見代表：</strong><span class="highlight">${exMap[ph]}</span>`;
+    }
+    updatePhSim();
+  
+  </script>
+</body>
+</html>

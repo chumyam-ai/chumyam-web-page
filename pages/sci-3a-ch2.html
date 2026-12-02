@@ -1,0 +1,500 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>自然三上 Ch2 力與運動（牛頓定律）｜自然與資訊教學資源網</title>
+  <style>
+    :root {
+      --bg-top: #ffe4ec;
+      --bg-bottom: #ffffff;
+      --text-main: #4a2a35;
+      --text-muted: #7a4b5c;
+      --primary: #e86a8a;
+      --secondary: #d65c7a;
+      --card-bg: rgba(255, 255, 255, 0.95);
+      --card-border: #f7c6d4;
+      --soft-bg: #fff9fb;
+      --highlight-yellow: #fef08a;
+      --highlight-green: #bbf7d0;
+      --pos-color: #ef4444;
+      --neg-color: #2563eb;
+      --ok-color: #15803d;
+      --ok-bg: #dcfce7;
+      --err-color: #b91c1c;
+      --err-bg: #fee2e2;
+      --radius-lg: 20px;
+      --radius-md: 14px;
+    }
+    body.theme-yellow {
+      --bg-top: #fff9db;
+      --text-main: #5c4a1d;
+      --text-muted: #7d6731;
+      --primary: #c9a227;
+      --secondary: #a88b1f;
+      --card-border: #f0df9c;
+      --soft-bg: #fffdf2;
+    }
+    body.theme-orange {
+      --bg-top: #fff0e0;
+      --text-main: #5a3520;
+      --text-muted: #825338;
+      --primary: #f28c38;
+      --secondary: #d8732f;
+      --card-border: #f5cba7;
+      --soft-bg: #fff9f2;
+    }
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      font-family: "Microsoft JhengHei", "Noto Sans TC", sans-serif;
+      background: linear-gradient(180deg, var(--bg-top) 0%, var(--bg-bottom) 100%);
+      color: var(--text-main);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: flex-start;
+      padding: 20px 20px 100px 20px;
+      overflow-y: auto;
+      position: relative;
+      transition: background 0.3s ease, color 0.3s ease;
+    }
+    .falling-container {
+      position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+      pointer-events: none; z-index: 0; overflow: hidden;
+    }
+    body.no-falling .falling-container { display: none; }
+    .leaf, .flower { position: absolute; display: inline-block; animation: fall linear infinite; }
+    @keyframes fall {
+      0% { transform: translateY(-20px) translateX(0) rotate(0deg); opacity: 0.72; }
+      100% { transform: translateY(105vh) translateX(70px) rotate(360deg); opacity: 0.32; }
+    }
+    .container { width: 100%; max-width: 1120px; z-index: 1; }
+    .top-controls {
+      display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center;
+      gap: 10px; background: var(--card-bg); border: 1px solid var(--card-border);
+      border-radius: 16px; padding: 10px 18px; margin-bottom: 18px;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+    }
+    .control-group { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; font-size: 0.95rem; font-weight: bold; }
+    .home-link {
+      display: inline-flex; align-items: center; gap: 6px; text-decoration: none;
+      background: var(--primary); color: #ffffff; padding: 7px 15px; border-radius: 999px;
+      font-size: 0.92rem; font-weight: bold; transition: background 0.2s;
+    }
+    .home-link:hover { background: var(--secondary); }
+    .ctrl-btn {
+      border: 1px solid var(--card-border); background: #fff; color: var(--text-main);
+      padding: 5px 12px; border-radius: 999px; cursor: pointer; font-size: 0.9rem;
+      font-weight: bold; font-family: inherit; transition: all 0.2s;
+    }
+    .ctrl-btn:hover, .ctrl-btn.active { background: var(--primary); color: #fff; border-color: var(--primary); }
+    header {
+      text-align: center; padding: 32px 24px 26px; background: var(--card-bg);
+      border: 1px solid var(--card-border); border-radius: var(--radius-lg);
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.06); margin-bottom: 22px;
+    }
+    .chapter-badge, .badge {
+      display: inline-block; background: var(--bg-top); color: var(--secondary);
+      font-weight: bold; padding: 4px 14px; border-radius: 999px; font-size: 0.88rem;
+      margin-bottom: 10px; width: fit-content;
+    }
+    h1 { color: var(--primary); margin: 0 0 10px; font-size: clamp(1.75rem, 3.2vw, 2.4rem); }
+    header p { font-size: clamp(1.02rem, 1.8vw, 1.18rem); margin: 0 auto; max-width: 800px; line-height: 1.75; }
+    nav {
+      display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; margin-bottom: 26px;
+      position: sticky; top: 10px; z-index: 10; padding: 8px 12px;
+      background: rgba(255, 255, 255, 0.88); backdrop-filter: blur(8px);
+      border-radius: 999px; border: 1px solid var(--card-border);
+      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.05);
+    }
+    nav a {
+      text-decoration: none; background: #ffffff; color: var(--secondary);
+      border: 2px solid var(--primary); padding: 7px 16px; border-radius: 999px;
+      font-weight: bold; font-size: 0.96rem; transition: all 0.2s ease;
+    }
+    nav a:hover { background: var(--primary); color: #ffffff; }
+    .section-card {
+      background: var(--card-bg); border: 1px solid var(--card-border);
+      border-radius: var(--radius-lg); padding: 26px 28px; margin-bottom: 26px;
+      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.05); scroll-margin-top: 84px;
+    }
+    h2 {
+      color: var(--secondary); margin: 0 0 14px; border-left: 6px solid var(--primary);
+      padding-left: 12px; font-size: clamp(1.3rem, 2.2vw, 1.65rem);
+    }
+    h3 { color: var(--secondary); margin: 16px 0 8px; font-size: 1.2rem; }
+    p, li { font-size: 1.05rem; line-height: 1.8; }
+    ul, ol { padding-left: 22px; margin: 8px 0 14px; }
+    .highlight { background-color: var(--highlight-yellow); padding: 2px 7px; border-radius: 6px; font-weight: bold; }
+    .highlight-green { background-color: var(--highlight-green); padding: 2px 7px; border-radius: 6px; font-weight: bold; }
+    .pos-text { color: var(--pos-color); font-weight: bold; }
+    .neg-text { color: var(--neg-color); font-weight: bold; }
+    .arrow-anim { display: inline-block; color: #10b981; animation: pushArrow 1.5s infinite ease-in-out; font-weight: bold; }
+    @keyframes pushArrow {
+      0% { transform: translateX(0); opacity: 0.5; }
+      50% { transform: translateX(6px); opacity: 1; }
+      100% { transform: translateX(0); opacity: 0.5; }
+    }
+    .key-box {
+      background: var(--soft-bg); border: 1px solid var(--card-border);
+      border-left: 5px solid var(--primary); border-radius: var(--radius-md);
+      padding: 16px 20px; margin: 14px 0;
+    }
+    .formula-box {
+      text-align: center; background: var(--soft-bg); border: 2px solid var(--card-border);
+      border-radius: 14px; padding: 16px 18px; margin: 14px 0;
+      font-size: 1.32rem; font-weight: bold; color: var(--secondary);
+    }
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 16px; margin: 14px 0; }
+    .two-col { display: grid; grid-template-columns: repeat(auto-fit, minmax(290px, 1fr)); gap: 16px; margin: 14px 0; }
+    .mini-card, .topic-card {
+      background: #ffffff; border: 1px solid var(--card-border); border-radius: var(--radius-md); padding: 18px 20px;
+    }
+    .table-wrap { width: 100%; overflow-x: auto; margin: 16px 0; border-radius: var(--radius-md); border: 1px solid var(--card-border); }
+    table { width: 100%; border-collapse: collapse; min-width: 540px; background: #ffffff; }
+    th, td { padding: 12px 14px; border-bottom: 1px solid var(--card-border); text-align: left; font-size: 1rem; line-height: 1.65; }
+    th { background: var(--bg-top); color: var(--secondary); font-weight: bold; }
+    tr:last-child td { border-bottom: none; }
+    .sim-box { background: #ffffff; border: 2px dashed var(--primary); border-radius: var(--radius-md); padding: 20px; margin-top: 18px; }
+    .sim-title { font-weight: bold; color: var(--primary); font-size: 1.12rem; margin: 0 0 12px; display: flex; align-items: center; gap: 8px; }
+    .sim-controls { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 14px; align-items: center; }
+    .input-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px; margin-bottom: 14px; }
+    .input-group { background: var(--soft-bg); border: 1px solid var(--card-border); border-radius: 12px; padding: 10px 14px; }
+    .input-group label { display: flex; justify-content: space-between; font-weight: bold; font-size: 0.94rem; margin-bottom: 6px; color: var(--secondary); }
+    .input-group input, .input-group select {
+      width: 100%; padding: 8px 10px; border-radius: 8px; border: 1.5px solid var(--card-border);
+      font-size: 1rem; font-family: inherit; color: var(--text-main); background: #fff;
+    }
+    .input-group input[type="range"] { padding: 0; border: none; accent-color: var(--primary); }
+    .sim-stage { background: #fafafa; border: 1px solid #e5e7eb; border-radius: 12px; padding: 16px; text-align: center; }
+    .sim-stage svg { max-width: 100%; height: auto; }
+    .sim-result, .sim-status {
+      margin-top: 12px; padding: 14px 16px; border-radius: 12px; background: var(--soft-bg);
+      border: 1px solid var(--card-border); font-size: 1.02rem; line-height: 1.7; text-align: left;
+    }
+    .action-btn {
+      background: var(--primary); color: #ffffff; border: none; padding: 9px 18px; border-radius: 10px;
+      font-size: 0.98rem; font-weight: bold; cursor: pointer; font-family: inherit; transition: background 0.2s, transform 0.1s;
+    }
+    .action-btn:hover { background: var(--secondary); }
+    .action-btn:active { transform: scale(0.98); }
+    .action-btn.outline { background: #ffffff; color: var(--secondary); border: 2px solid var(--primary); }
+    .action-btn.outline:hover, .action-btn.outline.active { background: var(--primary); color: #ffffff; }
+    .quiz-header {
+      display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px;
+      background: var(--soft-bg); border: 1px solid var(--card-border); border-radius: 14px;
+      padding: 14px 18px; margin-bottom: 18px;
+    }
+    .score-pill { font-size: 1.08rem; font-weight: bold; color: var(--secondary); }
+    .quiz-item { background: #ffffff; border: 1px solid var(--card-border); border-radius: 14px; padding: 18px 20px; margin-bottom: 14px; }
+    .quiz-q { font-weight: bold; margin: 0 0 12px; font-size: 1.08rem; line-height: 1.65; }
+    .quiz-options { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 10px; }
+    .opt-btn {
+      text-align: left; padding: 11px 14px; border-radius: 10px; border: 1.5px solid var(--card-border);
+      background: #ffffff; color: var(--text-main); font-size: 1rem; cursor: pointer;
+      font-family: inherit; transition: all 0.18s;
+    }
+    .opt-btn:hover:not(:disabled) { border-color: var(--primary); background: var(--soft-bg); }
+    .opt-btn.correct { background: var(--ok-bg); border-color: var(--ok-color); color: var(--ok-color); font-weight: bold; }
+    .opt-btn.wrong { background: var(--err-bg); border-color: var(--err-color); color: var(--err-color); font-weight: bold; }
+    .quiz-feedback { margin-top: 10px; padding: 10px 14px; border-radius: 10px; font-size: 0.96rem; line-height: 1.6; display: none; }
+    .quiz-feedback.show { display: block; }
+    .quiz-feedback.ok { background: var(--ok-bg); color: var(--ok-color); }
+    .quiz-feedback.err { background: var(--err-bg); color: var(--err-color); }
+    .chapter-nav { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 12px; margin: 12px 0 20px; }
+    .chapter-nav a {
+      text-decoration: none; background: var(--card-bg); color: var(--secondary);
+      border: 2px solid var(--primary); padding: 10px 18px; border-radius: 12px; font-weight: bold; transition: all 0.2s;
+    }
+    .chapter-nav a:hover { background: var(--primary); color: #fff; }
+    .bar-track { background: #e5e7eb; height: 22px; border-radius: 999px; overflow: hidden; margin-top: 4px; }
+    .bar-fill { height: 100%; transition: width 0.25s ease; border-radius: 999px; }
+    body.large-text p, body.large-text li, body.large-text .sim-result, body.large-text .sim-status,
+    body.large-text .quiz-q, body.large-text .opt-btn, body.large-text .quiz-feedback { font-size: 1.38rem; line-height: 1.75; }
+    body.large-text th, body.large-text td { font-size: 1.28rem; }
+    body.large-text h2 { font-size: 1.85rem; }
+    body.large-text h3 { font-size: 1.48rem; }
+    footer { text-align: center; color: var(--text-muted); font-size: 0.95rem; margin-top: 16px; }
+    @media (max-width: 640px) {
+      nav { position: static; border-radius: 16px; }
+      .section-card { padding: 20px 16px; }
+    }
+</style>
+</head>
+<body>
+  <div class="falling-container" id="fallingContainer"></div>
+  <div class="container">
+    <div class="top-controls">
+      <div class="control-group"><a class="home-link" href="../index.html">⬅ 返回首頁</a></div>
+      <div class="control-group">
+        <span>🎨 主題：</span>
+        <button class="ctrl-btn active" data-theme="pink" onclick="setTheme('pink')">粉紅</button>
+        <button class="ctrl-btn" data-theme="yellow" onclick="setTheme('yellow')">淡黃</button>
+        <button class="ctrl-btn" data-theme="orange" onclick="setTheme('orange')">淡橘</button>
+      </div>
+      <div class="control-group">
+        <button class="ctrl-btn" id="fontToggleBtn" onclick="toggleLargeText()">🔍 切換投影大字模式</button>
+        <button class="ctrl-btn active" id="fallingToggleBtn" onclick="toggleFalling()">🌸 關閉飄落特效</button>
+      </div>
+    </div>
+
+    <header>
+      <span class="chapter-badge">國中自然（三上）理化 Ch2</span>
+      <h1>🍎 牛頓三大運動定律、圓周運動與萬有引力</h1>
+      <p>精通 <span class="highlight">慣性、F = ma 與作用反作用力</span>，並透過 <span class="highlight-green">牛頓第二定律合力模擬器</span> 與情境判別工具一次破除迷思！</p>
+    </header>
+
+    <nav>
+      <a href="#laws">1. 牛頓三大定律</a>
+      <a href="#fmaSim">2. F = ma 互動模擬器</a>
+      <a href="#circular">3. 圓周運動與萬有引力</a>
+      <a href="#quiz">4. 隨堂測驗 (10題)</a>
+    </nav>
+
+    
+    <section class="section-card" id="laws">
+      <h2>一、牛頓三大運動定律核心整理</h2>
+      <div class="grid">
+        <div class="mini-card">
+          <span class="badge">牛頓第一運動定律（慣性定律）</span>
+          <h3>🛋️ 靜者恆靜，動者恆等速</h3>
+          <p>當物體不受外力或<strong>合力＝0</strong>時，必維持原本的靜止或等速度直線運動。<br><strong>質量愈大，慣性愈大</strong>（拍棉被除塵、急煞車人往前傾、安全帶保護）。</p>
+        </div>
+        <div class="mini-card">
+          <span class="badge">牛頓第二運動定律</span>
+          <h3>🚀 F ＝ m × a</h3>
+          <p>當合力 ≠ 0 時，物體必在合力方向產生加速度：<strong>a 與合力 F 成正比、與質量 m 成反比</strong>。<br>單位：<strong>1 牛頓（N）＝ 1 kg·m/s²</strong>（1 kgw ≈ 9.8 N）。</p>
+        </div>
+        <div class="mini-card">
+          <span class="badge">牛頓第三運動定律</span>
+          <h3>🤝 作用力與反作用力</h3>
+          <p>甲推乙同時乙必推甲：兩力<strong>大小相等、方向相反、同一直線、同時產生與消失</strong>，但作用在<strong>不同物體</strong>上，因此<span class="highlight">絕對不能互相抵消</span>！</p>
+        </div>
+      </div>
+
+      <div class="sim-box">
+        <div class="sim-title">⚖️ 必考觀念對照：點選情境，辨別「兩力平衡」vs.「作用力與反作用力」</div>
+        <div class="sim-controls">
+          <button class="action-btn outline active" onclick="showLawCase('book', this)">📖 書本靜置於桌面</button>
+          <button class="action-btn outline" onclick="showLawCase('rocket', this)">🚀 火箭噴氣升空</button>
+          <button class="action-btn outline" onclick="showLawCase('bus', this)">🚌 公車突然右轉</button>
+          <button class="action-btn outline" onclick="showLawCase('tug', this)">🪢 拔河比賽互拉</button>
+        </div>
+        <div class="sim-status" id="lawCaseInfo"></div>
+      </div>
+    </section>
+
+    <section class="section-card" id="fmaSim">
+      <h2>二、牛頓第二運動定律（F ＝ m a）合力互動模擬器</h2>
+      <div class="formula-box">合力 F<sub>net</sub> ＝ F<sub>推</sub> － f<sub>摩擦</sub> ＝ m × a</div>
+      <div class="sim-box">
+        <div class="sim-title">📦 互動模擬：推力、摩擦力與質量對加速度的影響</div>
+        <div class="input-grid">
+          <div class="input-group"><label for="pushF"><span>向右推力 F</span><span id="pushFVal">30 N</span></label><input type="range" id="pushF" min="0" max="60" step="2" value="30" oninput="updateFma()"></div>
+          <div class="input-group"><label for="fricF"><span>向左摩擦力 f</span><span id="fricFVal">10 N</span></label><input type="range" id="fricF" min="0" max="40" step="2" value="10" oninput="updateFma()"></div>
+          <div class="input-group"><label for="massM"><span>木塊質量 m</span><span id="massMVal">5 kg</span></label><input type="range" id="massM" min="1" max="20" step="1" value="5" oninput="updateFma()"></div>
+        </div>
+        <div class="sim-stage">
+          <svg id="fmaSvg" viewBox="0 0 640 160" width="640" height="160" aria-label="F=ma 合力圖"></svg>
+          <div class="sim-status" id="fmaResult"></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section-card" id="circular">
+      <h2>三、等速率圓周運動與萬有引力</h2>
+      <ul>
+        <li><strong>等速率圓周運動：</strong>雖然快慢（速率）不變，但<strong>速度方向隨時在改變</strong>，屬於<strong>變速度、變加速度運動</strong>！</li>
+        <li><strong>向心力方向：</strong>永遠指向<span class="highlight">圓心</span>，且與當時速度（切線方向）<strong>互相垂直</strong>。若向心力突然消失（如細繩斷裂），物體會因慣性沿<span class="highlight-green">切線方向</span>飛出！</li>
+        <li><strong>萬有引力定律：</strong>任意兩物體間皆有互相吸引的萬有引力：<strong>F ＝ G × (M × m) / r²</strong>（與兩者質量乘積成正比，與距離平方成反比；行星繞太陽、月球繞地球與潮汐皆由萬有引力提供向心力）。</li>
+      </ul>
+    </section>
+  
+
+    <section class="section-card" id="quiz">
+      <h2>📝 隨堂互動測驗（共 10 題）</h2>
+      <p>點選選項即可立即核對答案與觀念解析，並可篩選錯題反覆複習！</p>
+      <div class="quiz-header">
+        <div class="score-pill" id="quizScore">作答進度：0 / 10 題 ｜ 答對：0 題</div>
+        <div style="display:flex; gap:8px; flex-wrap:wrap;">
+          <button class="action-btn outline" onclick="filterWrongOnly()">只看答錯題目</button>
+          <button class="action-btn outline" onclick="showAllQuiz()">顯示全部題目</button>
+          <button class="action-btn" onclick="resetQuiz()">↺ 重新測驗</button>
+        </div>
+      </div>
+      <div id="quizContainer"></div>
+    </section>
+
+    <div class="chapter-nav"><a href="sci-3a-ch1.html">⬅ 上一單元：三上 Ch1 直線運動</a><a href="sci-3a-ch3.html">下一單元：三上 Ch3 功與能 ➡</a></div>
+
+    <footer>
+      <p>自然與資訊教學資源網 ｜ 自然三上 Ch2 力與運動（牛頓定律）（GitHub Pages 獨立網頁版）</p>
+    </footer>
+  </div>
+
+  <script>
+    (function initCommon() {
+      const container = document.getElementById('fallingContainer');
+      if (container) {
+        const items = ['🍁', '🍃', '🌸', '🌼', '🌿'];
+        for (let i = 0; i < 18; i++) {
+          const item = document.createElement('span');
+          item.className = Math.random() > 0.5 ? 'leaf' : 'flower';
+          item.innerText = items[Math.floor(Math.random() * items.length)];
+          item.style.left = Math.random() * 100 + 'vw';
+          item.style.top = Math.random() * -20 + 'px';
+          item.style.fontSize = Math.random() * 14 + 16 + 'px';
+          item.style.animationDuration = Math.random() * 6 + 7 + 's';
+          item.style.animationDelay = Math.random() * 5 + 's';
+          container.appendChild(item);
+        }
+      }
+      window.setTheme = function(theme) {
+        document.body.classList.remove('theme-yellow', 'theme-orange');
+        if (theme === 'yellow') document.body.classList.add('theme-yellow');
+        if (theme === 'orange') document.body.classList.add('theme-orange');
+        document.querySelectorAll('[data-theme]').forEach(btn => {
+          btn.classList.toggle('active', btn.dataset.theme === theme);
+        });
+        try { localStorage.setItem('sci_theme', theme); } catch (e) {}
+      };
+      window.toggleLargeText = function(force) {
+        const isLarge = typeof force === 'boolean'
+          ? document.body.classList.toggle('large-text', force)
+          : document.body.classList.toggle('large-text');
+        const btn = document.getElementById('fontToggleBtn');
+        if (btn) {
+          btn.classList.toggle('active', isLarge);
+          btn.innerText = isLarge ? '🔍 恢復標準字級' : '🔍 切換投影大字模式';
+        }
+        try { localStorage.setItem('sci_large_text', isLarge ? '1' : '0'); } catch (e) {}
+      };
+      window.toggleFalling = function(force) {
+        const isOff = typeof force === 'boolean'
+          ? document.body.classList.toggle('no-falling', force)
+          : document.body.classList.toggle('no-falling');
+        const btn = document.getElementById('fallingToggleBtn');
+        if (btn) {
+          btn.classList.toggle('active', !isOff);
+          btn.innerText = isOff ? '🌸 開啟飄落特效' : '🌸 關閉飄落特效';
+        }
+        try { localStorage.setItem('sci_no_falling', isOff ? '1' : '0'); } catch (e) {}
+      };
+      try {
+        const t = localStorage.getItem('sci_theme');
+        if (t) window.setTheme(t);
+        if (localStorage.getItem('sci_large_text') === '1') window.toggleLargeText(true);
+        if (localStorage.getItem('sci_no_falling') === '1') window.toggleFalling(true);
+      } catch (e) {}
+    })();
+
+    function initQuiz(quizData) {
+      const container = document.getElementById('quizContainer');
+      const scoreEl = document.getElementById('quizScore');
+      if (!container) return;
+      const answers = {};
+      function updateScore() {
+        const done = Object.keys(answers).length;
+        let ok = 0;
+        for (const k in answers) if (answers[k] === quizData[k].ans) ok++;
+        scoreEl.textContent = `作答進度：${done} / ${quizData.length} 題 ｜ 答對：${ok} 題`;
+      }
+      function render() {
+        container.innerHTML = '';
+        quizData.forEach((item, idx) => {
+          const div = document.createElement('div');
+          div.className = 'quiz-item';
+          div.id = `q-item-${idx}`;
+          const opts = item.options.map((o, oi) => `<button class="opt-btn" data-q="${idx}" data-o="${oi}">${o}</button>`).join('');
+          div.innerHTML = `<div class="quiz-q">${idx + 1}. ${item.q}</div><div class="quiz-options">${opts}</div><div class="quiz-feedback" id="q-fb-${idx}"></div>`;
+          container.appendChild(div);
+        });
+        container.querySelectorAll('.opt-btn').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const qi = Number(btn.dataset.q), oi = Number(btn.dataset.o);
+            if (answers[qi] !== undefined) return;
+            answers[qi] = oi;
+            const item = quizData[qi];
+            document.getElementById(`q-item-${qi}`).querySelectorAll('.opt-btn').forEach((b, i) => {
+              b.disabled = true;
+              if (i === item.ans) b.classList.add('correct');
+              else if (i === oi) b.classList.add('wrong');
+            });
+            const fb = document.getElementById(`q-fb-${qi}`);
+            const right = oi === item.ans;
+            fb.className = `quiz-feedback show ${right ? 'ok' : 'err'}`;
+            fb.innerHTML = `${right ? '✅ 答對了！' : '❌ 答錯了，正確答案為 ' + item.options[item.ans]}<br><strong>觀念解析：</strong>${item.exp}`;
+            updateScore();
+          });
+        });
+        updateScore();
+      }
+      window.filterWrongOnly = () => quizData.forEach((item, idx) => {
+        const el = document.getElementById(`q-item-${idx}`);
+        el.style.display = (answers[idx] !== undefined && answers[idx] !== item.ans) ? 'block' : 'none';
+      });
+      window.showAllQuiz = () => quizData.forEach((_, idx) => {
+        document.getElementById(`q-item-${idx}`).style.display = 'block';
+      });
+      window.resetQuiz = () => { for (const k in answers) delete answers[k]; render(); };
+      render();
+    }
+
+    const pageQuiz = [{"q": "公車正在向前等速行駛，突然「向右急轉彎」，車內站立的乘客因慣性會感覺身體相對於公車往哪裡傾倒？", "options": ["(A) 向右", "(B) 向左", "(C) 向前", "(D) 向後"], "ans": 1, "exp": "乘客原本保持向前直線運動的慣性，車身向右轉彎時，人相對於車廂會向左邊傾倒。"}, {"q": "書本靜止平放在水平桌面上，根據牛頓第三運動定律，「地球吸引書本的重力」其反作用力為？", "options": ["(A) 桌面向上支撐書本的正向力", "(B) 書本向下壓桌面的力", "(C) 書本吸引地球的萬有引力", "(D) 桌面的摩擦力"], "ans": 2, "exp": "找反作用力口訣「主詞與受詞互換」：地球吸引書本 ⟷ 書本吸引地球！（桌面支撐力則是與重力達成兩力平衡，非反作用力。）"}, {"q": "質量 4 kg 的木塊放在光滑無摩擦水平面上，同時受到向右 28 N 與向左 8 N 的水平力作用，木塊產生的加速度為？", "options": ["(A) 向右 5 m/s²", "(B) 向右 7 m/s²", "(C) 向右 9 m/s²", "(D) 向左 5 m/s²"], "ans": 0, "exp": "合力 F ＝ 28 － 8 ＝ 20 N（向右）；加速度 a ＝ F ÷ m ＝ 20 ÷ 4 ＝ 5 m/s²（向右）。"}, {"q": "小龍與阿騰站在滑冰場上玩互推手掌遊戲，小龍用 20 kgw 的力推阿騰，使體重較輕的阿騰往後滑較快，下列何者正確？", "options": ["(A) 小龍推阿騰的力大於阿騰推小龍的力", "(B) 小龍也同時受到阿騰給他 20 kgw 的反作用力", "(C) 兩力作用在同一人身上互相抵消", "(D) 阿騰沒有出力，故小龍不受力"], "ans": 1, "exp": "作用力與反作用力永遠大小相等（皆 20 kgw）、方向相反；阿騰滑較快是因為質量 m 較小，由 a = F/m 知加速度較大。"}, {"q": "汽車安全氣囊與安全帶是為了保護駕駛免於緊急煞車時撞傷，主要是因應哪一個牛頓運動定律？", "options": ["(A) 牛頓第一運動定律（慣性）", "(B) 萬有引力定律", "(C) 虎克定律", "(D) 庫侖定律"], "ans": 0, "exp": "煞車時車子停下，但人體因慣性仍想繼續向前衝，故需安全帶與氣囊緩衝保護。"}, {"q": "用細繩綁一顆小球在水平桌面做「等速率圓周運動」，當小球轉到最北端且正往東飛的瞬間繩子突然斷裂，小球會沿哪一方向飛出？", "options": ["(A) 向北（背離圓心）", "(B) 向南（飛向圓心）", "(C) 向東（沿切線方向）", "(D) 原地垂直掉落"], "ans": 2, "exp": "失去向心力後，物體依慣性維持斷裂瞬間的速度方向（切線方向），故向東飛出。"}, {"q": "承上題，在小球維持等速率圓周運動的過程中，下列哪一項物理量「始終保持不變」？", "options": ["(A) 速度", "(B) 加速度", "(C) 向心力方向", "(D) 速率與動能"], "ans": 3, "exp": "速度、加速度、向心力都有方向，轉圈過程中方向不斷改變；只有「速率（快慢）」與動能大小保持不變。"}, {"q": "已知某人站在地球表面重 60 kgw，若將他移至距離地心「2 倍地球半徑」的高空中，他所受的地球萬有引力變為？", "options": ["(A) 60 kgw", "(B) 30 kgw", "(C) 15 kgw", "(D) 10 kgw"], "ans": 2, "exp": "萬有引力與距離平方成反比（1/r²），距離變為 2 倍，引力變為原來的 1/4 ➔ 60 ÷ 4 ＝ 15 kgw。"}, {"q": "下列哪一個生活現象最主要是由「牛頓第三運動定律（作用力與反作用力）」所造成？", "options": ["(A) 拍打衣服去除灰塵", "(B) 划船時船槳向後撥水，小船向前進", "(C) 公車起步時乘客向後仰", "(D) 自由落體越掉越快"], "ans": 1, "exp": "船槳向後推水（作用力），水同時給予船槳向前的推力（反作用力）推動小船前進；A、C 為慣性，D 為第二定律。"}, {"q": "一個重 10 N 的物體從空中鉛直落下，若某瞬間受到向上的空氣阻力恰好等於 10 N，此時物體會如何運動？", "options": ["(A) 立刻靜止懸在空中", "(B) 向上反彈", "(C) 維持等速度向下掉落（終端速度）", "(D) 繼續加速向下掉落"], "ans": 2, "exp": "向下重力 10 N 與向上阻力 10 N 抵消，合力為 0！物體原本正在往下掉，依第一定律會保持當時速度「等速下落」。"}];
+    initQuiz(pageQuiz);
+
+    const lawCases = {
+      book: '📖 <strong>書本靜置於桌面（最經典考題！）：</strong><br>• <strong>兩力平衡（同一物體可抵消）：</strong>「地球吸引書本的重力（向下）」與「桌面支撐書本的正向力（向上）」，兩力皆作用在<strong>書本</strong>上，合力為 0。<br>• <strong>作用力與反作用力（不同物體不可抵消）：</strong>「地球吸書本」⟷「書本吸地球」；或「書本壓桌面」⟷「桌面撐書本」。',
+      rocket: '🚀 <strong>火箭與烏賊噴射前進（第三定律）：</strong><br>火箭將高溫燃氣猛烈向後噴出（作用力），燃氣同時給火箭向前的反作用力！<strong>即使在沒有空氣的太空中依然有效</strong>，不需要靠推空氣前進！',
+      bus: '🚌 <strong>公車啟動、煞車與轉彎（第一定律・慣性）：</strong><br>• 突然加速起步 ➔ 人想留在原地 ➔ 相對向後仰。<br>• 突然急煞車 ➔ 人想繼續前進 ➔ 相對向前傾。<br>• 突然向右轉 ➔ 人想繼續直行 ➔ 相對向左倒。',
+      tug: '🪢 <strong>拔河比賽勝負關鍵（第三定律＋摩擦力）：</strong><br>甲隊拉乙隊的力 <strong>永遠等於</strong> 乙隊拉甲隊的力！真正決定勝負的不是繩子張力大小，而是哪一隊<strong>鞋底與地面間的最大靜摩擦力較大</strong>（體重較重、穿止滑鞋、身體後傾壓地較緊者易勝）！'
+    };
+    function showLawCase(key, btn) {
+      document.getElementById('lawCaseInfo').innerHTML = lawCases[key];
+      if (btn) {
+        btn.parentElement.querySelectorAll('.action-btn').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+      }
+    }
+    function updateFma() {
+      const F = Number(document.getElementById('pushF').value);
+      const f = Number(document.getElementById('fricF').value);
+      const m = Number(document.getElementById('massM').value);
+      document.getElementById('pushFVal').textContent = F + ' N';
+      document.getElementById('fricFVal').textContent = f + ' N';
+      document.getElementById('massMVal').textContent = m + ' kg';
+
+      const netF = Math.max(0, F - f);
+      const a = netF / m;
+      const v5 = a * 5;
+
+      const svg = document.getElementById('fmaSvg');
+      const pushLen = Math.min(140, F * 2.2);
+      const fricLen = Math.min(120, Math.min(F, f) * 2.2);
+      svg.innerHTML = `
+        <line x1="30" y1="125" x2="610" y2="125" stroke="#64748b" stroke-width="4"></line>
+        <rect x="260" y="55" width="120" height="70" rx="10" fill="#fde68a" stroke="#b45309" stroke-width="3"></rect>
+        <text x="320" y="96" text-anchor="middle" font-size="18" font-weight="bold" fill="#78350f">m = ${m} kg</text>
+        ${F > 0 ? `<line x1="380" y1="90" x2="${380 + pushLen}" y2="90" stroke="#ef4444" stroke-width="6"></line>
+        <polygon points="${388 + pushLen},90 ${376 + pushLen},81 ${376 + pushLen},99" fill="#ef4444"></polygon>
+        <text x="${380 + pushLen/2}" y="74" text-anchor="middle" font-size="14" font-weight="bold" fill="#dc2626">推力 ${F} N</text>` : ''}
+        ${fricLen > 0 ? `<line x1="260" y1="112" x2="${260 - fricLen}" y2="112" stroke="#2563eb" stroke-width="5"></line>
+        <polygon points="${252 - fricLen},112 ${264 - fricLen},104 ${264 - fricLen},120" fill="#2563eb"></polygon>
+        <text x="${260 - fricLen/2}" y="96" text-anchor="middle" font-size="14" font-weight="bold" fill="#1d4ed8">阻力 ${Math.min(F,f)} N</text>` : ''}
+      `;
+
+      document.getElementById('fmaResult').innerHTML = netF === 0
+        ? `🛑 <strong>合力 F<sub>net</sub> ＝ 0 N：</strong>推力（${F} N）未超過最大靜阻力（${f} N），木塊維持<strong>靜止（a ＝ 0 m/s²）</strong>！`
+        : `🚀 <strong>合力 F<sub>net</sub></strong> ＝ ${F} － ${f} ＝ <strong>${netF} N（向右）</strong><br>`
+          + `• <strong>加速度 a ＝ F<sub>net</sub> ÷ m</strong> ＝ ${netF} ÷ ${m} ＝ <span class="highlight">${a.toFixed(2)} m/s²</span><br>`
+          + `• 若由靜止起跑 5 秒後，末速度將達 <strong>${v5.toFixed(1)} m/s</strong>（位移 <strong>${(0.5 * a * 25).toFixed(1)} 公尺</strong>）。`;
+    }
+    showLawCase('book');
+    updateFma();
+  
+  </script>
+</body>
+</html>

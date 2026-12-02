@@ -1,0 +1,508 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>自然三下 Ch4 全球氣候變遷｜自然與資訊教學資源網</title>
+  <style>
+    :root {
+      --bg-top: #ffe4ec;
+      --bg-bottom: #ffffff;
+      --text-main: #4a2a35;
+      --text-muted: #7a4b5c;
+      --primary: #e86a8a;
+      --secondary: #d65c7a;
+      --card-bg: rgba(255, 255, 255, 0.95);
+      --card-border: #f7c6d4;
+      --soft-bg: #fff9fb;
+      --highlight-yellow: #fef08a;
+      --highlight-green: #bbf7d0;
+      --pos-color: #ef4444;
+      --neg-color: #2563eb;
+      --ok-color: #15803d;
+      --ok-bg: #dcfce7;
+      --err-color: #b91c1c;
+      --err-bg: #fee2e2;
+      --radius-lg: 20px;
+      --radius-md: 14px;
+    }
+    body.theme-yellow {
+      --bg-top: #fff9db;
+      --text-main: #5c4a1d;
+      --text-muted: #7d6731;
+      --primary: #c9a227;
+      --secondary: #a88b1f;
+      --card-border: #f0df9c;
+      --soft-bg: #fffdf2;
+    }
+    body.theme-orange {
+      --bg-top: #fff0e0;
+      --text-main: #5a3520;
+      --text-muted: #825338;
+      --primary: #f28c38;
+      --secondary: #d8732f;
+      --card-border: #f5cba7;
+      --soft-bg: #fff9f2;
+    }
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      font-family: "Microsoft JhengHei", "Noto Sans TC", sans-serif;
+      background: linear-gradient(180deg, var(--bg-top) 0%, var(--bg-bottom) 100%);
+      color: var(--text-main);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: flex-start;
+      padding: 20px 20px 100px 20px;
+      overflow-y: auto;
+      position: relative;
+      transition: background 0.3s ease, color 0.3s ease;
+    }
+    .falling-container {
+      position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+      pointer-events: none; z-index: 0; overflow: hidden;
+    }
+    body.no-falling .falling-container { display: none; }
+    .leaf, .flower { position: absolute; display: inline-block; animation: fall linear infinite; }
+    @keyframes fall {
+      0% { transform: translateY(-20px) translateX(0) rotate(0deg); opacity: 0.72; }
+      100% { transform: translateY(105vh) translateX(70px) rotate(360deg); opacity: 0.32; }
+    }
+    .container { width: 100%; max-width: 1120px; z-index: 1; }
+    .top-controls {
+      display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center;
+      gap: 10px; background: var(--card-bg); border: 1px solid var(--card-border);
+      border-radius: 16px; padding: 10px 18px; margin-bottom: 18px;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+    }
+    .control-group { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; font-size: 0.95rem; font-weight: bold; }
+    .home-link {
+      display: inline-flex; align-items: center; gap: 6px; text-decoration: none;
+      background: var(--primary); color: #ffffff; padding: 7px 15px; border-radius: 999px;
+      font-size: 0.92rem; font-weight: bold; transition: background 0.2s;
+    }
+    .home-link:hover { background: var(--secondary); }
+    .ctrl-btn {
+      border: 1px solid var(--card-border); background: #fff; color: var(--text-main);
+      padding: 5px 12px; border-radius: 999px; cursor: pointer; font-size: 0.9rem;
+      font-weight: bold; font-family: inherit; transition: all 0.2s;
+    }
+    .ctrl-btn:hover, .ctrl-btn.active { background: var(--primary); color: #fff; border-color: var(--primary); }
+    header {
+      text-align: center; padding: 32px 24px 26px; background: var(--card-bg);
+      border: 1px solid var(--card-border); border-radius: var(--radius-lg);
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.06); margin-bottom: 22px;
+    }
+    .chapter-badge, .badge {
+      display: inline-block; background: var(--bg-top); color: var(--secondary);
+      font-weight: bold; padding: 4px 14px; border-radius: 999px; font-size: 0.88rem;
+      margin-bottom: 10px; width: fit-content;
+    }
+    h1 { color: var(--primary); margin: 0 0 10px; font-size: clamp(1.75rem, 3.2vw, 2.4rem); }
+    header p { font-size: clamp(1.02rem, 1.8vw, 1.18rem); margin: 0 auto; max-width: 800px; line-height: 1.75; }
+    nav {
+      display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; margin-bottom: 26px;
+      position: sticky; top: 10px; z-index: 10; padding: 8px 12px;
+      background: rgba(255, 255, 255, 0.88); backdrop-filter: blur(8px);
+      border-radius: 999px; border: 1px solid var(--card-border);
+      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.05);
+    }
+    nav a {
+      text-decoration: none; background: #ffffff; color: var(--secondary);
+      border: 2px solid var(--primary); padding: 7px 16px; border-radius: 999px;
+      font-weight: bold; font-size: 0.96rem; transition: all 0.2s ease;
+    }
+    nav a:hover { background: var(--primary); color: #ffffff; }
+    .section-card {
+      background: var(--card-bg); border: 1px solid var(--card-border);
+      border-radius: var(--radius-lg); padding: 26px 28px; margin-bottom: 26px;
+      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.05); scroll-margin-top: 84px;
+    }
+    h2 {
+      color: var(--secondary); margin: 0 0 14px; border-left: 6px solid var(--primary);
+      padding-left: 12px; font-size: clamp(1.3rem, 2.2vw, 1.65rem);
+    }
+    h3 { color: var(--secondary); margin: 16px 0 8px; font-size: 1.2rem; }
+    p, li { font-size: 1.05rem; line-height: 1.8; }
+    ul, ol { padding-left: 22px; margin: 8px 0 14px; }
+    .highlight { background-color: var(--highlight-yellow); padding: 2px 7px; border-radius: 6px; font-weight: bold; }
+    .highlight-green { background-color: var(--highlight-green); padding: 2px 7px; border-radius: 6px; font-weight: bold; }
+    .pos-text { color: var(--pos-color); font-weight: bold; }
+    .neg-text { color: var(--neg-color); font-weight: bold; }
+    .arrow-anim { display: inline-block; color: #10b981; animation: pushArrow 1.5s infinite ease-in-out; font-weight: bold; }
+    @keyframes pushArrow {
+      0% { transform: translateX(0); opacity: 0.5; }
+      50% { transform: translateX(6px); opacity: 1; }
+      100% { transform: translateX(0); opacity: 0.5; }
+    }
+    .key-box {
+      background: var(--soft-bg); border: 1px solid var(--card-border);
+      border-left: 5px solid var(--primary); border-radius: var(--radius-md);
+      padding: 16px 20px; margin: 14px 0;
+    }
+    .formula-box {
+      text-align: center; background: var(--soft-bg); border: 2px solid var(--card-border);
+      border-radius: 14px; padding: 16px 18px; margin: 14px 0;
+      font-size: 1.32rem; font-weight: bold; color: var(--secondary);
+    }
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 16px; margin: 14px 0; }
+    .two-col { display: grid; grid-template-columns: repeat(auto-fit, minmax(290px, 1fr)); gap: 16px; margin: 14px 0; }
+    .mini-card, .topic-card {
+      background: #ffffff; border: 1px solid var(--card-border); border-radius: var(--radius-md); padding: 18px 20px;
+    }
+    .table-wrap { width: 100%; overflow-x: auto; margin: 16px 0; border-radius: var(--radius-md); border: 1px solid var(--card-border); }
+    table { width: 100%; border-collapse: collapse; min-width: 540px; background: #ffffff; }
+    th, td { padding: 12px 14px; border-bottom: 1px solid var(--card-border); text-align: left; font-size: 1rem; line-height: 1.65; }
+    th { background: var(--bg-top); color: var(--secondary); font-weight: bold; }
+    tr:last-child td { border-bottom: none; }
+    .sim-box { background: #ffffff; border: 2px dashed var(--primary); border-radius: var(--radius-md); padding: 20px; margin-top: 18px; }
+    .sim-title { font-weight: bold; color: var(--primary); font-size: 1.12rem; margin: 0 0 12px; display: flex; align-items: center; gap: 8px; }
+    .sim-controls { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 14px; align-items: center; }
+    .input-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px; margin-bottom: 14px; }
+    .input-group { background: var(--soft-bg); border: 1px solid var(--card-border); border-radius: 12px; padding: 10px 14px; }
+    .input-group label { display: flex; justify-content: space-between; font-weight: bold; font-size: 0.94rem; margin-bottom: 6px; color: var(--secondary); }
+    .input-group input, .input-group select {
+      width: 100%; padding: 8px 10px; border-radius: 8px; border: 1.5px solid var(--card-border);
+      font-size: 1rem; font-family: inherit; color: var(--text-main); background: #fff;
+    }
+    .input-group input[type="range"] { padding: 0; border: none; accent-color: var(--primary); }
+    .sim-stage { background: #fafafa; border: 1px solid #e5e7eb; border-radius: 12px; padding: 16px; text-align: center; }
+    .sim-stage svg { max-width: 100%; height: auto; }
+    .sim-result, .sim-status {
+      margin-top: 12px; padding: 14px 16px; border-radius: 12px; background: var(--soft-bg);
+      border: 1px solid var(--card-border); font-size: 1.02rem; line-height: 1.7; text-align: left;
+    }
+    .action-btn {
+      background: var(--primary); color: #ffffff; border: none; padding: 9px 18px; border-radius: 10px;
+      font-size: 0.98rem; font-weight: bold; cursor: pointer; font-family: inherit; transition: background 0.2s, transform 0.1s;
+    }
+    .action-btn:hover { background: var(--secondary); }
+    .action-btn:active { transform: scale(0.98); }
+    .action-btn.outline { background: #ffffff; color: var(--secondary); border: 2px solid var(--primary); }
+    .action-btn.outline:hover, .action-btn.outline.active { background: var(--primary); color: #ffffff; }
+    .quiz-header {
+      display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px;
+      background: var(--soft-bg); border: 1px solid var(--card-border); border-radius: 14px;
+      padding: 14px 18px; margin-bottom: 18px;
+    }
+    .score-pill { font-size: 1.08rem; font-weight: bold; color: var(--secondary); }
+    .quiz-item { background: #ffffff; border: 1px solid var(--card-border); border-radius: 14px; padding: 18px 20px; margin-bottom: 14px; }
+    .quiz-q { font-weight: bold; margin: 0 0 12px; font-size: 1.08rem; line-height: 1.65; }
+    .quiz-options { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 10px; }
+    .opt-btn {
+      text-align: left; padding: 11px 14px; border-radius: 10px; border: 1.5px solid var(--card-border);
+      background: #ffffff; color: var(--text-main); font-size: 1rem; cursor: pointer;
+      font-family: inherit; transition: all 0.18s;
+    }
+    .opt-btn:hover:not(:disabled) { border-color: var(--primary); background: var(--soft-bg); }
+    .opt-btn.correct { background: var(--ok-bg); border-color: var(--ok-color); color: var(--ok-color); font-weight: bold; }
+    .opt-btn.wrong { background: var(--err-bg); border-color: var(--err-color); color: var(--err-color); font-weight: bold; }
+    .quiz-feedback { margin-top: 10px; padding: 10px 14px; border-radius: 10px; font-size: 0.96rem; line-height: 1.6; display: none; }
+    .quiz-feedback.show { display: block; }
+    .quiz-feedback.ok { background: var(--ok-bg); color: var(--ok-color); }
+    .quiz-feedback.err { background: var(--err-bg); color: var(--err-color); }
+    .chapter-nav { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 12px; margin: 12px 0 20px; }
+    .chapter-nav a {
+      text-decoration: none; background: var(--card-bg); color: var(--secondary);
+      border: 2px solid var(--primary); padding: 10px 18px; border-radius: 12px; font-weight: bold; transition: all 0.2s;
+    }
+    .chapter-nav a:hover { background: var(--primary); color: #fff; }
+    .bar-track { background: #e5e7eb; height: 22px; border-radius: 999px; overflow: hidden; margin-top: 4px; }
+    .bar-fill { height: 100%; transition: width 0.25s ease; border-radius: 999px; }
+    body.large-text p, body.large-text li, body.large-text .sim-result, body.large-text .sim-status,
+    body.large-text .quiz-q, body.large-text .opt-btn, body.large-text .quiz-feedback { font-size: 1.38rem; line-height: 1.75; }
+    body.large-text th, body.large-text td { font-size: 1.28rem; }
+    body.large-text h2 { font-size: 1.85rem; }
+    body.large-text h3 { font-size: 1.48rem; }
+    footer { text-align: center; color: var(--text-muted); font-size: 0.95rem; margin-top: 16px; }
+    @media (max-width: 640px) {
+      nav { position: static; border-radius: 16px; }
+      .section-card { padding: 20px 16px; }
+    }
+</style>
+</head>
+<body>
+  <div class="falling-container" id="fallingContainer"></div>
+  <div class="container">
+    <div class="top-controls">
+      <div class="control-group"><a class="home-link" href="../index.html">⬅ 返回首頁</a></div>
+      <div class="control-group">
+        <span>🎨 主題：</span>
+        <button class="ctrl-btn active" data-theme="pink" onclick="setTheme('pink')">粉紅</button>
+        <button class="ctrl-btn" data-theme="yellow" onclick="setTheme('yellow')">淡黃</button>
+        <button class="ctrl-btn" data-theme="orange" onclick="setTheme('orange')">淡橘</button>
+      </div>
+      <div class="control-group">
+        <button class="ctrl-btn" id="fontToggleBtn" onclick="toggleLargeText()">🔍 切換投影大字模式</button>
+        <button class="ctrl-btn active" id="fallingToggleBtn" onclick="toggleFalling()">🌸 關閉飄落特效</button>
+      </div>
+    </div>
+
+    <header>
+      <span class="chapter-badge">國中自然（三下）地球科學 Ch4</span>
+      <h1>🌍 溫室效應、聖嬰現象與永續行動</h1>
+      <p>釐清 <span class="highlight">溫室效應與全球暖化</span>，透過 <span class="highlight-green">正常年 vs. 聖嬰年太平洋 SVG 模擬器與日常減碳計算器</span> 掌握地球氣候變遷與淨零趨勢！</p>
+    </header>
+
+    <nav>
+      <a href="#ghg">1. 溫室效應與暖化</a>
+      <a href="#enso">2. 聖嬰現象互動模擬器</a>
+      <a href="#carbon">3. 日常減碳計算器</a>
+      <a href="#quiz">4. 隨堂測驗 (10題)</a>
+    </nav>
+
+    
+    <section class="section-card" id="ghg">
+      <h2>一、溫室效應、全球暖化與極端氣候</h2>
+      <div class="key-box">
+        <strong>🔥 溫室效應本來是好現象！</strong><br>
+        大氣中的<strong>溫室氣體</strong>（主要是<strong>水氣 H₂O、二氧化碳 CO₂、甲烷 CH₄</strong>）允許太陽<strong>短波可見光</strong>穿透到達地表，卻會吸收地表放出的<strong>長波紅外線</strong>來幫地球保溫（若沒有溫室效應，地球均溫將只有 -18°C！）。<br>
+        ⚠️ <strong>真正的危機是「溫室效應增強」：</strong>工業革命後人類大量燃燒化石燃料（煤、石油、天然氣）與砍伐森林，使 CO₂ 濃度暴增，引發<strong>全球暖化</strong>！
+      </div>
+      <ul>
+        <li><strong>全球暖化連鎖衝擊：</strong>① 冰川與冰帽融化加上<strong>海水受熱膨脹</strong> ➔ <strong>海平面上升</strong>（淹沒低窪島國與沿海）；② 極端高溫熱浪、強降雨與乾旱頻率暴增；③ 海洋吸收過多 CO₂ 導致<strong>海洋酸化</strong>與珊瑚白化；④ 傳染病（如登革熱）分布緯度向高緯擴張。</li>
+        <li><strong>必考迷思釐清：</strong><strong>臭氧層破洞</strong>是由氟氯碳化物（CFCs）破壞臭氧導致紫外線增強，與<strong>CO₂ 全球暖化</strong>是「兩件不同的環境議題」！</li>
+      </ul>
+    </section>
+
+    <section class="section-card" id="enso">
+      <h2>二、聖嬰現象（El Niño）太平洋互動模擬器</h2>
+      <p><strong>聖嬰現象</strong>是指每隔約 2～7 年，赤道太平洋東風（信風）異常減弱甚至轉向，引發海洋海溫與全球氣候大洗牌的現象！</p>
+
+      <div class="sim-box">
+        <div class="sim-title">🌊 互動模擬：切換「正常年」vs.「聖嬰年」，觀察赤道太平洋海溫、湧升流與降雨變化</div>
+        <div class="sim-controls">
+          <button class="action-btn outline active" id="btnNorm" onclick="showEnso('normal')">🟢 正常年（東風強勁）</button>
+          <button class="action-btn outline" id="btnElnino" onclick="showEnso('elnino')">🔴 聖嬰年（東風減弱・東岸暖水）</button>
+        </div>
+        <div class="sim-stage">
+          <svg id="ensoSvg" viewBox="0 0 640 210" width="640" height="210" aria-label="聖嬰現象模擬圖"></svg>
+          <div class="sim-status" id="ensoInfo"></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section-card" id="carbon">
+      <h2>三、再生能源、碳足跡與日常減碳互動估算器</h2>
+      <ul>
+        <li><strong>非再生能源：</strong>煤、石油、天然氣（化石燃料，燃燒排放大量 CO₂ 與空氣汙染物）、核能。</li>
+        <li><strong>再生能源：</strong>太陽能、風力、水力、地熱、生質能（永續不枯竭、低碳排，但部分受天候影響須搭配儲能與智慧電網）。</li>
+        <li><strong>淨零轉型（2050 淨零排放）：</strong>「減緩（減少碳排、提升能源效率）」與「調適（因應氣候變遷建立防洪耐旱城市）」雙軌並行。</li>
+      </ul>
+
+      <div class="sim-box">
+        <div class="sim-title">🌱 互動模擬：你的日常綠色生活「年減碳量（kg CO₂）」估算器</div>
+        <div class="grid" style="margin-bottom:14px;">
+          <label class="mini-card" style="cursor:pointer; display:flex; align-items:center; gap:10px;"><input type="checkbox" class="co2-chk" value="180" checked onchange="calcCarbon()"> <span>❄️ 冷氣調高 1°C（約減 180 kg/年）</span></label>
+          <label class="mini-card" style="cursor:pointer; display:flex; align-items:center; gap:10px;"><input type="checkbox" class="co2-chk" value="320" checked onchange="calcCarbon()"> <span>🚲 上下學改騎單車／搭公車（約減 320 kg/年）</span></label>
+          <label class="mini-card" style="cursor:pointer; display:flex; align-items:center; gap:10px;"><input type="checkbox" class="co2-chk" value="250" onchange="calcCarbon()"> <span>🥗 每週 2 天蔬食少吃紅肉（約減 250 kg/年）</span></label>
+          <label class="mini-card" style="cursor:pointer; display:flex; align-items:center; gap:10px;"><input type="checkbox" class="co2-chk" value="85" checked onchange="calcCarbon()"> <span>🥤 自備環保杯與餐具（約減 85 kg/年）</span></label>
+          <label class="mini-card" style="cursor:pointer; display:flex; align-items:center; gap:10px;"><input type="checkbox" class="co2-chk" value="110" onchange="calcCarbon()"> <span>💡 隨手關燈與拔除待機插頭（約減 110 kg/年）</span></label>
+          <label class="mini-card" style="cursor:pointer; display:flex; align-items:center; gap:10px;"><input type="checkbox" class="co2-chk" value="65" onchange="calcCarbon()"> <span>🪜 3 樓以下改走樓梯不搭電梯（約減 65 kg/年）</span></label>
+        </div>
+        <div class="sim-result" id="carbonResult"></div>
+      </div>
+    </section>
+  
+
+    <section class="section-card" id="quiz">
+      <h2>📝 隨堂互動測驗（共 10 題）</h2>
+      <p>點選選項即可立即核對答案與觀念解析，並可篩選錯題反覆複習！</p>
+      <div class="quiz-header">
+        <div class="score-pill" id="quizScore">作答進度：0 / 10 題 ｜ 答對：0 題</div>
+        <div style="display:flex; gap:8px; flex-wrap:wrap;">
+          <button class="action-btn outline" onclick="filterWrongOnly()">只看答錯題目</button>
+          <button class="action-btn outline" onclick="showAllQuiz()">顯示全部題目</button>
+          <button class="action-btn" onclick="resetQuiz()">↺ 重新測驗</button>
+        </div>
+      </div>
+      <div id="quizContainer"></div>
+    </section>
+
+    <div class="chapter-nav"><a href="sci-3b-ch3.html">⬅ 上一單元：三下 Ch3 千變萬化的天氣</a><a href="physics-quiz.html">下一單元：物理題庫練習 ➡</a></div>
+
+    <footer>
+      <p>自然與資訊教學資源網 ｜ 自然三下 Ch4 全球氣候變遷（GitHub Pages 獨立網頁版）</p>
+    </footer>
+  </div>
+
+  <script>
+    (function initCommon() {
+      const container = document.getElementById('fallingContainer');
+      if (container) {
+        const items = ['🍁', '🍃', '🌸', '🌼', '🌿'];
+        for (let i = 0; i < 18; i++) {
+          const item = document.createElement('span');
+          item.className = Math.random() > 0.5 ? 'leaf' : 'flower';
+          item.innerText = items[Math.floor(Math.random() * items.length)];
+          item.style.left = Math.random() * 100 + 'vw';
+          item.style.top = Math.random() * -20 + 'px';
+          item.style.fontSize = Math.random() * 14 + 16 + 'px';
+          item.style.animationDuration = Math.random() * 6 + 7 + 's';
+          item.style.animationDelay = Math.random() * 5 + 's';
+          container.appendChild(item);
+        }
+      }
+      window.setTheme = function(theme) {
+        document.body.classList.remove('theme-yellow', 'theme-orange');
+        if (theme === 'yellow') document.body.classList.add('theme-yellow');
+        if (theme === 'orange') document.body.classList.add('theme-orange');
+        document.querySelectorAll('[data-theme]').forEach(btn => {
+          btn.classList.toggle('active', btn.dataset.theme === theme);
+        });
+        try { localStorage.setItem('sci_theme', theme); } catch (e) {}
+      };
+      window.toggleLargeText = function(force) {
+        const isLarge = typeof force === 'boolean'
+          ? document.body.classList.toggle('large-text', force)
+          : document.body.classList.toggle('large-text');
+        const btn = document.getElementById('fontToggleBtn');
+        if (btn) {
+          btn.classList.toggle('active', isLarge);
+          btn.innerText = isLarge ? '🔍 恢復標準字級' : '🔍 切換投影大字模式';
+        }
+        try { localStorage.setItem('sci_large_text', isLarge ? '1' : '0'); } catch (e) {}
+      };
+      window.toggleFalling = function(force) {
+        const isOff = typeof force === 'boolean'
+          ? document.body.classList.toggle('no-falling', force)
+          : document.body.classList.toggle('no-falling');
+        const btn = document.getElementById('fallingToggleBtn');
+        if (btn) {
+          btn.classList.toggle('active', !isOff);
+          btn.innerText = isOff ? '🌸 開啟飄落特效' : '🌸 關閉飄落特效';
+        }
+        try { localStorage.setItem('sci_no_falling', isOff ? '1' : '0'); } catch (e) {}
+      };
+      try {
+        const t = localStorage.getItem('sci_theme');
+        if (t) window.setTheme(t);
+        if (localStorage.getItem('sci_large_text') === '1') window.toggleLargeText(true);
+        if (localStorage.getItem('sci_no_falling') === '1') window.toggleFalling(true);
+      } catch (e) {}
+    })();
+
+    function initQuiz(quizData) {
+      const container = document.getElementById('quizContainer');
+      const scoreEl = document.getElementById('quizScore');
+      if (!container) return;
+      const answers = {};
+      function updateScore() {
+        const done = Object.keys(answers).length;
+        let ok = 0;
+        for (const k in answers) if (answers[k] === quizData[k].ans) ok++;
+        scoreEl.textContent = `作答進度：${done} / ${quizData.length} 題 ｜ 答對：${ok} 題`;
+      }
+      function render() {
+        container.innerHTML = '';
+        quizData.forEach((item, idx) => {
+          const div = document.createElement('div');
+          div.className = 'quiz-item';
+          div.id = `q-item-${idx}`;
+          const opts = item.options.map((o, oi) => `<button class="opt-btn" data-q="${idx}" data-o="${oi}">${o}</button>`).join('');
+          div.innerHTML = `<div class="quiz-q">${idx + 1}. ${item.q}</div><div class="quiz-options">${opts}</div><div class="quiz-feedback" id="q-fb-${idx}"></div>`;
+          container.appendChild(div);
+        });
+        container.querySelectorAll('.opt-btn').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const qi = Number(btn.dataset.q), oi = Number(btn.dataset.o);
+            if (answers[qi] !== undefined) return;
+            answers[qi] = oi;
+            const item = quizData[qi];
+            document.getElementById(`q-item-${qi}`).querySelectorAll('.opt-btn').forEach((b, i) => {
+              b.disabled = true;
+              if (i === item.ans) b.classList.add('correct');
+              else if (i === oi) b.classList.add('wrong');
+            });
+            const fb = document.getElementById(`q-fb-${qi}`);
+            const right = oi === item.ans;
+            fb.className = `quiz-feedback show ${right ? 'ok' : 'err'}`;
+            fb.innerHTML = `${right ? '✅ 答對了！' : '❌ 答錯了，正確答案為 ' + item.options[item.ans]}<br><strong>觀念解析：</strong>${item.exp}`;
+            updateScore();
+          });
+        });
+        updateScore();
+      }
+      window.filterWrongOnly = () => quizData.forEach((item, idx) => {
+        const el = document.getElementById(`q-item-${idx}`);
+        el.style.display = (answers[idx] !== undefined && answers[idx] !== item.ans) ? 'block' : 'none';
+      });
+      window.showAllQuiz = () => quizData.forEach((_, idx) => {
+        document.getElementById(`q-item-${idx}`).style.display = 'block';
+      });
+      window.resetQuiz = () => { for (const k in answers) delete answers[k]; render(); };
+      render();
+    }
+
+    const pageQuiz = [{"q": "大氣中的溫室氣體主要是吸收下列哪一種輻射，而使地球表面具有保溫作用？", "options": ["(A) 太陽的短波紫外線", "(B) 地表放出的長波紅外線", "(C) 宇宙 X 射線", "(D) 聲波"], "ans": 1, "exp": "溫室氣體讓太陽短波可見光穿透進來加熱地表，同時吸收並留住地表釋放的長波紅外線，達到保溫效果。"}, {"q": "造成近百年來「全球暖化（溫室效應增強）」最主要的人為排放氣體是？", "options": ["(A) 氮氣（N₂）", "(B) 氧氣（O₂）", "(C) 二氧化碳（CO₂）與甲烷（CH₄）", "(D) 氬氣（Ar）"], "ans": 2, "exp": "大量燃燒化石燃料釋放 CO₂，畜牧業與掩埋場釋放 CH₄，皆為導致暖化加劇的主要人為溫室氣體。"}, {"q": "全球暖化造成「海平面上升」的兩大最主要原因為？", "options": ["(A) 陸地冰川與極地冰帽融化，以及海水溫度上升產生熱膨脹", "(B) 海底火山不斷噴發", "(C) 全球降雨量變成 10 倍", "(D) 北極浮冰融化直接撐高海面"], "ans": 0, "exp": "注意：海上浮冰融化幾乎不改變海平面，真正推升海平面的是「陸地冰川（格陵蘭、南極）融水入海」與「海水受熱膨脹」！"}, {"q": "關於「聖嬰年（El Niño）」期間，赤道太平洋地區發生的異常變化，下列何者正確？", "options": ["(A) 赤道東風異常增強", "(B) 東太平洋（秘魯沿岸）海水異常偏暖、湧升流減弱、漁獲量大減", "(C) 西太平洋（印尼、澳洲）發生嚴重豪雨成災", "(D) 南美洲西岸發生嚴重乾旱"], "ans": 1, "exp": "聖嬰年赤道東風減弱，暖水回流至東太平洋，使秘魯沿岸海溫異常偏高、湧升流減弱魚群銳減且豪雨；西太平洋印尼、澳洲反而乾旱森林大火。"}, {"q": "正常年份時，南美洲秘魯外海為何是世界著名的豐富漁場？", "options": ["(A) 海水溫度極高", "(B) 強勁東風吹走表層暖水，使深層富含營養鹽的冰冷「湧升流」上湧", "(C) 河水帶來大量魚群", "(D) 該處完全沒有海流"], "ans": 1, "exp": "正常年東風將表層暖水推往西太平洋，東岸深層冰冷海水上湧補位（湧升流），帶來豐富營養鹽滋養浮游生物與魚群。"}, {"q": "下列哪一種能源屬於會耗竭且燃燒排放大量溫室氣體的「非再生能源」？", "options": ["(A) 太陽光電", "(B) 離岸風力發電", "(C) 煤炭與石油", "(D) 地熱發電"], "ans": 2, "exp": "煤炭、石油、天然氣屬化石燃料，形成需數百萬年，屬非再生能源且碳排高。"}, {"q": "關於「臭氧層破洞」與「全球暖化」的關係，下列敘述何者最正確？", "options": ["(A) 兩者都是由二氧化碳造成", "(B) 臭氧層破洞主因是氟氯碳化物（CFCs）破壞臭氧；全球暖化主因是溫室氣體過量，兩者成因不同", "(C) 全球暖化會立刻補好臭氧層", "(D) 兩者皆只發生在南極"], "ans": 1, "exp": "臭氧層破洞是 CFCs 導致紫外線過量（《蒙特婁議定書》已逐步管制改善）；全球暖化則是溫室氣體過量造成。"}, {"q": "海洋吸收了大氣中過多的二氧化碳後，海水會發生何種化學變化，進而威脅珊瑚礁與貝類生存？", "options": ["(A) 海水強鹼化", "(B) 海洋酸化（pH 值下降，碳酸鈣骨骼不易形成）", "(C) 海水變成純水", "(D) 海水結冰"], "ans": 1, "exp": "CO₂ 溶於海水形成碳酸，使海水 pH 值緩慢下降（海洋酸化），抑制珊瑚與貝類生成碳酸鈣外殼。"}, {"q": "下列哪一項屬於面對氣候變遷時的「調適（Adaptation）」策略，而非單純減少碳排？", "options": ["(A) 將燃煤電廠改為太陽能發電", "(B) 興建滯洪池、高腳屋與培育耐旱耐熱農作物品種", "(C) 騎腳踏車代替開車", "(D) 減少塑膠袋使用"], "ans": 1, "exp": "「減緩」是從源頭減少溫室氣體排放；「調適」則是調整基礎建設與生活來降低極端氣候帶來的災害損失。"}, {"q": "臺灣目前的發電結構中，為兼顧穩定供電與逐步邁向 2050 淨零碳排，政府與國際推動的主要方向為？", "options": ["(A) 全面改回大量燒煤", "(B) 擴大太陽能與風力等再生能源、搭配儲能系統與節約用電", "(C) 停止使用所有電力", "(D) 只依賴乾電池供電"], "ans": 1, "exp": "發展多元再生能源、建置儲能與智慧電網，並搭配全民節能減碳，是全球淨零轉型的核心路徑。"}];
+    initQuiz(pageQuiz);
+
+    function showEnso(mode) {
+      const isNorm = mode === 'normal';
+      document.getElementById('btnNorm').classList.toggle('active', isNorm);
+      document.getElementById('btnElnino').classList.toggle('active', !isNorm);
+      const svg = document.getElementById('ensoSvg');
+      const info = document.getElementById('ensoInfo');
+
+      if (isNorm) {
+        svg.innerHTML = `
+          <!-- 西岸(左：印尼澳洲) 與 東岸(右：南美秘魯) -->
+          <rect x="20" y="95" width="75" height="95" fill="#d97706" rx="4"></rect>
+          <text x="57" y="148" text-anchor="middle" font-size="13" font-weight="bold" fill="#fff">西太平洋<br>印尼/澳洲</text>
+          <rect x="545" y="95" width="75" height="95" fill="#d97706" rx="4"></rect>
+          <text x="582" y="148" text-anchor="middle" font-size="13" font-weight="bold" fill="#fff">東太平洋<br>秘魯沿岸</text>
+          <!-- 海水斜溫層：西暖厚、東冷薄 -->
+          <polygon points="95,105 545,115 545,190 95,190" fill="#1d4ed8"></polygon>
+          <polygon points="95,105 545,115 545,128 95,165" fill="#fb7185"></polygon>
+          <!-- 強勁東風 -->
+          <line x1="490" y1="78" x2="180" y2="78" stroke="#0284c7" stroke-width="5"></line>
+          <polygon points="168,78 186,69 186,87" fill="#0284c7"></polygon>
+          <text x="340" y="68" text-anchor="middle" font-size="14" font-weight="bold" fill="#0369a1">⬅ 強勁赤道東風（信風）推走暖水</text>
+          <!-- 降雨與下沉 -->
+          <text x="145" y="42" text-anchor="middle" font-size="18" font-weight="bold" fill="#1d4ed8">⛈️ 暖水多雨</text>
+          <text x="500" y="42" text-anchor="middle" font-size="18" font-weight="bold" fill="#b45309">☀️ 乾燥少雨</text>
+          <!-- 秘魯湧升流 -->
+          <line x1="510" y1="180" x2="510" y2="132" stroke="#93c5fd" stroke-width="4"></line>
+          <polygon points="510,122 503,134 517,134" fill="#93c5fd"></polygon>
+          <text x="455" y="176" text-anchor="middle" font-size="13" font-weight="bold" fill="#e0f2fe">🐟 強湧升流（大漁場！）</text>
+        `;
+        info.innerHTML = '🟢 <strong>正常年特徵：</strong>強勁赤道東風將表層暖水吹向西太平洋 ➔ <strong>印尼／澳洲海溫高、降雨豐沛</strong>；<strong>東岸秘魯海水冰冷、湧升流旺盛</strong>，帶來豐富營養鹽形成大漁場！';
+      } else {
+        svg.innerHTML = `
+          <rect x="20" y="95" width="75" height="95" fill="#d97706" rx="4"></rect>
+          <text x="57" y="148" text-anchor="middle" font-size="13" font-weight="bold" fill="#fff">西太平洋<br>印尼/澳洲</text>
+          <rect x="545" y="95" width="75" height="95" fill="#d97706" rx="4"></rect>
+          <text x="582" y="148" text-anchor="middle" font-size="13" font-weight="bold" fill="#fff">東太平洋<br>秘魯沿岸</text>
+          <!-- 海水斜溫層變平，暖水回流東岸 -->
+          <polygon points="95,112 545,108 545,190 95,190" fill="#1d4ed8"></polygon>
+          <polygon points="95,112 545,108 545,158 95,138" fill="#ef4444"></polygon>
+          <!-- 東風減弱／轉西風 -->
+          <line x1="210" y1="78" x2="450" y2="78" stroke="#dc2626" stroke-width="5" stroke-dasharray="8 5"></line>
+          <polygon points="462,78 446,69 446,87" fill="#dc2626"></polygon>
+          <text x="335" y="68" text-anchor="middle" font-size="14" font-weight="bold" fill="#b91c1c">東風減弱 ➔ 暖水向東太平洋回流 ➡</text>
+          <!-- 乾旱與豪雨反轉 -->
+          <text x="155" y="42" text-anchor="middle" font-size="18" font-weight="bold" fill="#b91c1c">🔥 乾旱／森林大火</text>
+          <text x="480" y="42" text-anchor="middle" font-size="18" font-weight="bold" fill="#1d4ed8">⛈️ 異常豪雨洪災</text>
+          <text x="445" y="176" text-anchor="middle" font-size="13" font-weight="bold" fill="#fecaca">❌ 湧升流減弱・漁獲銳減</text>
+        `;
+        info.innerHTML = '🔴 <strong>聖嬰年（El Niño）特徵：</strong>赤道東風異常減弱，暖水向東回流 ➔ <strong>東太平洋秘魯沿岸海溫異常偏高、豪雨成災、湧升流減弱導致魚群銳減</strong>；<strong>西太平洋印尼／澳洲反而乾旱</strong>（臺灣暖冬與隔年春雨偏多機率增）！';
+      }
+    }
+
+    function calcCarbon() {
+      let total = 0;
+      document.querySelectorAll('.co2-chk:checked').forEach(c => total += Number(c.value));
+      const trees = (total / 12).toFixed(1); // 1棵成年樹年約吸收12kg CO2
+      document.getElementById('carbonResult').innerHTML =
+        `🌱 你每年大約可減少 <span class="highlight-green">${total} 公斤 CO₂</span> 排放！<br>`
+        + `🌳 相當於幫地球種了約 <strong>${trees} 棵成年大樹</strong>一年的吸碳量！（每棵樹年均約吸收 12 kg CO₂）`;
+    }
+    showEnso('normal');
+    calcCarbon();
+  
+  </script>
+</body>
+</html>

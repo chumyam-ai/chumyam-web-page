@@ -1,0 +1,459 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>自然二下 Ch5 有機化合物｜自然與資訊教學資源網</title>
+  <style>
+    :root {
+      --bg-top: #ffe4ec;
+      --bg-bottom: #ffffff;
+      --text-main: #4a2a35;
+      --text-muted: #7a4b5c;
+      --primary: #e86a8a;
+      --secondary: #d65c7a;
+      --card-bg: rgba(255, 255, 255, 0.95);
+      --card-border: #f7c6d4;
+      --soft-bg: #fff9fb;
+      --highlight-yellow: #fef08a;
+      --highlight-green: #bbf7d0;
+      --pos-color: #ef4444;
+      --neg-color: #2563eb;
+      --ok-color: #15803d;
+      --ok-bg: #dcfce7;
+      --err-color: #b91c1c;
+      --err-bg: #fee2e2;
+      --radius-lg: 20px;
+      --radius-md: 14px;
+    }
+    body.theme-yellow {
+      --bg-top: #fff9db;
+      --text-main: #5c4a1d;
+      --text-muted: #7d6731;
+      --primary: #c9a227;
+      --secondary: #a88b1f;
+      --card-border: #f0df9c;
+      --soft-bg: #fffdf2;
+    }
+    body.theme-orange {
+      --bg-top: #fff0e0;
+      --text-main: #5a3520;
+      --text-muted: #825338;
+      --primary: #f28c38;
+      --secondary: #d8732f;
+      --card-border: #f5cba7;
+      --soft-bg: #fff9f2;
+    }
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      font-family: "Microsoft JhengHei", "Noto Sans TC", sans-serif;
+      background: linear-gradient(180deg, var(--bg-top) 0%, var(--bg-bottom) 100%);
+      color: var(--text-main);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: flex-start;
+      padding: 20px 20px 100px 20px;
+      overflow-y: auto;
+      position: relative;
+      transition: background 0.3s ease, color 0.3s ease;
+    }
+    .falling-container {
+      position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+      pointer-events: none; z-index: 0; overflow: hidden;
+    }
+    body.no-falling .falling-container { display: none; }
+    .leaf, .flower { position: absolute; display: inline-block; animation: fall linear infinite; }
+    @keyframes fall {
+      0% { transform: translateY(-20px) translateX(0) rotate(0deg); opacity: 0.72; }
+      100% { transform: translateY(105vh) translateX(70px) rotate(360deg); opacity: 0.32; }
+    }
+    .container { width: 100%; max-width: 1120px; z-index: 1; }
+    .top-controls {
+      display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center;
+      gap: 10px; background: var(--card-bg); border: 1px solid var(--card-border);
+      border-radius: 16px; padding: 10px 18px; margin-bottom: 18px;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+    }
+    .control-group { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; font-size: 0.95rem; font-weight: bold; }
+    .home-link {
+      display: inline-flex; align-items: center; gap: 6px; text-decoration: none;
+      background: var(--primary); color: #ffffff; padding: 7px 15px; border-radius: 999px;
+      font-size: 0.92rem; font-weight: bold; transition: background 0.2s;
+    }
+    .home-link:hover { background: var(--secondary); }
+    .ctrl-btn {
+      border: 1px solid var(--card-border); background: #fff; color: var(--text-main);
+      padding: 5px 12px; border-radius: 999px; cursor: pointer; font-size: 0.9rem;
+      font-weight: bold; font-family: inherit; transition: all 0.2s;
+    }
+    .ctrl-btn:hover, .ctrl-btn.active { background: var(--primary); color: #fff; border-color: var(--primary); }
+    header {
+      text-align: center; padding: 32px 24px 26px; background: var(--card-bg);
+      border: 1px solid var(--card-border); border-radius: var(--radius-lg);
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.06); margin-bottom: 22px;
+    }
+    .chapter-badge, .badge {
+      display: inline-block; background: var(--bg-top); color: var(--secondary);
+      font-weight: bold; padding: 4px 14px; border-radius: 999px; font-size: 0.88rem;
+      margin-bottom: 10px; width: fit-content;
+    }
+    h1 { color: var(--primary); margin: 0 0 10px; font-size: clamp(1.75rem, 3.2vw, 2.4rem); }
+    header p { font-size: clamp(1.02rem, 1.8vw, 1.18rem); margin: 0 auto; max-width: 800px; line-height: 1.75; }
+    nav {
+      display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; margin-bottom: 26px;
+      position: sticky; top: 10px; z-index: 10; padding: 8px 12px;
+      background: rgba(255, 255, 255, 0.88); backdrop-filter: blur(8px);
+      border-radius: 999px; border: 1px solid var(--card-border);
+      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.05);
+    }
+    nav a {
+      text-decoration: none; background: #ffffff; color: var(--secondary);
+      border: 2px solid var(--primary); padding: 7px 16px; border-radius: 999px;
+      font-weight: bold; font-size: 0.96rem; transition: all 0.2s ease;
+    }
+    nav a:hover { background: var(--primary); color: #ffffff; }
+    .section-card {
+      background: var(--card-bg); border: 1px solid var(--card-border);
+      border-radius: var(--radius-lg); padding: 26px 28px; margin-bottom: 26px;
+      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.05); scroll-margin-top: 84px;
+    }
+    h2 {
+      color: var(--secondary); margin: 0 0 14px; border-left: 6px solid var(--primary);
+      padding-left: 12px; font-size: clamp(1.3rem, 2.2vw, 1.65rem);
+    }
+    h3 { color: var(--secondary); margin: 16px 0 8px; font-size: 1.2rem; }
+    p, li { font-size: 1.05rem; line-height: 1.8; }
+    ul, ol { padding-left: 22px; margin: 8px 0 14px; }
+    .highlight { background-color: var(--highlight-yellow); padding: 2px 7px; border-radius: 6px; font-weight: bold; }
+    .highlight-green { background-color: var(--highlight-green); padding: 2px 7px; border-radius: 6px; font-weight: bold; }
+    .pos-text { color: var(--pos-color); font-weight: bold; }
+    .neg-text { color: var(--neg-color); font-weight: bold; }
+    .arrow-anim { display: inline-block; color: #10b981; animation: pushArrow 1.5s infinite ease-in-out; font-weight: bold; }
+    @keyframes pushArrow {
+      0% { transform: translateX(0); opacity: 0.5; }
+      50% { transform: translateX(6px); opacity: 1; }
+      100% { transform: translateX(0); opacity: 0.5; }
+    }
+    .key-box {
+      background: var(--soft-bg); border: 1px solid var(--card-border);
+      border-left: 5px solid var(--primary); border-radius: var(--radius-md);
+      padding: 16px 20px; margin: 14px 0;
+    }
+    .formula-box {
+      text-align: center; background: var(--soft-bg); border: 2px solid var(--card-border);
+      border-radius: 14px; padding: 16px 18px; margin: 14px 0;
+      font-size: 1.32rem; font-weight: bold; color: var(--secondary);
+    }
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 16px; margin: 14px 0; }
+    .two-col { display: grid; grid-template-columns: repeat(auto-fit, minmax(290px, 1fr)); gap: 16px; margin: 14px 0; }
+    .mini-card, .topic-card {
+      background: #ffffff; border: 1px solid var(--card-border); border-radius: var(--radius-md); padding: 18px 20px;
+    }
+    .table-wrap { width: 100%; overflow-x: auto; margin: 16px 0; border-radius: var(--radius-md); border: 1px solid var(--card-border); }
+    table { width: 100%; border-collapse: collapse; min-width: 540px; background: #ffffff; }
+    th, td { padding: 12px 14px; border-bottom: 1px solid var(--card-border); text-align: left; font-size: 1rem; line-height: 1.65; }
+    th { background: var(--bg-top); color: var(--secondary); font-weight: bold; }
+    tr:last-child td { border-bottom: none; }
+    .sim-box { background: #ffffff; border: 2px dashed var(--primary); border-radius: var(--radius-md); padding: 20px; margin-top: 18px; }
+    .sim-title { font-weight: bold; color: var(--primary); font-size: 1.12rem; margin: 0 0 12px; display: flex; align-items: center; gap: 8px; }
+    .sim-controls { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 14px; align-items: center; }
+    .input-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px; margin-bottom: 14px; }
+    .input-group { background: var(--soft-bg); border: 1px solid var(--card-border); border-radius: 12px; padding: 10px 14px; }
+    .input-group label { display: flex; justify-content: space-between; font-weight: bold; font-size: 0.94rem; margin-bottom: 6px; color: var(--secondary); }
+    .input-group input, .input-group select {
+      width: 100%; padding: 8px 10px; border-radius: 8px; border: 1.5px solid var(--card-border);
+      font-size: 1rem; font-family: inherit; color: var(--text-main); background: #fff;
+    }
+    .input-group input[type="range"] { padding: 0; border: none; accent-color: var(--primary); }
+    .sim-stage { background: #fafafa; border: 1px solid #e5e7eb; border-radius: 12px; padding: 16px; text-align: center; }
+    .sim-stage svg { max-width: 100%; height: auto; }
+    .sim-result, .sim-status {
+      margin-top: 12px; padding: 14px 16px; border-radius: 12px; background: var(--soft-bg);
+      border: 1px solid var(--card-border); font-size: 1.02rem; line-height: 1.7; text-align: left;
+    }
+    .action-btn {
+      background: var(--primary); color: #ffffff; border: none; padding: 9px 18px; border-radius: 10px;
+      font-size: 0.98rem; font-weight: bold; cursor: pointer; font-family: inherit; transition: background 0.2s, transform 0.1s;
+    }
+    .action-btn:hover { background: var(--secondary); }
+    .action-btn:active { transform: scale(0.98); }
+    .action-btn.outline { background: #ffffff; color: var(--secondary); border: 2px solid var(--primary); }
+    .action-btn.outline:hover, .action-btn.outline.active { background: var(--primary); color: #ffffff; }
+    .quiz-header {
+      display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px;
+      background: var(--soft-bg); border: 1px solid var(--card-border); border-radius: 14px;
+      padding: 14px 18px; margin-bottom: 18px;
+    }
+    .score-pill { font-size: 1.08rem; font-weight: bold; color: var(--secondary); }
+    .quiz-item { background: #ffffff; border: 1px solid var(--card-border); border-radius: 14px; padding: 18px 20px; margin-bottom: 14px; }
+    .quiz-q { font-weight: bold; margin: 0 0 12px; font-size: 1.08rem; line-height: 1.65; }
+    .quiz-options { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 10px; }
+    .opt-btn {
+      text-align: left; padding: 11px 14px; border-radius: 10px; border: 1.5px solid var(--card-border);
+      background: #ffffff; color: var(--text-main); font-size: 1rem; cursor: pointer;
+      font-family: inherit; transition: all 0.18s;
+    }
+    .opt-btn:hover:not(:disabled) { border-color: var(--primary); background: var(--soft-bg); }
+    .opt-btn.correct { background: var(--ok-bg); border-color: var(--ok-color); color: var(--ok-color); font-weight: bold; }
+    .opt-btn.wrong { background: var(--err-bg); border-color: var(--err-color); color: var(--err-color); font-weight: bold; }
+    .quiz-feedback { margin-top: 10px; padding: 10px 14px; border-radius: 10px; font-size: 0.96rem; line-height: 1.6; display: none; }
+    .quiz-feedback.show { display: block; }
+    .quiz-feedback.ok { background: var(--ok-bg); color: var(--ok-color); }
+    .quiz-feedback.err { background: var(--err-bg); color: var(--err-color); }
+    .chapter-nav { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 12px; margin: 12px 0 20px; }
+    .chapter-nav a {
+      text-decoration: none; background: var(--card-bg); color: var(--secondary);
+      border: 2px solid var(--primary); padding: 10px 18px; border-radius: 12px; font-weight: bold; transition: all 0.2s;
+    }
+    .chapter-nav a:hover { background: var(--primary); color: #fff; }
+    body.large-text p, body.large-text li, body.large-text .sim-result, body.large-text .sim-status,
+    body.large-text .quiz-q, body.large-text .opt-btn, body.large-text .quiz-feedback { font-size: 1.38rem; line-height: 1.75; }
+    body.large-text th, body.large-text td { font-size: 1.28rem; }
+    body.large-text h2 { font-size: 1.85rem; }
+    body.large-text h3 { font-size: 1.48rem; }
+    footer { text-align: center; color: var(--text-muted); font-size: 0.95rem; margin-top: 16px; }
+    @media (max-width: 640px) {
+      nav { position: static; border-radius: 16px; }
+      .section-card { padding: 20px 16px; }
+    }
+</style>
+</head>
+<body>
+  <div class="falling-container" id="fallingContainer"></div>
+  <div class="container">
+    <div class="top-controls">
+      <div class="control-group"><a class="home-link" href="../index.html">⬅ 返回首頁</a></div>
+      <div class="control-group">
+        <span>🎨 主題：</span>
+        <button class="ctrl-btn active" data-theme="pink" onclick="setTheme('pink')">粉紅</button>
+        <button class="ctrl-btn" data-theme="yellow" onclick="setTheme('yellow')">淡黃</button>
+        <button class="ctrl-btn" data-theme="orange" onclick="setTheme('orange')">淡橘</button>
+      </div>
+      <div class="control-group">
+        <button class="ctrl-btn" id="fontToggleBtn" onclick="toggleLargeText()">🔍 切換投影大字模式</button>
+        <button class="ctrl-btn active" id="fallingToggleBtn" onclick="toggleFalling()">🌸 關閉飄落特效</button>
+      </div>
+    </div>
+
+    <header>
+      <span class="chapter-badge">國中自然（二下）理化 Ch5</span>
+      <h1>🧴 有機化合物、酯化、肥皂與聚合物</h1>
+      <p>熟悉 <span class="highlight">竹筷乾餾</span> 與 <span class="highlight-green">烴、醇、酸、酯官能基互動辨識器</span>，一次整理皂化去汙原理與熱塑／熱固性聚合物！</p>
+    </header>
+
+    <nav>
+      <a href="#organic">1. 有機定義與乾餾</a>
+      <a href="#groups">2. 烴醇酸酯互動辨識</a>
+      <a href="#soap">3. 皂化反應與聚合物</a>
+      <a href="#quiz">4. 隨堂測驗 (10題)</a>
+    </nav>
+
+    
+    <section class="section-card" id="organic">
+      <h2>一、有機化合物定義與竹筷乾餾</h2>
+      <div class="key-box">
+        <strong>🧪 有機化合物必考例外：</strong>有機物一定含有<strong>碳（C）元素</strong>，但下列含碳物質屬於<strong>無機物</strong>：<br>
+        <span class="highlight">一氧化碳（CO）、二氧化碳（CO₂）、碳酸鹽類（如 CaCO₃、Na₂CO₃、NaHCO₃）、氰化物</span>。
+      </div>
+      <ul>
+        <li><strong>竹筷乾餾（隔絕空氣加熱，屬化學變化）：</strong>
+          <br>🔹 <strong>氣體：</strong>白煙含可燃性氣體（CH₄、H₂、CO）與不可燃的 CO₂。
+          <br>🔹 <strong>液體：</strong>無色透明偏<strong>酸性</strong>的<strong>醋酸</strong>、黏稠黑褐色的<strong>焦油</strong>。
+          <br>🔹 <strong>固體：</strong>黑色殘留物為<strong>木炭（碳）</strong>，證明竹筷含有碳元素。
+        </li>
+      </ul>
+    </section>
+
+    <section class="section-card" id="groups">
+      <h2>二、四大必考有機物家族與互動辨識器</h2>
+      <div class="sim-box">
+        <div class="sim-title">🔍 互動工具：點選有機物類別，立即比較官能基、水溶性、酸鹼性與代表物</div>
+        <div class="sim-controls">
+          <button class="action-btn outline active" onclick="showOrg('alkane', this)">⛽ 烴類（碳氫化合物）</button>
+          <button class="action-btn outline" onclick="showOrg('alcohol', this)">🍺 醇類（－OH）</button>
+          <button class="action-btn outline" onclick="showOrg('acid', this)">🍋 有機酸（－COOH）</button>
+          <button class="action-btn outline" onclick="showOrg('ester', this)">🍍 酯類（－COO－）</button>
+        </div>
+        <div class="sim-status" id="orgInfo"></div>
+      </div>
+
+      <div class="key-box" style="margin-top:16px;">
+        <strong>🍍 酯化反應（必考！）：</strong>有機酸 ＋ 醇類 <span class="arrow-anim">➔</span>（<strong>濃硫酸催化＋隔水加熱</strong>）<span class="arrow-anim">➔</span> <span class="highlight-green">酯類 ＋ 水</span><br>
+        例：乙酸（醋酸）＋ 乙醇（酒精）➔ <strong>乙酸乙酯</strong>（具水果香味、<strong>難溶於水且密度小於水，浮在水面上</strong>）＋ 水。
+      </div>
+    </section>
+
+    <section class="section-card" id="soap">
+      <h2>三、皂化反應（肥皂）與有機聚合物</h2>
+      <ul>
+        <li><strong>皂化反應：</strong>油脂 ＋ 氫氧化鈉（強鹼）➔ <strong>肥皂（脂肪酸鈉）＋ 甘油（丙三醇，屬醇類）</strong>。</li>
+        <li><strong>實驗細節：</strong>加入<strong>酒精</strong>是為了幫助油脂與氫氧化鈉均勻混合（作溶劑）；最後倒入<strong>飽和食鹽水</strong>進行「<strong>鹽析</strong>」，因肥皂難溶於飽和食鹽水且密度小，會<strong>浮在液面上層</strong>以便過濾分離！</li>
+        <li><strong>去汙原理：</strong>肥皂分子具「<strong>親油端（長碳鏈，拉油汙）</strong>」與「<strong>親水端（帶電端，拉水）</strong>」，將油汙包覆成小油滴沖走。</li>
+      </ul>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>聚合物分類</th><th>結構形狀</th><th>加熱性質</th><th>常見代表物質</th></tr></thead>
+          <tbody>
+            <tr><td><strong>天然聚合物</strong></td><td>多樣</td><td>多數不可重塑</td><td>澱粉、纖維素（單體皆為葡萄糖）、蛋白質（單體：胺基酸）、天然橡膠、DNA</td></tr>
+            <tr><td><strong>熱塑性聚合物（合成）</strong></td><td><span class="highlight-green">鏈狀結構</span></td><td>加熱軟化可<strong>回收重塑</strong></td><td>PE（塑膠袋）、PP、PVC、PS（保麗龍）、PET（寶特瓶）、耐綸</td></tr>
+            <tr><td><strong>熱固性聚合物（合成）</strong></td><td><span class="highlight">網狀結構</span></td><td>加熱不軟化、<strong>不可回收重塑</strong></td><td>電木（酚醛樹脂，作插頭開關）、尿素甲醛樹脂（美耐皿餐具）、輪胎橡膠</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+  
+
+    <section class="section-card" id="quiz">
+      <h2>📝 隨堂互動測驗（共 10 題）</h2>
+      <p>點選選項即可立即核對答案與觀念解析，並可篩選錯題反覆複習！</p>
+      <div class="quiz-header">
+        <div class="score-pill" id="quizScore">作答進度：0 / 10 題 ｜ 答對：0 題</div>
+        <div style="display:flex; gap:8px; flex-wrap:wrap;">
+          <button class="action-btn outline" onclick="filterWrongOnly()">只看答錯題目</button>
+          <button class="action-btn outline" onclick="showAllQuiz()">顯示全部題目</button>
+          <button class="action-btn" onclick="resetQuiz()">↺ 重新測驗</button>
+        </div>
+      </div>
+      <div id="quizContainer"></div>
+    </section>
+
+    <div class="chapter-nav"><a href="sci-2b-ch4.html">⬅ 上一單元：二下 Ch4 反應速率與平衡</a><a href="sci-2b-ch6.html">下一單元：二下 Ch6 力與壓力 ➡</a></div>
+
+    <footer>
+      <p>自然與資訊教學資源網 ｜ 自然二下 Ch5 有機化合物（GitHub Pages 獨立網頁版）</p>
+    </footer>
+  </div>
+
+  <script>
+    (function initCommon() {
+      const container = document.getElementById('fallingContainer');
+      if (container) {
+        const items = ['🍁', '🍃', '🌸', '🌼', '🌿'];
+        for (let i = 0; i < 18; i++) {
+          const item = document.createElement('span');
+          item.className = Math.random() > 0.5 ? 'leaf' : 'flower';
+          item.innerText = items[Math.floor(Math.random() * items.length)];
+          item.style.left = Math.random() * 100 + 'vw';
+          item.style.top = Math.random() * -20 + 'px';
+          item.style.fontSize = Math.random() * 14 + 16 + 'px';
+          item.style.animationDuration = Math.random() * 6 + 7 + 's';
+          item.style.animationDelay = Math.random() * 5 + 's';
+          container.appendChild(item);
+        }
+      }
+      window.setTheme = function(theme) {
+        document.body.classList.remove('theme-yellow', 'theme-orange');
+        if (theme === 'yellow') document.body.classList.add('theme-yellow');
+        if (theme === 'orange') document.body.classList.add('theme-orange');
+        document.querySelectorAll('[data-theme]').forEach(btn => {
+          btn.classList.toggle('active', btn.dataset.theme === theme);
+        });
+        try { localStorage.setItem('sci_theme', theme); } catch (e) {}
+      };
+      window.toggleLargeText = function(force) {
+        const isLarge = typeof force === 'boolean'
+          ? document.body.classList.toggle('large-text', force)
+          : document.body.classList.toggle('large-text');
+        const btn = document.getElementById('fontToggleBtn');
+        if (btn) {
+          btn.classList.toggle('active', isLarge);
+          btn.innerText = isLarge ? '🔍 恢復標準字級' : '🔍 切換投影大字模式';
+        }
+        try { localStorage.setItem('sci_large_text', isLarge ? '1' : '0'); } catch (e) {}
+      };
+      window.toggleFalling = function(force) {
+        const isOff = typeof force === 'boolean'
+          ? document.body.classList.toggle('no-falling', force)
+          : document.body.classList.toggle('no-falling');
+        const btn = document.getElementById('fallingToggleBtn');
+        if (btn) {
+          btn.classList.toggle('active', !isOff);
+          btn.innerText = isOff ? '🌸 開啟飄落特效' : '🌸 關閉飄落特效';
+        }
+        try { localStorage.setItem('sci_no_falling', isOff ? '1' : '0'); } catch (e) {}
+      };
+      try {
+        const t = localStorage.getItem('sci_theme');
+        if (t) window.setTheme(t);
+        if (localStorage.getItem('sci_large_text') === '1') window.toggleLargeText(true);
+        if (localStorage.getItem('sci_no_falling') === '1') window.toggleFalling(true);
+      } catch (e) {}
+    })();
+
+    function initQuiz(quizData) {
+      const container = document.getElementById('quizContainer');
+      const scoreEl = document.getElementById('quizScore');
+      if (!container) return;
+      const answers = {};
+      function updateScore() {
+        const done = Object.keys(answers).length;
+        let ok = 0;
+        for (const k in answers) if (answers[k] === quizData[k].ans) ok++;
+        scoreEl.textContent = `作答進度：${done} / ${quizData.length} 題 ｜ 答對：${ok} 題`;
+      }
+      function render() {
+        container.innerHTML = '';
+        quizData.forEach((item, idx) => {
+          const div = document.createElement('div');
+          div.className = 'quiz-item';
+          div.id = `q-item-${idx}`;
+          const opts = item.options.map((o, oi) => `<button class="opt-btn" data-q="${idx}" data-o="${oi}">${o}</button>`).join('');
+          div.innerHTML = `<div class="quiz-q">${idx + 1}. ${item.q}</div><div class="quiz-options">${opts}</div><div class="quiz-feedback" id="q-fb-${idx}"></div>`;
+          container.appendChild(div);
+        });
+        container.querySelectorAll('.opt-btn').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const qi = Number(btn.dataset.q), oi = Number(btn.dataset.o);
+            if (answers[qi] !== undefined) return;
+            answers[qi] = oi;
+            const item = quizData[qi];
+            document.getElementById(`q-item-${qi}`).querySelectorAll('.opt-btn').forEach((b, i) => {
+              b.disabled = true;
+              if (i === item.ans) b.classList.add('correct');
+              else if (i === oi) b.classList.add('wrong');
+            });
+            const fb = document.getElementById(`q-fb-${qi}`);
+            const right = oi === item.ans;
+            fb.className = `quiz-feedback show ${right ? 'ok' : 'err'}`;
+            fb.innerHTML = `${right ? '✅ 答對了！' : '❌ 答錯了，正確答案為 ' + item.options[item.ans]}<br><strong>觀念解析：</strong>${item.exp}`;
+            updateScore();
+          });
+        });
+        updateScore();
+      }
+      window.filterWrongOnly = () => quizData.forEach((item, idx) => {
+        const el = document.getElementById(`q-item-${idx}`);
+        el.style.display = (answers[idx] !== undefined && answers[idx] !== item.ans) ? 'block' : 'none';
+      });
+      window.showAllQuiz = () => quizData.forEach((_, idx) => {
+        document.getElementById(`q-item-${idx}`).style.display = 'block';
+      });
+      window.resetQuiz = () => { for (const k in answers) delete answers[k]; render(); };
+      render();
+    }
+
+    const pageQuiz = [{"q": "下列哪一種含碳化合物「不屬於」有機化合物？", "options": ["(A) 酒精（C₂H₅OH）", "(B) 葡萄糖（C₆H₁₂O₆）", "(C) 碳酸鈣（CaCO₃）", "(D) 甲烷（CH₄）"], "ans": 2, "exp": "CO、CO₂ 與碳酸鹽類（如 CaCO₃、NaHCO₃）雖然含碳，但性質與無機物相似，歸類為無機化合物。"}, {"q": "將竹筷以鋁箔紙包緊進行「乾餾」實驗，其主要目的是？", "options": ["(A) 讓竹筷獲得更多氧氣充分燃燒", "(B) 隔絕空氣加熱分解，避免直接燃燒成灰", "(C) 加快竹筷蒸發水分", "(D) 避免鋁箔紙熔化"], "ans": 1, "exp": "乾餾是在隔絕空氣（缺氧）狀態下加熱分解有機物，才能收集氣體、醋酸、焦油與木炭。"}, {"q": "天然氣與液化石油氣（桶裝瓦斯）的主要成分分別是？", "options": ["(A) 甲烷、丙烷與丁烷", "(B) 乙醇、乙酸", "(C) 丙烷、甲烷", "(D) 乙炔、苯"], "ans": 0, "exp": "天然氣主成分為甲烷（CH₄）；桶裝液化石油氣主成分為丙烷（C₃H₈）與丁烷（C₄H₁₀）。"}, {"q": "關於「乙醇（C₂H₅OH）」溶於水後的敘述，下列何者正確？", "options": ["(A) 呈鹼性、能導電", "(B) 呈酸性、能導電", "(C) 呈中性、不能導電（非電解質）", "(D) 難溶於水浮在水面"], "ans": 2, "exp": "乙醇雖然化學式結尾有 OH，但溶水不會解離出 OH⁻，呈中性且為非電解質！"}, {"q": "實驗室以乙酸和乙醇反應製備「乙酸乙酯」時，加入少量「濃硫酸」的主要功用是？", "options": ["(A) 作為反應物", "(B) 作為催化劑與吸水劑", "(C) 增加水果香味", "(D) 降低反應溫度"], "ans": 1, "exp": "濃硫酸在酯化反應中同時扮演催化劑（加快反應）與脫水劑（吸收生成的水，促進平衡向右）。"}, {"q": "製備肥皂的「皂化反應」最後會將反應液倒入「飽和食鹽水」中，此步驟稱為什麼？肥皂會出現在哪裡？", "options": ["(A) 乾餾；沉在杯底", "(B) 鹽析；浮在液面上層", "(C) 酯化；溶解在水中", "(D) 過濾；變成氣體"], "ans": 1, "exp": "肥皂不溶於飽和食鹽水且密度較小，倒入後會析出並浮在液面上層，稱為「鹽析」。"}, {"q": "肥皂能洗去衣服上的油漬，是因為肥皂分子的哪一端會抓住油汙？", "options": ["(A) 親水端抓住油汙", "(B) 親油端（長碳鏈）抓住油汙，親水端拉向水中", "(C) 兩端皆只親油", "(D) 與油汙進行酸鹼中和"], "ans": 1, "exp": "肥皂分子親油端包住油汙、親水端朝向水分子，搓洗後便將油汙乳化帶離衣物。"}, {"q": "下列哪一種物質屬於「天然聚合物」？", "options": ["(A) 寶特瓶（PET）", "(B) 澱粉與蛋白質", "(C) 葡萄糖", "(D) 塑膠袋（PE）"], "ans": 1, "exp": "澱粉（葡萄糖聚合）與蛋白質（胺基酸聚合）皆為天然聚合物；葡萄糖只是單體（小分子）。"}, {"q": "廚房鍋具的塑膠隔熱握把與電源插座，適合使用哪一種結構的合成聚合物？", "options": ["(A) 鏈狀結構的熱塑性聚合物", "(B) 網狀結構的熱固性聚合物（如電木）", "(C) 保麗龍（PS）", "(D) 聚乙烯（PE）"], "ans": 1, "exp": "網狀結構的熱固性聚合物耐熱不軟化，適合做電器開關、插座與隔熱握把。"}, {"q": "乙酸乙酯（水果香精）加入水中搖晃靜置後，會觀察到何種現象？", "options": ["(A) 完全互溶", "(B) 分成兩層，乙酸乙酯浮在上層", "(C) 分成兩層，乙酸乙酯沉在下層", "(D) 產生大量氣泡"], "ans": 1, "exp": "酯類大多難溶於水且密度比水小，因此會浮在水面上層並散發香味。"}];
+    initQuiz(pageQuiz);
+
+    const orgData = {
+      alkane: '⛽ <strong>烴類（僅含 C、H 元素）：</strong><br>• 性質：難溶於水、密度比水小、易燃（完全燃燒產 CO₂ ＋ H₂O）。<br>• 必考代表：<strong>甲烷 CH₄</strong>（天然氣、沼氣）、<strong>丙烷 C₃H₈ 與丁烷 C₄H₁₀</strong>（液化石油氣／桶裝瓦斯）。碳數 1～4 常溫為氣態。',
+      alcohol: '🍺 <strong>醇類（含羥基 －OH）：</strong><br>• 性質：小分子醇易溶於水，水溶液呈<strong>中性且不導電（非電解質）</strong>！<br>• 必考代表：<strong>甲醇 CH₃OH</strong>（工業酒精／木精，劇毒會失明）、<strong>乙醇 C₂H₅OH</strong>（酒類主成分，75% 消毒殺菌最佳）、<strong>丙三醇</strong>（甘油，保濕用）。',
+      acid: '🍋 <strong>有機酸（含羧基 －COOH）：</strong><br>• 性質：溶於水會解離出少量 H⁺，呈<strong>弱酸性</strong>（屬於弱電解質，使藍色石蕊變紅）。<br>• 必考代表：<strong>甲酸 HCOOH</strong>（蟻酸，螞蟻與蜜蜂分泌）、<strong>乙酸 CH₃COOH</strong>（醋酸，食用醋含 3～5%）。',
+      ester: '🍍 <strong>酯類（含酯基 －COO－）：</strong><br>• 性質：多具<strong>水果芳香氣味</strong>、<strong>難溶於水且密度小於水（浮在水面）</strong>。<br>• 必考代表：<strong>乙酸乙酯</strong>（由乙酸＋乙醇經濃硫酸催化酯化生成）、動植物<strong>油脂</strong>（高級脂肪酸與甘油形成的酯類）。'
+    };
+    function showOrg(key, btn) {
+      document.getElementById('orgInfo').innerHTML = orgData[key];
+      if (btn) {
+        btn.parentElement.querySelectorAll('.action-btn').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+      }
+    }
+    showOrg('alkane');
+  
+  </script>
+</body>
+</html>

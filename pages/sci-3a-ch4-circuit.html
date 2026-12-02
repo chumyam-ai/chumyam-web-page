@@ -1,0 +1,893 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>自然三上 Ch4 電流、電壓、電阻與歐姆定律｜自然與資訊教學資源網</title>
+  <style>
+    :root {
+      --bg-top: #ffe4ec;
+      --bg-bottom: #ffffff;
+      --text-main: #4a2a35;
+      --text-muted: #7a4b5c;
+      --primary: #e86a8a;
+      --secondary: #d65c7a;
+      --card-bg: rgba(255, 255, 255, 0.95);
+      --card-border: #f7c6d4;
+      --soft-bg: #fff9fb;
+      --highlight-yellow: #fef08a;
+      --highlight-green: #bbf7d0;
+      --pos-color: #ef4444;
+      --neg-color: #2563eb;
+      --ok-color: #15803d;
+      --ok-bg: #dcfce7;
+      --err-color: #b91c1c;
+      --err-bg: #fee2e2;
+      --radius-lg: 20px;
+      --radius-md: 14px;
+    }
+
+    body.theme-yellow {
+      --bg-top: #fff9db;
+      --text-main: #5c4a1d;
+      --text-muted: #7d6731;
+      --primary: #c9a227;
+      --secondary: #a88b1f;
+      --card-border: #f0df9c;
+      --soft-bg: #fffdf2;
+    }
+
+    body.theme-orange {
+      --bg-top: #fff0e0;
+      --text-main: #5a3520;
+      --text-muted: #825338;
+      --primary: #f28c38;
+      --secondary: #d8732f;
+      --card-border: #f5cba7;
+      --soft-bg: #fff9f2;
+    }
+
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+
+    body {
+      margin: 0;
+      font-family: "Microsoft JhengHei", "Noto Sans TC", sans-serif;
+      background: linear-gradient(180deg, var(--bg-top) 0%, var(--bg-bottom) 100%);
+      color: var(--text-main);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: flex-start;
+      padding: 20px 20px 100px 20px;
+      overflow-y: auto;
+      position: relative;
+      transition: background 0.3s ease, color 0.3s ease;
+    }
+
+    .falling-container {
+      position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+      pointer-events: none; z-index: 0; overflow: hidden;
+    }
+    body.no-falling .falling-container { display: none; }
+    .leaf, .flower { position: absolute; display: inline-block; animation: fall linear infinite; }
+    @keyframes fall {
+      0% { transform: translateY(-20px) translateX(0) rotate(0deg); opacity: 0.72; }
+      100% { transform: translateY(105vh) translateX(70px) rotate(360deg); opacity: 0.32; }
+    }
+
+    .container { width: 100%; max-width: 1120px; z-index: 1; }
+
+    .top-controls {
+      display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center;
+      gap: 10px; background: var(--card-bg); border: 1px solid var(--card-border);
+      border-radius: 16px; padding: 10px 18px; margin-bottom: 18px;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+    }
+    .control-group { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; font-size: 0.95rem; font-weight: bold; }
+    .home-link {
+      display: inline-flex; align-items: center; gap: 6px; text-decoration: none;
+      background: var(--primary); color: #ffffff; padding: 7px 15px; border-radius: 999px;
+      font-size: 0.92rem; font-weight: bold; transition: background 0.2s;
+    }
+    .home-link:hover { background: var(--secondary); }
+    .ctrl-btn {
+      border: 1px solid var(--card-border); background: #fff; color: var(--text-main);
+      padding: 5px 12px; border-radius: 999px; cursor: pointer; font-size: 0.9rem;
+      font-weight: bold; font-family: inherit; transition: all 0.2s;
+    }
+    .ctrl-btn:hover, .ctrl-btn.active { background: var(--primary); color: #fff; border-color: var(--primary); }
+
+    header {
+      text-align: center; padding: 32px 24px 26px; background: var(--card-bg);
+      border: 1px solid var(--card-border); border-radius: var(--radius-lg);
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.06); margin-bottom: 22px;
+    }
+    .chapter-badge, .badge {
+      display: inline-block; background: var(--bg-top); color: var(--secondary);
+      font-weight: bold; padding: 4px 14px; border-radius: 999px; font-size: 0.88rem;
+      margin-bottom: 10px; width: fit-content;
+    }
+    h1 { color: var(--primary); margin: 0 0 10px; font-size: clamp(1.75rem, 3.2vw, 2.4rem); }
+    header p { font-size: clamp(1.02rem, 1.8vw, 1.18rem); margin: 0 auto; max-width: 820px; line-height: 1.75; }
+
+    nav {
+      display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; margin-bottom: 26px;
+      position: sticky; top: 10px; z-index: 10; padding: 8px 12px;
+      background: rgba(255, 255, 255, 0.88); backdrop-filter: blur(8px);
+      border-radius: 999px; border: 1px solid var(--card-border);
+      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.05);
+    }
+    nav a {
+      text-decoration: none; background: #ffffff; color: var(--secondary);
+      border: 2px solid var(--primary); padding: 7px 16px; border-radius: 999px;
+      font-weight: bold; font-size: 0.96rem; transition: all 0.2s ease;
+    }
+    nav a:hover { background: var(--primary); color: #ffffff; }
+
+    .section-card {
+      background: var(--card-bg); border: 1px solid var(--card-border);
+      border-radius: var(--radius-lg); padding: 26px 28px; margin-bottom: 26px;
+      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.05); scroll-margin-top: 84px;
+    }
+    h2 {
+      color: var(--secondary); margin: 0 0 14px; border-left: 6px solid var(--primary);
+      padding-left: 12px; font-size: clamp(1.3rem, 2.2vw, 1.65rem);
+    }
+    h3 { color: var(--secondary); margin: 16px 0 8px; font-size: 1.2rem; }
+    p, li { font-size: 1.05rem; line-height: 1.8; }
+    ul, ol { padding-left: 22px; margin: 8px 0 14px; }
+
+    .highlight { background-color: var(--highlight-yellow); padding: 2px 7px; border-radius: 6px; font-weight: bold; }
+    .highlight-green { background-color: var(--highlight-green); padding: 2px 7px; border-radius: 6px; font-weight: bold; }
+    .pos-text { color: var(--pos-color); font-weight: bold; }
+    .neg-text { color: var(--neg-color); font-weight: bold; }
+
+    .arrow-anim { display: inline-block; color: #10b981; animation: pushArrow 1.5s infinite ease-in-out; font-weight: bold; }
+    @keyframes pushArrow {
+      0% { transform: translateX(0); opacity: 0.5; }
+      50% { transform: translateX(6px); opacity: 1; }
+      100% { transform: translateX(0); opacity: 0.5; }
+    }
+
+    .key-box {
+      background: var(--soft-bg); border: 1px solid var(--card-border);
+      border-left: 5px solid var(--primary); border-radius: var(--radius-md);
+      padding: 16px 20px; margin: 14px 0;
+    }
+    .formula-box {
+      text-align: center; background: var(--soft-bg); border: 2px solid var(--card-border);
+      border-radius: 14px; padding: 16px 18px; margin: 14px 0;
+      font-size: 1.32rem; font-weight: bold; color: var(--secondary);
+    }
+
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 16px; margin: 14px 0; }
+    .two-col { display: grid; grid-template-columns: repeat(auto-fit, minmax(290px, 1fr)); gap: 16px; margin: 14px 0; }
+    .mini-card { background: #ffffff; border: 1px solid var(--card-border); border-radius: var(--radius-md); padding: 18px 20px; }
+
+    .table-wrap { width: 100%; overflow-x: auto; margin: 16px 0; border-radius: var(--radius-md); border: 1px solid var(--card-border); }
+    table { width: 100%; border-collapse: collapse; min-width: 540px; background: #ffffff; }
+    th, td { padding: 12px 14px; border-bottom: 1px solid var(--card-border); text-align: left; font-size: 1rem; line-height: 1.65; }
+    th { background: var(--bg-top); color: var(--secondary); font-weight: bold; }
+    tr:last-child td { border-bottom: none; }
+
+    .sim-box { background: #ffffff; border: 2px dashed var(--primary); border-radius: var(--radius-md); padding: 20px; margin-top: 18px; }
+    .sim-title { font-weight: bold; color: var(--primary); font-size: 1.12rem; margin: 0 0 12px; display: flex; align-items: center; gap: 8px; }
+    .sim-controls { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 14px; align-items: center; }
+    .input-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px; margin-bottom: 14px; }
+    .input-group { background: var(--soft-bg); border: 1px solid var(--card-border); border-radius: 12px; padding: 10px 14px; }
+    .input-group label { display: flex; justify-content: space-between; font-weight: bold; font-size: 0.94rem; margin-bottom: 6px; color: var(--secondary); }
+    .input-group input, .input-group select {
+      width: 100%; padding: 8px 10px; border-radius: 8px; border: 1.5px solid var(--card-border);
+      font-size: 1rem; font-family: inherit; color: var(--text-main); background: #fff;
+    }
+    .input-group input[type="range"] { padding: 0; border: none; accent-color: var(--primary); }
+
+    .sim-stage { background: #fafafa; border: 1px solid #e5e7eb; border-radius: 12px; padding: 16px; text-align: center; }
+    .sim-stage svg { max-width: 100%; height: auto; }
+    .sim-result, .sim-status {
+      margin-top: 12px; padding: 14px 16px; border-radius: 12px; background: var(--soft-bg);
+      border: 1px solid var(--card-border); font-size: 1.02rem; line-height: 1.7; text-align: left;
+    }
+
+    .action-btn {
+      background: var(--primary); color: #ffffff; border: none; padding: 9px 18px; border-radius: 10px;
+      font-size: 0.98rem; font-weight: bold; cursor: pointer; font-family: inherit; transition: background 0.2s, transform 0.1s;
+    }
+    .action-btn:hover { background: var(--secondary); }
+    .action-btn:active { transform: scale(0.98); }
+    .action-btn.outline { background: #ffffff; color: var(--secondary); border: 2px solid var(--primary); }
+    .action-btn.outline:hover, .action-btn.outline.active { background: var(--primary); color: #ffffff; }
+
+    /* Animated flow dash for circuit simulation */
+    @keyframes flowDash {
+      to { stroke-dashoffset: -40; }
+    }
+    .flow-line {
+      stroke-dasharray: 8 12;
+      animation: flowDash 1.2s linear infinite;
+    }
+
+    /* Quiz styles */
+    .quiz-header {
+      display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px;
+      background: var(--soft-bg); border: 1px solid var(--card-border); border-radius: 14px;
+      padding: 14px 18px; margin-bottom: 18px;
+    }
+    .score-pill { font-size: 1.08rem; font-weight: bold; color: var(--secondary); }
+    .quiz-item { background: #ffffff; border: 1px solid var(--card-border); border-radius: 14px; padding: 18px 20px; margin-bottom: 14px; }
+    .quiz-q { font-weight: bold; margin: 0 0 12px; font-size: 1.08rem; line-height: 1.65; }
+    .quiz-options { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 10px; }
+    .opt-btn {
+      text-align: left; padding: 11px 14px; border-radius: 10px; border: 1.5px solid var(--card-border);
+      background: #ffffff; color: var(--text-main); font-size: 1rem; cursor: pointer;
+      font-family: inherit; transition: all 0.18s;
+    }
+    .opt-btn:hover:not(:disabled) { border-color: var(--primary); background: var(--soft-bg); }
+    .opt-btn.correct { background: var(--ok-bg); border-color: var(--ok-color); color: var(--ok-color); font-weight: bold; }
+    .opt-btn.wrong { background: var(--err-bg); border-color: var(--err-color); color: var(--err-color); font-weight: bold; }
+    .quiz-feedback { margin-top: 10px; padding: 10px 14px; border-radius: 10px; font-size: 0.96rem; line-height: 1.6; display: none; }
+    .quiz-feedback.show { display: block; }
+    .quiz-feedback.ok { background: var(--ok-bg); color: var(--ok-color); }
+    .quiz-feedback.err { background: var(--err-bg); color: var(--err-color); }
+
+    .chapter-nav { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 12px; margin: 12px 0 20px; }
+    .chapter-nav a {
+      text-decoration: none; background: var(--card-bg); color: var(--secondary);
+      border: 2px solid var(--primary); padding: 10px 18px; border-radius: 12px; font-weight: bold; transition: all 0.2s;
+    }
+    .chapter-nav a:hover { background: var(--primary); color: #fff; }
+
+    body.large-text p, body.large-text li, body.large-text .sim-result, body.large-text .sim-status,
+    body.large-text .quiz-q, body.large-text .opt-btn, body.large-text .quiz-feedback { font-size: 1.38rem; line-height: 1.75; }
+    body.large-text th, body.large-text td { font-size: 1.28rem; }
+    body.large-text h2 { font-size: 1.85rem; }
+    body.large-text h3 { font-size: 1.48rem; }
+
+    footer { text-align: center; color: var(--text-muted); font-size: 0.95rem; margin-top: 16px; }
+    @media (max-width: 640px) {
+      nav { position: static; border-radius: 16px; }
+      .section-card { padding: 20px 16px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="falling-container" id="fallingContainer"></div>
+
+  <div class="container">
+    <!-- 頂部控制列 -->
+    <div class="top-controls">
+      <div class="control-group">
+        <a class="home-link" href="../index.html">⬅ 返回首頁</a>
+        <a class="home-link" style="background:var(--secondary);" href="sci-3a-ch4.html">⚡ 切換至 4-1 靜電</a>
+      </div>
+      <div class="control-group">
+        <span>🎨 主題：</span>
+        <button class="ctrl-btn active" data-theme="pink" onclick="setTheme('pink')">粉紅</button>
+        <button class="ctrl-btn" data-theme="yellow" onclick="setTheme('yellow')">淡黃</button>
+        <button class="ctrl-btn" data-theme="orange" onclick="setTheme('orange')">淡橘</button>
+      </div>
+      <div class="control-group">
+        <button class="ctrl-btn" id="fontToggleBtn" onclick="toggleLargeText()">🔍 切換投影大字模式</button>
+        <button class="ctrl-btn active" id="fallingToggleBtn" onclick="toggleFalling()">🌸 關閉飄落特效</button>
+      </div>
+    </div>
+
+    <!-- 頁首 -->
+    <header>
+      <span class="chapter-badge">國中自然（三上）理化 Ch4（4-2 ～ 4-4）</span>
+      <h1>🔋 電流、電壓、電阻與歐姆定律</h1>
+      <p>
+        一次精通 <span class="highlight">電流與安培計</span>、<span class="highlight-green">電壓與伏特計</span>、
+        導線電阻影響因素與 <span class="highlight">歐姆定律（V = I × R）</span>，內建三大 SVG 互動實驗室與 15 題精選測驗！
+      </p>
+    </header>
+
+    <!-- 頁內導覽 -->
+    <nav>
+      <a href="#current">1. 電流與安培計</a>
+      <a href="#voltage">2. 電壓與伏特計</a>
+      <a href="#resistance">3. 電阻因素模擬器</a>
+      <a href="#ohm">4. 歐姆定律與 V-I 圖</a>
+      <a href="#series-parallel">5. 串並聯電路實驗室</a>
+      <a href="#quiz">6. 隨堂測驗 (15題)</a>
+    </nav>
+
+    <!-- 一、電流與安培計 -->
+    <section class="section-card" id="current">
+      <h2>一、基本電路、電流（I）與安培計</h2>
+      <div class="key-box">
+        <strong>⚡ 電流方向 vs. 電子流方向（必考！）：</strong><br>
+        • <strong>電子流方向（真實情況）：</strong>金屬導線內實際移動的是帶負電的 <span class="neg-text">自由電子（e⁻）</span>，由電池 <strong>負極（−）➔ 經外導線 ➔ 流向正極（+）</strong>。<br>
+        • <strong>電流方向（科學約定）：</strong>早年富蘭克林假設正電荷流動，至今沿用為由電池 <span class="pos-text">正極（+）➔ 經外導線 ➔ 流向負極（−）</span>（與電子流<strong>方向相反</strong>）。
+      </div>
+
+      <div class="formula-box">
+        電流強度 I ＝ 電量 Q ÷ 時間 t（1 安培 A ＝ 1 庫侖 C / 1 秒 s）
+        <div style="font-size:0.96rem; font-weight:normal; color:var(--text-main); margin-top:6px;">
+          單位換算：<strong>1 A ＝ 1000 mA（毫安培）</strong> ｜ 1 秒內通過 1 庫侖（約 6.25 × 10<sup>18</sup> 個電子）即為 1 安培。
+        </div>
+      </div>
+
+      <div class="two-col">
+        <div class="mini-card">
+          <h3>🔌 電路三種狀態</h3>
+          <ul>
+            <li><strong>通路：</strong>形成完整封閉迴路，燈泡正常發亮。</li>
+            <li><strong>斷路：</strong>開關打開或燈絲燒斷，迴路中斷、電流 ＝ 0。</li>
+            <li><strong>短路：</strong>導線直接跨接電池兩極或繞過燈泡，電流暴增易<strong>發熱起火</strong>！</li>
+          </ul>
+        </div>
+        <div class="mini-card">
+          <h3>📟 安培計（測電流）四大使用規則</h3>
+          <ul>
+            <li>必須與待測電器 <span class="highlight">串聯</span>。</li>
+            <li>正極端子（紅）接電池正極方向，負極端子（黑）接負極方向。</li>
+            <li>讀數未知時先接<strong>最大量程檔位</strong>試測，再調小。</li>
+            <li><span class="pos-text">嚴禁直接跨接電池兩極</span>（因安培計內電阻極小，會短路燒毀！）。</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- 二、電壓與伏特計 -->
+    <section class="section-card" id="voltage">
+      <h2>二、電壓（V）、水流類比與伏特計</h2>
+      <p><strong>電壓（電位差，單位：伏特 V）</strong>就像抽水馬達建立的<strong>水位高度差（水壓）</strong>，負責驅動電荷在封閉電路中持續流動。</p>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>比較項目</th>
+              <th>安培計（A）— 測電流</th>
+              <th>伏特計（V）— 測電壓</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>與待測電器接法</strong></td>
+              <td><span class="highlight">串聯</span>（電流全部通過它）</td>
+              <td><span class="highlight-green">並聯</span>（跨接在待測物兩端）</td>
+            </tr>
+            <tr>
+              <td><strong>正負極連接原則</strong></td>
+              <td>正極端子接向電池正極、負極端子接向負極</td>
+              <td>正極端子接向電池正極、負極端子接向負極</td>
+            </tr>
+            <tr>
+              <td><strong>能否直接接電池兩端</strong></td>
+              <td><span class="pos-text">❌ 絕對不行</span>（會短路燒毀）</td>
+              <td><span style="color:var(--ok-color);font-weight:bold;">✅ 可以</span>（用來測量電池電壓）</td>
+            </tr>
+            <tr>
+              <td><strong>本身內部電阻特性</strong></td>
+              <td>極小（理想視為 0 Ω）</td>
+              <td>極大（理想視為 ∞，幾乎不分流）</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="two-col">
+        <div class="mini-card">
+          <h3>🔋 電池串聯（正接負）</h3>
+          <p>總電壓 <strong>V<sub>總</sub> ＝ V₁ ＋ V₂</strong>（例如兩顆 1.5 V 串聯 ＝ <strong>3.0 V</strong>），提供較大電壓使燈泡更亮。</p>
+        </div>
+        <div class="mini-card">
+          <h3>🔋 電池並聯（正接正、負接負）</h3>
+          <p>總電壓 <strong>V<sub>總</sub> ＝ V₁ ＝ V₂</strong>（兩顆 1.5 V 並聯仍為 <strong>1.5 V</strong>），亮度不變但電池<strong>使用壽命變長</strong>。</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- 三、電阻與影響因素（互動模擬 1） -->
+    <section class="section-card" id="resistance">
+      <h2>三、電阻（R）與影響導線電阻的三大因素</h2>
+      <div class="key-box">
+        <strong>🚧 電阻（Resistance，單位：歐姆 Ω）：</strong>表示導體阻礙電流通過的能力。同一溫度下，一段均勻導線的電阻大小由以下三項決定：<br>
+        1. <strong>導線材質：</strong>導電性越好電阻越小（電阻率大小：<strong>銀 &lt; 銅 &lt; 金 &lt; 鋁 &lt; 鐵 &lt; 鎳鉻絲</strong>）。<br>
+        2. <strong>導線長度（L）：</strong>與長度成 <span class="highlight">正比</span>（越長，電子碰撞阻礙越多 ➔ 電阻越大）。<br>
+        3. <strong>導線截面積（A）：</strong>與截面積成 <span class="highlight-green">反比</span>（越粗，通道越寬敞 ➔ 電阻越小）。<br>
+        💡 <strong>會考神招「均勻拉長問題」：</strong>體積不變下把導線均勻拉長 <strong>n 倍</strong>，截面積變為 <strong>1/n</strong>，電阻會變為原來的 <strong>n² 倍</strong>（拉長 2 倍 ➔ 電阻變 <strong>4 倍</strong>！）。
+      </div>
+
+      <div class="sim-box">
+        <div class="sim-title">🔬 互動模擬 1：導線電阻影響因素實驗室（R ∝ ρ · L / A）</div>
+        <div class="input-grid">
+          <div class="input-group">
+            <label for="matSel">導線材質（相對電阻率 ρ）</label>
+            <select id="matSel" onchange="updateWireSim()">
+              <option value="1.0|銅線（電線常用）" selected>銅線（電阻率 1.0x・良導體）</option>
+              <option value="1.6|鋁線（高壓電纜）">鋁線（電阻率 1.6x）</option>
+              <option value="5.8|鐵線">鐵線（電阻率 5.8x）</option>
+              <option value="65|鎳鉻絲（電熱絲）">鎳鉻絲（電阻率 65x・電鍋發熱用）</option>
+            </select>
+          </div>
+          <div class="input-group">
+            <label for="wireLen"><span>導線長度 L</span><span id="wireLenVal">2 倍長度</span></label>
+            <input type="range" id="wireLen" min="1" max="5" step="0.5" value="2" oninput="updateWireSim()">
+          </div>
+          <div class="input-group">
+            <label for="wireArea"><span>導線截面積 A（粗細）</span><span id="wireAreaVal">2 倍截面積</span></label>
+            <input type="range" id="wireArea" min="0.5" max="4" step="0.5" value="2" oninput="updateWireSim()">
+          </div>
+        </div>
+        <div class="sim-stage">
+          <svg id="wireSvg" viewBox="0 0 640 150" width="640" height="150" aria-label="導線電阻模擬圖"></svg>
+          <div class="sim-status" id="wireStatus"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 四、歐姆定律與 V-I 圖（互動模擬 2） -->
+    <section class="section-card" id="ohm">
+      <h2>四、歐姆定律（Ohm's Law）與 V-I 關係圖</h2>
+      <div class="formula-box">
+        V ＝ I × R 　｜　 I ＝ V ÷ R 　｜　 R ＝ V ÷ I
+        <div style="font-size:0.96rem; font-weight:normal; color:var(--text-main); margin-top:6px;">
+          定溫下，金屬導體兩端電壓 <strong>V</strong> 與流經電流 <strong>I</strong> 成<strong>正比</strong>，比值 <strong>R</strong> 為定值（歐姆式導體）。
+        </div>
+      </div>
+      <ul>
+        <li><strong>重要觀念防呆：</strong>對同一歐姆導體而言，<strong>R 是固定值</strong>，不會因接上較高電壓而改變！提高電壓 V 只是讓電流 I 等比例變大。</li>
+        <li><strong>歐姆式 vs. 非歐姆式導體：</strong>金屬導線、碳膜電阻在定溫下 V-I 圖為<strong>通過原點的斜直線</strong>（歐姆式導體）；發光二極體（LED）與高溫發熱的鎢絲燈泡 V-I 圖呈<strong>曲線</strong>（非歐姆式導體）。</li>
+      </ul>
+
+      <div class="sim-box">
+        <div class="sim-title">⚡ 互動模擬 2：歐姆定律即時直流電路 ＋ V-I 關係圖觀察器</div>
+        <div class="input-grid">
+          <div class="input-group">
+            <label for="ohmV"><span>電池總電壓 V</span><span id="ohmVVal">6.0 V</span></label>
+            <input type="range" id="ohmV" min="1.5" max="12" step="1.5" value="6" oninput="updateOhmSim()">
+          </div>
+          <div class="input-group">
+            <label for="ohmR"><span>定值電阻 R</span><span id="ohmRVal">6 Ω</span></label>
+            <input type="range" id="ohmR" min="2" max="20" step="1" value="6" oninput="updateOhmSim()">
+          </div>
+          <div class="input-group">
+            <label for="flowMode">電路流動方向顯示</label>
+            <select id="flowMode" onchange="updateOhmSim()">
+              <option value="current" selected>🔴 傳統電流方向（正極 ➔ 負極）</option>
+              <option value="electron">🔵 真實電子流方向（負極 ➔ 正極）</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="sim-stage">
+          <div class="two-col" style="margin:0; align-items:center;">
+            <!-- 左：直流電路圖 -->
+            <svg id="ohmCircuitSvg" viewBox="0 0 360 230" width="360" height="230" aria-label="歐姆定律直流電路圖"></svg>
+            <!-- 右：V-I 座標圖 -->
+            <svg id="ohmGraphSvg" viewBox="0 0 320 230" width="320" height="230" aria-label="V-I關係圖"></svg>
+          </div>
+          <div class="sim-status" id="ohmStatus"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 五、串聯 vs 並聯電路（互動模擬 3） -->
+    <section class="section-card" id="series-parallel">
+      <h2>五、電阻串聯 vs. 並聯電路規律與互動實驗室</h2>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>比較項目</th>
+              <th>串聯電路（單一路徑）</th>
+              <th>並聯電路（多條分支）</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>電流（I）</strong></td>
+              <td>處處相等：<strong>I<sub>總</sub> ＝ I₁ ＝ I₂</strong></td>
+              <td>各支路相加：<strong>I<sub>總</sub> ＝ I₁ ＋ I₂</strong>（分流與電阻成反比）</td>
+            </tr>
+            <tr>
+              <td><strong>電壓（V）</strong></td>
+              <td>各電器分壓相加：<strong>V<sub>總</sub> ＝ V₁ ＋ V₂</strong>（分壓與電阻成正比）</td>
+              <td>各支路相等：<strong>V<sub>總</sub> ＝ V₁ ＝ V₂</strong></td>
+            </tr>
+            <tr>
+              <td><strong>總電阻（R<sub>總</sub>）</strong></td>
+              <td><span class="highlight">R<sub>總</sub> ＝ R₁ ＋ R₂</span>（越串越大，大於任一分電阻）</td>
+              <td><span class="highlight-green">1/R<sub>總</sub> ＝ 1/R₁ ＋ 1/R₂</span>（越並越小，小於最小分電阻）</td>
+            </tr>
+            <tr>
+              <td><strong>一燈泡燒壞影響</strong></td>
+              <td>整條斷路，其餘燈泡<strong>全滅</strong></td>
+              <td>各支路獨立，其餘燈泡<strong>照常發亮且亮度不變</strong></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="sim-box">
+        <div class="sim-title">🔧 互動模擬 3：兩電阻「串聯 vs. 並聯」即時分壓、分流與總電阻計算器</div>
+        <div class="sim-controls">
+          <button class="action-btn outline active" id="btnSeries" onclick="setCircuitType('series')">🔗 串聯電路（R₁ ─ R₂）</button>
+          <button class="action-btn outline" id="btnParallel" onclick="setCircuitType('parallel')">🪜 並聯電路（R₁ // R₂）</button>
+        </div>
+        <div class="input-grid">
+          <div class="input-group"><label for="spV"><span>電源電壓 V<sub>總</sub></span><span id="spVVal">12 V</span></label><input type="range" id="spV" min="3" max="24" step="3" value="12" oninput="updateSpSim()"></div>
+          <div class="input-group"><label for="spR1"><span>電阻 R₁</span><span id="spR1Val">4 Ω</span></label><input type="range" id="spR1" min="2" max="12" step="1" value="4" oninput="updateSpSim()"></div>
+          <div class="input-group"><label for="spR2"><span>電阻 R₂</span><span id="spR2Val">6 Ω</span></label><input type="range" id="spR2" min="2" max="12" step="1" value="6" oninput="updateSpSim()"></div>
+        </div>
+        <div class="sim-stage">
+          <svg id="spSvg" viewBox="0 0 640 200" width="640" height="200" aria-label="串並聯電路圖"></svg>
+          <div class="sim-status" id="spStatus"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 六、隨堂測驗 -->
+    <section class="section-card" id="quiz">
+      <h2>📝 隨堂互動測驗（共 15 題）</h2>
+      <p>涵蓋電流電子流方向、Q = I × t、安培計與伏特計、導線拉長電阻、歐姆定律 V-I 圖與串並聯計算，點選選項即可核對解答與解析！</p>
+      <div class="quiz-header">
+        <div class="score-pill" id="quizScore">作答進度：0 / 15 題 ｜ 答對：0 題</div>
+        <div style="display:flex; gap:8px; flex-wrap:wrap;">
+          <button class="action-btn outline" onclick="filterWrongOnly()">只看答錯題目</button>
+          <button class="action-btn outline" onclick="showAllQuiz()">顯示全部題目</button>
+          <button class="action-btn" onclick="resetQuiz()">↺ 重新測驗</button>
+        </div>
+      </div>
+      <div id="quizContainer"></div>
+    </section>
+
+    <div class="chapter-nav">
+      <a href="sci-3a-ch4.html">⬅ 上一單元：三上 Ch4-1 靜電與庫侖定律</a>
+      <a href="sci-3a-ch5.html">下一單元：三上 Ch5 水與陸地 ➡</a>
+    </div>
+
+    <footer>
+      <p>自然與資訊教學資源網 ｜ 自然三上 Ch4 電流、電壓、電阻與歐姆定律（GitHub Pages 獨立網頁版）</p>
+    </footer>
+  </div>
+
+  <script>
+    /* ========= 1. 全站共用控制（飄落特效、色票、投影大字） ========= */
+    (function initCommon() {
+      const container = document.getElementById('fallingContainer');
+      if (container) {
+        const items = ['🍁', '🍃', '🌸', '🌼', '🌿'];
+        for (let i = 0; i < 18; i++) {
+          const item = document.createElement('span');
+          item.className = Math.random() > 0.5 ? 'leaf' : 'flower';
+          item.innerText = items[Math.floor(Math.random() * items.length)];
+          item.style.left = Math.random() * 100 + 'vw';
+          item.style.top = Math.random() * -20 + 'px';
+          item.style.fontSize = Math.random() * 14 + 16 + 'px';
+          item.style.animationDuration = Math.random() * 6 + 7 + 's';
+          item.style.animationDelay = Math.random() * 5 + 's';
+          container.appendChild(item);
+        }
+      }
+      window.setTheme = function(theme) {
+        document.body.classList.remove('theme-yellow', 'theme-orange');
+        if (theme === 'yellow') document.body.classList.add('theme-yellow');
+        if (theme === 'orange') document.body.classList.add('theme-orange');
+        document.querySelectorAll('[data-theme]').forEach(btn => {
+          btn.classList.toggle('active', btn.dataset.theme === theme);
+        });
+        try { localStorage.setItem('sci_theme', theme); } catch (e) {}
+      };
+      window.toggleLargeText = function(force) {
+        const isLarge = typeof force === 'boolean'
+          ? document.body.classList.toggle('large-text', force)
+          : document.body.classList.toggle('large-text');
+        const btn = document.getElementById('fontToggleBtn');
+        if (btn) {
+          btn.classList.toggle('active', isLarge);
+          btn.innerText = isLarge ? '🔍 恢復標準字級' : '🔍 切換投影大字模式';
+        }
+        try { localStorage.setItem('sci_large_text', isLarge ? '1' : '0'); } catch (e) {}
+      };
+      window.toggleFalling = function(force) {
+        const isOff = typeof force === 'boolean'
+          ? document.body.classList.toggle('no-falling', force)
+          : document.body.classList.toggle('no-falling');
+        const btn = document.getElementById('fallingToggleBtn');
+        if (btn) {
+          btn.classList.toggle('active', !isOff);
+          btn.innerText = isOff ? '🌸 開啟飄落特效' : '🌸 關閉飄落特效';
+        }
+        try { localStorage.setItem('sci_no_falling', isOff ? '1' : '0'); } catch (e) {}
+      };
+      try {
+        const t = localStorage.getItem('sci_theme');
+        if (t) window.setTheme(t);
+        if (localStorage.getItem('sci_large_text') === '1') window.toggleLargeText(true);
+        if (localStorage.getItem('sci_no_falling') === '1') window.toggleFalling(true);
+      } catch (e) {}
+    })();
+
+    /* ========= 2. 互動模擬 1：導線電阻影響因素 ========= */
+    function updateWireSim() {
+      const [rhoStr, matName] = document.getElementById('matSel').value.split('|');
+      const rho = Number(rhoStr);
+      const L = Number(document.getElementById('wireLen').value);
+      const A = Number(document.getElementById('wireArea').value);
+
+      document.getElementById('wireLenVal').textContent = L + ' 倍長度';
+      document.getElementById('wireAreaVal').textContent = A + ' 倍截面積';
+
+      const R = rho * (L / A); // 以基準銅線 (L=1, A=1) 為 1.0 Ω
+      const wPx = 80 + L * 82;
+      const hPx = 16 + A * 16;
+      const xStart = (640 - wPx) / 2;
+      const yTop = 75 - hPx / 2;
+
+      const matColor = rho === 1 ? '#fb923c' : (rho === 1.6 ? '#cbd5e1' : (rho === 5.8 ? '#94a3b8' : '#64748b'));
+      const strokeColor = rho === 1 ? '#c2410c' : '#334155';
+
+      // Draw tiny obstacle dots representing resistance density
+      const obsCount = Math.min(28, Math.max(3, Math.round(L * (rho > 10 ? 5 : 2.5))));
+      let dots = '';
+      for (let i = 0; i < obsCount; i++) {
+        const dx = xStart + 18 + ((i + 0.5) / obsCount) * (wPx - 36);
+        const dy = yTop + 10 + ((i * 37) % Math.max(8, Math.round(hPx - 20)));
+        dots += `<circle cx="${dx.toFixed(1)}" cy="${dy.toFixed(1)}" r="3.5" fill="#1e293b" opacity="0.45"></circle>`;
+      }
+
+      document.getElementById('wireSvg').innerHTML = `
+        <rect x="${xStart.toFixed(1)}" y="${yTop.toFixed(1)}" width="${wPx.toFixed(1)}" height="${hPx.toFixed(1)}" rx="${(hPx/2).toFixed(1)}" fill="${matColor}" stroke="${strokeColor}" stroke-width="3"></rect>
+        ${dots}
+        <text x="320" y="24" text-anchor="middle" font-size="15" font-weight="bold" fill="#4a2a35">${matName}（長度 ${L}L，截面積 ${A}A）</text>
+        <text x="320" y="140" text-anchor="middle" font-size="16" font-weight="bold" fill="#be185d">相對電阻值 R ＝ ${R.toFixed(2)} Ω（基準銅線 1L/1A ＝ 1.00 Ω）</text>
+      `;
+
+      document.getElementById('wireStatus').innerHTML =
+        `📏 <strong>電阻比例計算：</strong>R ＝ ρ × (L ÷ A) ＝ ${rho} × (${L} ÷ ${A}) ＝ <span class="highlight">${R.toFixed(2)} Ω</span><br>`
+        + `💡 <strong>觀察重點：</strong>把長度 L 拉長，電阻等比例<strong>變大</strong>；把截面積 A 加粗，通道變寬敞，電阻等比例<strong>變小</strong>！`;
+    }
+
+    /* ========= 3. 互動模擬 2：歐姆定律即時電路 ＋ V-I 圖 ========= */
+    function updateOhmSim() {
+      const V = Number(document.getElementById('ohmV').value);
+      const R = Number(document.getElementById('ohmR').value);
+      const mode = document.getElementById('flowMode').value;
+      const I = V / R;
+
+      document.getElementById('ohmVVal').textContent = V.toFixed(1) + ' V';
+      document.getElementById('ohmRVal').textContent = R + ' Ω';
+
+      const isCurrent = mode === 'current';
+      const flowCol = isCurrent ? '#ef4444' : '#2563eb';
+      const speedSec = Math.max(0.25, Math.min(3.5, 1.4 / Math.max(0.15, I)));
+      const glowOp = Math.min(0.95, Math.max(0.12, I / 2.2));
+      const bulbFill = I > 0.1 ? `rgba(254, 240, 138, ${glowOp.toFixed(2)})` : '#f1f5f9';
+
+      // Circuit path: clockwise for current (+ at top-left battery -> top -> resistor/bulb -> right -> bottom -> A -> left -> -)
+      const pathD = isCurrent
+        ? 'M 65 85 L 65 36 L 295 36 L 295 190 L 65 190 L 65 145'
+        : 'M 65 145 L 65 190 L 295 190 L 295 36 L 65 36 L 65 85';
+
+      document.getElementById('ohmCircuitSvg').innerHTML = `
+        <!-- 基礎導線 -->
+        <rect x="65" y="36" width="230" height="154" rx="10" fill="none" stroke="#475569" stroke-width="4"></rect>
+        <!-- 動態流動虛線 -->
+        <path d="${pathD}" fill="none" stroke="${flowCol}" stroke-width="4" class="flow-line" style="animation-duration:${speedSec.toFixed(2)}s;"></path>
+
+        <!-- 左側電池（上長線+，下短粗線-） -->
+        <rect x="42" y="88" width="46" height="54" fill="#fafafa"></rect>
+        <line x1="46" y1="98" x2="84" y2="98" stroke="#ef4444" stroke-width="4"></line>
+        <line x1="54" y1="112" x2="76" y2="112" stroke="#1e293b" stroke-width="6"></line>
+        <line x1="46" y1="126" x2="84" y2="126" stroke="#ef4444" stroke-width="4"></line>
+        <line x1="54" y1="140" x2="76" y2="140" stroke="#1e293b" stroke-width="6"></line>
+        <text x="34" y="102" text-anchor="end" font-size="16" font-weight="bold" fill="#ef4444">+</text>
+        <text x="34" y="145" text-anchor="end" font-size="18" font-weight="bold" fill="#2563eb">−</text>
+        <text x="38" y="122" text-anchor="end" font-size="13" font-weight="bold" fill="#334155">${V.toFixed(1)}V</text>
+
+        <!-- 上方定值電阻 / 燈泡 -->
+        <circle cx="180" cy="36" r="26" fill="${bulbFill}" stroke="#d97706" stroke-width="3"></circle>
+        <text x="180" y="34" text-anchor="middle" font-size="13" font-weight="bold" fill="#78350f">R = ${R}Ω</text>
+        <text x="180" y="50" text-anchor="middle" font-size="11" font-weight="bold" fill="#b45309">燈泡/電阻</text>
+
+        <!-- 並聯伏特計 V -->
+        <path d="M 122 36 L 122 98 L 238 98 L 238 36" fill="none" stroke="#16a34a" stroke-width="2.5"></path>
+        <circle cx="180" cy="98" r="20" fill="#dcfce7" stroke="#15803d" stroke-width="2.5"></circle>
+        <text x="180" y="96" text-anchor="middle" font-size="13" font-weight="bold" fill="#15803d">V</text>
+        <text x="180" y="110" text-anchor="middle" font-size="11" font-weight="bold" fill="#15803d">${V.toFixed(1)}V</text>
+
+        <!-- 下方串聯安培計 A -->
+        <circle cx="180" cy="190" r="22" fill="#fee2e2" stroke="#dc2626" stroke-width="2.5"></circle>
+        <text x="180" y="188" text-anchor="middle" font-size="13" font-weight="bold" fill="#b91c1c">A</text>
+        <text x="180" y="203" text-anchor="middle" font-size="11" font-weight="bold" fill="#b91c1c">${I.toFixed(2)}A</text>
+
+        <text x="180" y="224" text-anchor="middle" font-size="12" font-weight="bold" fill="${flowCol}">
+          ${isCurrent ? '🔴 順時針：傳統電流方向（+ ➔ −）' : '🔵 逆時針：電子流方向（− ➔ +）'}
+        </text>
+      `;
+
+      // Right: V-I Graph (Y: V 0..12V, X: I 0..6A)
+      const ox = 48, oy = 185, gw = 240, gh = 155;
+      const maxI = 6, maxV = 12;
+      // Draw line for current R from (0,0) to boundary
+      let endI = maxI, endV = R * maxI;
+      if (endV > maxV) { endV = maxV; endI = maxV / R; }
+      const lx = ox + (endI / maxI) * gw;
+      const ly = oy - (endV / maxV) * gh;
+
+      const px = ox + Math.min(maxI, I) / maxI * gw;
+      const py = oy - (V / maxV) * gh;
+
+      document.getElementById('ohmGraphSvg').innerHTML = `
+        <text x="165" y="18" text-anchor="middle" font-size="14" font-weight="bold" fill="#4a2a35">V - I 關係圖（斜率 ＝ R ＝ ${R} Ω）</text>
+        <!-- 座標軸 -->
+        <line x1="${ox}" y1="28" x2="${ox}" y2="${oy}" stroke="#475569" stroke-width="2.5"></line>
+        <line x1="${ox}" y1="${oy}" x2="${ox + gw + 10}" y2="${oy}" stroke="#475569" stroke-width="2.5"></line>
+        <text x="${ox - 8}" y="34" text-anchor="end" font-size="12" font-weight="bold" fill="#334155">V (V)</text>
+        <text x="${ox + gw + 8}" y="${oy + 18}" text-anchor="end" font-size="12" font-weight="bold" fill="#334155">I (A)</text>
+        <!-- 刻度 -->
+        <text x="${ox - 6}" y="${oy - gh + 5}" text-anchor="end" font-size="11" fill="#64748b">12</text>
+        <text x="${ox - 6}" y="${oy - gh/2 + 5}" text-anchor="end" font-size="11" fill="#64748b">6</text>
+        <text x="${ox - 6}" y="${oy + 4}" text-anchor="end" font-size="11" fill="#64748b">0</text>
+        <text x="${ox + gw/2}" y="${oy + 16}" text-anchor="middle" font-size="11" fill="#64748b">3</text>
+        <text x="${ox + gw}" y="${oy + 16}" text-anchor="middle" font-size="11" fill="#64748b">6</text>
+        <!-- 斜直線 -->
+        <line x1="${ox}" y1="${oy}" x2="${lx.toFixed(1)}" y2="${ly.toFixed(1)}" stroke="#e86a8a" stroke-width="3.5"></line>
+        <!-- 虛線投影與工作點 -->
+        <line x1="${ox}" y1="${py.toFixed(1)}" x2="${px.toFixed(1)}" y2="${py.toFixed(1)}" stroke="#94a3b8" stroke-width="1.5" stroke-dasharray="4 3"></line>
+        <line x1="${px.toFixed(1)}" y1="${oy}" x2="${px.toFixed(1)}" y2="${py.toFixed(1)}" stroke="#94a3b8" stroke-width="1.5" stroke-dasharray="4 3"></line>
+        <circle cx="${px.toFixed(1)}" cy="${py.toFixed(1)}" r="6" fill="#be185d"></circle>
+        <text x="${Math.min(250, px + 8).toFixed(1)}" y="${Math.max(44, py - 8).toFixed(1)}" font-size="12" font-weight="bold" fill="#be185d">(${I.toFixed(2)}A, ${V.toFixed(1)}V)</text>
+      `;
+
+      document.getElementById('ohmStatus').innerHTML =
+        `⚡ <strong>歐姆定律計算：</strong>I ＝ V ÷ R ＝ ${V.toFixed(1)} V ÷ ${R} Ω ＝ <span class="highlight">${I.toFixed(2)} A</span>（${Math.round(I * 1000)} mA）<br>`
+        + `📈 <strong>V-I 圖觀察：</strong>當電阻 <strong>R ＝ ${R} Ω</strong> 固定時，不論怎麼拉動電壓 V，工作點都落在同一條通過原點的斜直線上；把電阻 R 調大，直線會變得<strong>更陡峭</strong>！`;
+    }
+
+    /* ========= 4. 互動模擬 3：串聯 vs 並聯電路實驗室 ========= */
+    let circuitType = 'series';
+
+    function setCircuitType(t) {
+      circuitType = t;
+      document.getElementById('btnSeries').classList.toggle('active', t === 'series');
+      document.getElementById('btnParallel').classList.toggle('active', t === 'parallel');
+      updateSpSim();
+    }
+
+    function updateSpSim() {
+      const V = Number(document.getElementById('spV').value);
+      const R1 = Number(document.getElementById('spR1').value);
+      const R2 = Number(document.getElementById('spR2').value);
+      document.getElementById('spVVal').textContent = V + ' V';
+      document.getElementById('spR1Val').textContent = R1 + ' Ω';
+      document.getElementById('spR2Val').textContent = R2 + ' Ω';
+
+      const svg = document.getElementById('spSvg');
+      const status = document.getElementById('spStatus');
+
+      if (circuitType === 'series') {
+        const Rtot = R1 + R2;
+        const Itot = V / Rtot;
+        const V1 = Itot * R1;
+        const V2 = Itot * R2;
+
+        svg.innerHTML = `
+          <rect x="110" y="38" width="420" height="124" rx="10" fill="none" stroke="#475569" stroke-width="4"></rect>
+          <!-- 電池 -->
+          <rect x="92" y="74" width="36" height="52" fill="#fafafa"></rect>
+          <line x1="94" y1="88" x2="126" y2="88" stroke="#ef4444" stroke-width="4"></line>
+          <line x1="100" y1="112" x2="120" y2="112" stroke="#1e293b" stroke-width="6"></line>
+          <text x="82" y="104" text-anchor="end" font-size="15" font-weight="bold" fill="#b91c1c">${V} V</text>
+          <!-- R1 -->
+          <rect x="195" y="18" width="105" height="40" rx="8" fill="#fef3c7" stroke="#d97706" stroke-width="3"></rect>
+          <text x="247" y="43" text-anchor="middle" font-size="15" font-weight="bold" fill="#78350f">R₁ = ${R1} Ω</text>
+          <text x="247" y="76" text-anchor="middle" font-size="13" font-weight="bold" fill="#15803d">V₁ = ${V1.toFixed(2)}V ｜ I₁ = ${Itot.toFixed(2)}A</text>
+          <!-- R2 -->
+          <rect x="355" y="18" width="105" height="40" rx="8" fill="#dbeafe" stroke="#2563eb" stroke-width="3"></rect>
+          <text x="407" y="43" text-anchor="middle" font-size="15" font-weight="bold" fill="#1e3a8a">R₂ = ${R2} Ω</text>
+          <text x="407" y="76" text-anchor="middle" font-size="13" font-weight="bold" fill="#15803d">V₂ = ${V2.toFixed(2)}V ｜ I₂ = ${Itot.toFixed(2)}A</text>
+          <!-- 總電流 -->
+          <text x="320" y="186" text-anchor="middle" font-size="15" font-weight="bold" fill="#be185d">串聯總電阻 R總 ＝ ${Rtot} Ω ｜ 總電流 I總 ＝ ${Itot.toFixed(2)} A（處處相等）</text>
+        `;
+
+        status.innerHTML =
+          `🔗 <strong>串聯結果（越串電阻越大）：</strong><br>`
+          + `• <strong>總電阻 R<sub>總</sub></strong> ＝ ${R1} ＋ ${R2} ＝ <span class="highlight">${Rtot} Ω</span>（必大於任一分電阻）<br>`
+          + `• <strong>電流（處處相等）：</strong>I<sub>總</sub> ＝ I₁ ＝ I₂ ＝ ${V} ÷ ${Rtot} ＝ <strong>${Itot.toFixed(2)} A</strong><br>`
+          + `• <strong>電壓（分壓相加，與電阻成正比）：</strong>V₁ ＝ <strong>${V1.toFixed(2)} V</strong>，V₂ ＝ <strong>${V2.toFixed(2)} V</strong>（合計 ${(V1+V2).toFixed(1)} V ＝ 電源電壓！）`;
+      } else {
+        const Rtot = (R1 * R2) / (R1 + R2);
+        const I1 = V / R1;
+        const I2 = V / R2;
+        const Itot = I1 + I2;
+
+        svg.innerHTML = `
+          <!-- 外迴路與中間支路 -->
+          <rect x="110" y="34" width="420" height="132" rx="10" fill="none" stroke="#475569" stroke-width="4"></rect>
+          <line x1="210" y1="100" x2="530" y2="100" stroke="#475569" stroke-width="4"></line>
+          <line x1="210" y1="34" x2="210" y2="166" stroke="#475569" stroke-width="4"></line>
+          <!-- 電池 -->
+          <rect x="92" y="74" width="36" height="52" fill="#fafafa"></rect>
+          <line x1="94" y1="88" x2="126" y2="88" stroke="#ef4444" stroke-width="4"></line>
+          <line x1="100" y1="112" x2="120" y2="112" stroke="#1e293b" stroke-width="6"></line>
+          <text x="82" y="104" text-anchor="end" font-size="15" font-weight="bold" fill="#b91c1c">${V} V</text>
+          <!-- R1 上支路 -->
+          <rect x="315" y="14" width="110" height="38" rx="8" fill="#fef3c7" stroke="#d97706" stroke-width="3"></rect>
+          <text x="370" y="38" text-anchor="middle" font-size="15" font-weight="bold" fill="#78350f">R₁ = ${R1} Ω</text>
+          <text x="370" y="68" text-anchor="middle" font-size="13" font-weight="bold" fill="#15803d">V₁ = ${V}V ｜ I₁ = ${I1.toFixed(2)}A</text>
+          <!-- R2 中支路 -->
+          <rect x="315" y="81" width="110" height="38" rx="8" fill="#dbeafe" stroke="#2563eb" stroke-width="3"></rect>
+          <text x="370" y="105" text-anchor="middle" font-size="15" font-weight="bold" fill="#1e3a8a">R₂ = ${R2} Ω</text>
+          <text x="370" y="136" text-anchor="middle" font-size="13" font-weight="bold" fill="#15803d">V₂ = ${V}V ｜ I₂ = ${I2.toFixed(2)}A</text>
+          <!-- 總電流 -->
+          <text x="320" y="190" text-anchor="middle" font-size="15" font-weight="bold" fill="#be185d">並聯總電阻 R總 ＝ ${Rtot.toFixed(2)} Ω ｜ 總電流 I總 ＝ ${Itot.toFixed(2)} A（I₁＋I₂）</text>
+        `;
+
+        status.innerHTML =
+          `🪜 <strong>並聯結果（越並電阻越小）：</strong><br>`
+          + `• <strong>總電阻 R<sub>總</sub></strong> ＝ (${R1} × ${R2}) ÷ (${R1} ＋ ${R2}) ＝ <span class="highlight-green">${Rtot.toFixed(2)} Ω</span>（必小於較小電阻 ${Math.min(R1,R2)} Ω！）<br>`
+          + `• <strong>電壓（各支路相等）：</strong>V<sub>總</sub> ＝ V₁ ＝ V₂ ＝ <strong>${V} V</strong><br>`
+          + `• <strong>電流（分流相加，與電阻成反比）：</strong>I₁ ＝ <strong>${I1.toFixed(2)} A</strong>，I₂ ＝ <strong>${I2.toFixed(2)} A</strong> ➔ 總電流 I<sub>總</sub> ＝ <strong>${Itot.toFixed(2)} A</strong>`;
+      }
+    }
+
+    /* ========= 5. 隨堂測驗引擎（15 題） ========= */
+    const quizData = [{"q": "在連接電池與燈泡的金屬導線形成通路時，導線內「實際流動的粒子」與「傳統電流方向」分別為？", "options": ["(A) 質子；正極 ➔ 負極", "(B) 自由電子（負極 ➔ 正極）；電流（正極 ➔ 負極）", "(C) 自由電子（正極 ➔ 負極）；電流（負極 ➔ 正極）", "(D) 原子核；負極 ➔ 正極"], "ans": 1, "exp": "金屬導線中實際移動的是帶負電的自由電子，由電池負極經導線流向正極（電子流）；而歷史上定義的「電流方向」與電子流相反，由正極流向負極。"}, {"q": "某導線在 2 分鐘內共有 360 庫侖的電量通過其橫截面，則流經此導線的平均電流強度為多少安培？", "options": ["(A) 180 A", "(B) 6 A", "(C) 3 A", "(D) 0.3 A"], "ans": 2, "exp": "時間須先換算成秒：t ＝ 2 分鐘 ＝ 120 秒；由 I ＝ Q ÷ t ＝ 360 ÷ 120 ＝ 3 安培（A）。"}, {"q": "下列關於「安培計」與「伏特計」使用方法的敘述，何者正確？", "options": ["(A) 安培計應與待測電器並聯，且可直接接在電池兩極", "(B) 伏特計應與待測電器串聯，不可直接接電池", "(C) 安培計應與待測電器串聯，絕不可直接跨接在電池兩端", "(D) 兩者皆須將正極端子接向電池負極"], "ans": 2, "exp": "安培計內電阻極小，必與待測物「串聯」，若直接接電池會發生短路燒毀；伏特計內電阻極大，必與待測物「並聯」，可直接測電池電壓。"}, {"q": "將兩個規格相同的 1.5 V 乾電池以「串聯」方式連接，與「並聯」方式連接，兩者提供的總電壓分別為？", "options": ["(A) 串聯 3.0 V、並聯 1.5 V", "(B) 串聯 1.5 V、並聯 3.0 V", "(C) 兩者皆為 3.0 V", "(D) 兩者皆為 1.5 V"], "ans": 0, "exp": "電池串聯時總電壓相加（1.5 ＋ 1.5 ＝ 3.0 V）；電池並聯時總電壓不變（仍為 1.5 V），但可提供較長的使用時間。"}, {"q": "在電阻串聯電路中，將電阻甲（2 Ω）與電阻乙（4 Ω）串聯接上電池，流經甲、乙兩電阻的電流大小關係為？", "options": ["(A) 甲的電流是乙的 2 倍", "(B) 乙的電流是甲的 2 倍", "(C) 兩者電流完全相等", "(D) 無法判斷"], "ans": 2, "exp": "串聯電路只有單一封閉路徑，電荷無分岔處，因此串聯電路中處處電流相等（I總 ＝ I甲 ＝ I乙）。"}, {"q": "關於影響「金屬導線電阻大小（R）」的因素，在相同溫度與相同材質下，下列敘述何者正確？", "options": ["(A) 導線越長、越細，電阻越大", "(B) 導線越長、越粗，電阻越大", "(C) 導線越短、越細，電阻越小", "(D) 電阻大小與導線長短、粗細完全無關"], "ans": 0, "exp": "同材質、同溫度下，電阻 R 與長度 L 成正比、與截面積 A 成反比（R ∝ L/A），因此導線越長且越細，電子通行阻礙越大、電阻越大。"}, {"q": "【經典會考題】將一條均勻的金屬導線（原電阻 5 Ω），在體積不變下均勻拉長成原本長度的「2 倍」，則拉長後的新電阻變為多少？", "options": ["(A) 5 Ω", "(B) 10 Ω", "(C) 15 Ω", "(D) 20 Ω"], "ans": 3, "exp": "體積不變下，長度 L 變 2 倍 ➔ 截面積 A 必縮小為原來的 1/2！由 R ∝ L/A 得電阻變為 2 ÷ (1/2) ＝ 4 倍 ➔ 5 × 4 ＝ 20 Ω。"}, {"q": "將一個遵守歐姆定律的 6 Ω 電阻器接在 3 V 的電池上，測得電流為 0.5 A；若改接在 9 V 的電池上（溫度不變），此時該電阻器的「電阻值」與「電流」各變為？", "options": ["(A) 電阻變 18 Ω、電流 0.5 A", "(B) 電阻仍為 6 Ω、電流變 1.5 A", "(C) 電阻變 2 Ω、電流 4.5 A", "(D) 電阻仍為 6 Ω、電流仍為 0.5 A"], "ans": 1, "exp": "定溫下歐姆導體的電阻是固定屬性（不隨電壓改變），仍為 6 Ω；電壓增為 3 倍（9 V），電流 I ＝ V/R ＝ 9 ÷ 6 ＝ 1.5 A。"}, {"q": "在「V-I 關係圖」（縱軸為電壓 V、橫軸為電流 I）中，甲、乙兩條通過原點的斜直線，甲線比乙線更陡峭（斜率較大），代表？", "options": ["(A) 甲的電阻大於乙的電阻", "(B) 乙的電阻大於甲的電阻", "(C) 甲、乙電阻相等", "(D) 甲不遵守歐姆定律"], "ans": 0, "exp": "當縱軸為 V、橫軸為 I 時，直線斜率 ＝ V / I ＝ 電阻 R！因此直線越陡峭，代表電阻越大（注意：若題目把縱軸改成 I、橫軸改成 V，則越平緩電阻才越大，看圖必先確認座標軸！）。"}, {"q": "將 4 Ω 與 6 Ω 兩個電阻「串聯」接在 20 V 電源上，則總電阻與 6 Ω 電阻兩端的分壓各為？", "options": ["(A) 總電阻 2.4 Ω、分壓 20 V", "(B) 總電阻 10 Ω、分壓 12 V", "(C) 總電阻 10 Ω、分壓 8 V", "(D) 總電阻 24 Ω、分壓 12 V"], "ans": 1, "exp": "串聯總電阻 R總 ＝ 4 ＋ 6 ＝ 10 Ω；總電流 I ＝ 20 ÷ 10 ＝ 2 A；6 Ω 兩端電壓 V ＝ I × R ＝ 2 × 6 ＝ 12 V（串聯分壓與電阻成正比：20 × 6/10 ＝ 12 V）。"}, {"q": "將 3 Ω 與 6 Ω 兩個電阻「並聯」接在 6 V 電源上，請問並聯後的「總電阻」與流經電池的「總電流」各為？", "options": ["(A) 總電阻 9 Ω、總電流 0.67 A", "(B) 總電阻 2 Ω、總電流 3 A", "(C) 總電阻 4.5 Ω、總電流 1.33 A", "(D) 總電阻 2 Ω、總電流 1 A"], "ans": 1, "exp": "並聯 1/R總 ＝ 1/3 ＋ 1/6 ＝ 3/6 ＝ 1/2 ➔ R總 ＝ 2 Ω；總電流 I總 ＝ V ÷ R總 ＝ 6 ÷ 2 ＝ 3 A（也可由各支路相加：6/3 ＋ 6/6 ＝ 2 ＋ 1 ＝ 3 A）。"}, {"q": "關於「並聯電路」的總電阻特性，下列敘述何者一定正確？", "options": ["(A) 並聯的電阻越多，總電阻越大", "(B) 並聯後的總電阻一定「小於」其中任何一個分電阻", "(C) 並聯後的總電阻等於各電阻相加", "(D) 並聯電路中，電阻越大的支路電流越大"], "ans": 1, "exp": "並聯相當於增加截面積（多開幾條道路讓水流過），因此越並聯總電阻越小，必小於最小的那個分電阻；且電壓相同時，電阻越小的支路電流越大。"}, {"q": "將某發光二極體（LED）接上不同電壓測得 V 與 I 的比值（V/I）會隨電壓劇烈改變，V-I 圖並非直線，這代表 LED 屬於？", "options": ["(A) 歐姆式導體", "(B) 非歐姆式導體", "(C) 絕緣體", "(D) 超導體"], "ans": 1, "exp": "凡 V-I 關係圖不是通過原點的直線（V/I 不為定值），皆稱為非歐姆式導體，例如二極體（LED）與溫度劇烈變化的鎢絲燈泡。"}, {"q": "聖誕樹上串接了一長串小燈泡，結果其中「一顆燈泡燒斷」後，整串燈泡全部瞬間熄滅，代表這串燈泡是採用何種接法？", "options": ["(A) 串聯", "(B) 並聯", "(C) 短路", "(D) 接地"], "ans": 0, "exp": "串聯電路只有一條路徑，任一元件斷路即造成整條迴路無電流而全部熄滅；並聯電路各支路獨立，一顆壞掉其餘仍會亮。"}, {"q": "若以「水流系統」來類比基本電路，則電路中的「電池（提供電壓）」、「水流速率（電流）」與「狹窄阻礙的水管（電阻）」分別對應？", "options": ["(A) 水流、抽水馬達、水滴", "(B) 抽水馬達（水位差）、水流流量、狹窄阻礙管路", "(C) 水管、水桶、開關", "(D) 電荷、電阻、電壓"], "ans": 1, "exp": "電池像抽水馬達建立水位高度差（電壓／電位差）驅動電荷流動；單位時間流過的水量像電流；管壁狹窄粗糙阻礙水流則像電阻。"}];
+    const userAnswers = {};
+
+    function renderQuiz() {
+      const container = document.getElementById('quizContainer');
+      container.innerHTML = '';
+      quizData.forEach((item, idx) => {
+        const div = document.createElement('div');
+        div.className = 'quiz-item';
+        div.id = `q-item-${idx}`;
+        const opts = item.options.map((o, oi) => `<button class="opt-btn" onclick="answerQuiz(${idx}, ${oi})">${o}</button>`).join('');
+        div.innerHTML = `<div class="quiz-q">${idx + 1}. ${item.q}</div><div class="quiz-options">${opts}</div><div class="quiz-feedback" id="q-fb-${idx}"></div>`;
+        container.appendChild(div);
+      });
+      updateScore();
+    }
+
+    function answerQuiz(qi, oi) {
+      if (userAnswers[qi] !== undefined) return;
+      userAnswers[qi] = oi;
+      const item = quizData[qi];
+      document.getElementById(`q-item-${qi}`).querySelectorAll('.opt-btn').forEach((b, i) => {
+        b.disabled = true;
+        if (i === item.ans) b.classList.add('correct');
+        else if (i === oi) b.classList.add('wrong');
+      });
+      const fb = document.getElementById(`q-fb-${qi}`);
+      const ok = oi === item.ans;
+      fb.className = `quiz-feedback show ${ok ? 'ok' : 'err'}`;
+      fb.innerHTML = `${ok ? '✅ 答對了！' : '❌ 答錯了，正確答案為 ' + item.options[item.ans]}<br><strong>觀念解析：</strong>${item.exp}`;
+      updateScore();
+    }
+
+    function updateScore() {
+      const done = Object.keys(userAnswers).length;
+      let ok = 0;
+      for (const k in userAnswers) if (userAnswers[k] === quizData[k].ans) ok++;
+      document.getElementById('quizScore').textContent = `作答進度：${done} / ${quizData.length} 題 ｜ 答對：${ok} 題`;
+    }
+
+    function filterWrongOnly() {
+      quizData.forEach((item, idx) => {
+        const el = document.getElementById(`q-item-${idx}`);
+        el.style.display = (userAnswers[idx] !== undefined && userAnswers[idx] !== item.ans) ? 'block' : 'none';
+      });
+    }
+    function showAllQuiz() {
+      quizData.forEach((_, idx) => { document.getElementById(`q-item-${idx}`).style.display = 'block'; });
+    }
+    function resetQuiz() {
+      for (const k in userAnswers) delete userAnswers[k];
+      renderQuiz();
+    }
+
+    /* 初始化所有模擬器與題庫 */
+    updateWireSim();
+    updateOhmSim();
+    updateSpSim();
+    renderQuiz();
+  </script>
+</body>
+</html>

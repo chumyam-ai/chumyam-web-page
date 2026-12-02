@@ -1,0 +1,535 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>自然三下 Ch1 電的應用｜自然與資訊教學資源網</title>
+  <style>
+    :root {
+      --bg-top: #ffe4ec;
+      --bg-bottom: #ffffff;
+      --text-main: #4a2a35;
+      --text-muted: #7a4b5c;
+      --primary: #e86a8a;
+      --secondary: #d65c7a;
+      --card-bg: rgba(255, 255, 255, 0.95);
+      --card-border: #f7c6d4;
+      --soft-bg: #fff9fb;
+      --highlight-yellow: #fef08a;
+      --highlight-green: #bbf7d0;
+      --pos-color: #ef4444;
+      --neg-color: #2563eb;
+      --ok-color: #15803d;
+      --ok-bg: #dcfce7;
+      --err-color: #b91c1c;
+      --err-bg: #fee2e2;
+      --radius-lg: 20px;
+      --radius-md: 14px;
+    }
+    body.theme-yellow {
+      --bg-top: #fff9db;
+      --text-main: #5c4a1d;
+      --text-muted: #7d6731;
+      --primary: #c9a227;
+      --secondary: #a88b1f;
+      --card-border: #f0df9c;
+      --soft-bg: #fffdf2;
+    }
+    body.theme-orange {
+      --bg-top: #fff0e0;
+      --text-main: #5a3520;
+      --text-muted: #825338;
+      --primary: #f28c38;
+      --secondary: #d8732f;
+      --card-border: #f5cba7;
+      --soft-bg: #fff9f2;
+    }
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      font-family: "Microsoft JhengHei", "Noto Sans TC", sans-serif;
+      background: linear-gradient(180deg, var(--bg-top) 0%, var(--bg-bottom) 100%);
+      color: var(--text-main);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: flex-start;
+      padding: 20px 20px 100px 20px;
+      overflow-y: auto;
+      position: relative;
+      transition: background 0.3s ease, color 0.3s ease;
+    }
+    .falling-container {
+      position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+      pointer-events: none; z-index: 0; overflow: hidden;
+    }
+    body.no-falling .falling-container { display: none; }
+    .leaf, .flower { position: absolute; display: inline-block; animation: fall linear infinite; }
+    @keyframes fall {
+      0% { transform: translateY(-20px) translateX(0) rotate(0deg); opacity: 0.72; }
+      100% { transform: translateY(105vh) translateX(70px) rotate(360deg); opacity: 0.32; }
+    }
+    .container { width: 100%; max-width: 1120px; z-index: 1; }
+    .top-controls {
+      display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center;
+      gap: 10px; background: var(--card-bg); border: 1px solid var(--card-border);
+      border-radius: 16px; padding: 10px 18px; margin-bottom: 18px;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+    }
+    .control-group { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; font-size: 0.95rem; font-weight: bold; }
+    .home-link {
+      display: inline-flex; align-items: center; gap: 6px; text-decoration: none;
+      background: var(--primary); color: #ffffff; padding: 7px 15px; border-radius: 999px;
+      font-size: 0.92rem; font-weight: bold; transition: background 0.2s;
+    }
+    .home-link:hover { background: var(--secondary); }
+    .ctrl-btn {
+      border: 1px solid var(--card-border); background: #fff; color: var(--text-main);
+      padding: 5px 12px; border-radius: 999px; cursor: pointer; font-size: 0.9rem;
+      font-weight: bold; font-family: inherit; transition: all 0.2s;
+    }
+    .ctrl-btn:hover, .ctrl-btn.active { background: var(--primary); color: #fff; border-color: var(--primary); }
+    header {
+      text-align: center; padding: 32px 24px 26px; background: var(--card-bg);
+      border: 1px solid var(--card-border); border-radius: var(--radius-lg);
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.06); margin-bottom: 22px;
+    }
+    .chapter-badge, .badge {
+      display: inline-block; background: var(--bg-top); color: var(--secondary);
+      font-weight: bold; padding: 4px 14px; border-radius: 999px; font-size: 0.88rem;
+      margin-bottom: 10px; width: fit-content;
+    }
+    h1 { color: var(--primary); margin: 0 0 10px; font-size: clamp(1.75rem, 3.2vw, 2.4rem); }
+    header p { font-size: clamp(1.02rem, 1.8vw, 1.18rem); margin: 0 auto; max-width: 800px; line-height: 1.75; }
+    nav {
+      display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; margin-bottom: 26px;
+      position: sticky; top: 10px; z-index: 10; padding: 8px 12px;
+      background: rgba(255, 255, 255, 0.88); backdrop-filter: blur(8px);
+      border-radius: 999px; border: 1px solid var(--card-border);
+      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.05);
+    }
+    nav a {
+      text-decoration: none; background: #ffffff; color: var(--secondary);
+      border: 2px solid var(--primary); padding: 7px 16px; border-radius: 999px;
+      font-weight: bold; font-size: 0.96rem; transition: all 0.2s ease;
+    }
+    nav a:hover { background: var(--primary); color: #ffffff; }
+    .section-card {
+      background: var(--card-bg); border: 1px solid var(--card-border);
+      border-radius: var(--radius-lg); padding: 26px 28px; margin-bottom: 26px;
+      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.05); scroll-margin-top: 84px;
+    }
+    h2 {
+      color: var(--secondary); margin: 0 0 14px; border-left: 6px solid var(--primary);
+      padding-left: 12px; font-size: clamp(1.3rem, 2.2vw, 1.65rem);
+    }
+    h3 { color: var(--secondary); margin: 16px 0 8px; font-size: 1.2rem; }
+    p, li { font-size: 1.05rem; line-height: 1.8; }
+    ul, ol { padding-left: 22px; margin: 8px 0 14px; }
+    .highlight { background-color: var(--highlight-yellow); padding: 2px 7px; border-radius: 6px; font-weight: bold; }
+    .highlight-green { background-color: var(--highlight-green); padding: 2px 7px; border-radius: 6px; font-weight: bold; }
+    .pos-text { color: var(--pos-color); font-weight: bold; }
+    .neg-text { color: var(--neg-color); font-weight: bold; }
+    .arrow-anim { display: inline-block; color: #10b981; animation: pushArrow 1.5s infinite ease-in-out; font-weight: bold; }
+    @keyframes pushArrow {
+      0% { transform: translateX(0); opacity: 0.5; }
+      50% { transform: translateX(6px); opacity: 1; }
+      100% { transform: translateX(0); opacity: 0.5; }
+    }
+    .key-box {
+      background: var(--soft-bg); border: 1px solid var(--card-border);
+      border-left: 5px solid var(--primary); border-radius: var(--radius-md);
+      padding: 16px 20px; margin: 14px 0;
+    }
+    .formula-box {
+      text-align: center; background: var(--soft-bg); border: 2px solid var(--card-border);
+      border-radius: 14px; padding: 16px 18px; margin: 14px 0;
+      font-size: 1.32rem; font-weight: bold; color: var(--secondary);
+    }
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 16px; margin: 14px 0; }
+    .two-col { display: grid; grid-template-columns: repeat(auto-fit, minmax(290px, 1fr)); gap: 16px; margin: 14px 0; }
+    .mini-card, .topic-card {
+      background: #ffffff; border: 1px solid var(--card-border); border-radius: var(--radius-md); padding: 18px 20px;
+    }
+    .table-wrap { width: 100%; overflow-x: auto; margin: 16px 0; border-radius: var(--radius-md); border: 1px solid var(--card-border); }
+    table { width: 100%; border-collapse: collapse; min-width: 540px; background: #ffffff; }
+    th, td { padding: 12px 14px; border-bottom: 1px solid var(--card-border); text-align: left; font-size: 1rem; line-height: 1.65; }
+    th { background: var(--bg-top); color: var(--secondary); font-weight: bold; }
+    tr:last-child td { border-bottom: none; }
+    .sim-box { background: #ffffff; border: 2px dashed var(--primary); border-radius: var(--radius-md); padding: 20px; margin-top: 18px; }
+    .sim-title { font-weight: bold; color: var(--primary); font-size: 1.12rem; margin: 0 0 12px; display: flex; align-items: center; gap: 8px; }
+    .sim-controls { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 14px; align-items: center; }
+    .input-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px; margin-bottom: 14px; }
+    .input-group { background: var(--soft-bg); border: 1px solid var(--card-border); border-radius: 12px; padding: 10px 14px; }
+    .input-group label { display: flex; justify-content: space-between; font-weight: bold; font-size: 0.94rem; margin-bottom: 6px; color: var(--secondary); }
+    .input-group input, .input-group select {
+      width: 100%; padding: 8px 10px; border-radius: 8px; border: 1.5px solid var(--card-border);
+      font-size: 1rem; font-family: inherit; color: var(--text-main); background: #fff;
+    }
+    .input-group input[type="range"] { padding: 0; border: none; accent-color: var(--primary); }
+    .sim-stage { background: #fafafa; border: 1px solid #e5e7eb; border-radius: 12px; padding: 16px; text-align: center; }
+    .sim-stage svg { max-width: 100%; height: auto; }
+    .sim-result, .sim-status {
+      margin-top: 12px; padding: 14px 16px; border-radius: 12px; background: var(--soft-bg);
+      border: 1px solid var(--card-border); font-size: 1.02rem; line-height: 1.7; text-align: left;
+    }
+    .action-btn {
+      background: var(--primary); color: #ffffff; border: none; padding: 9px 18px; border-radius: 10px;
+      font-size: 0.98rem; font-weight: bold; cursor: pointer; font-family: inherit; transition: background 0.2s, transform 0.1s;
+    }
+    .action-btn:hover { background: var(--secondary); }
+    .action-btn:active { transform: scale(0.98); }
+    .action-btn.outline { background: #ffffff; color: var(--secondary); border: 2px solid var(--primary); }
+    .action-btn.outline:hover, .action-btn.outline.active { background: var(--primary); color: #ffffff; }
+    .quiz-header {
+      display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px;
+      background: var(--soft-bg); border: 1px solid var(--card-border); border-radius: 14px;
+      padding: 14px 18px; margin-bottom: 18px;
+    }
+    .score-pill { font-size: 1.08rem; font-weight: bold; color: var(--secondary); }
+    .quiz-item { background: #ffffff; border: 1px solid var(--card-border); border-radius: 14px; padding: 18px 20px; margin-bottom: 14px; }
+    .quiz-q { font-weight: bold; margin: 0 0 12px; font-size: 1.08rem; line-height: 1.65; }
+    .quiz-options { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 10px; }
+    .opt-btn {
+      text-align: left; padding: 11px 14px; border-radius: 10px; border: 1.5px solid var(--card-border);
+      background: #ffffff; color: var(--text-main); font-size: 1rem; cursor: pointer;
+      font-family: inherit; transition: all 0.18s;
+    }
+    .opt-btn:hover:not(:disabled) { border-color: var(--primary); background: var(--soft-bg); }
+    .opt-btn.correct { background: var(--ok-bg); border-color: var(--ok-color); color: var(--ok-color); font-weight: bold; }
+    .opt-btn.wrong { background: var(--err-bg); border-color: var(--err-color); color: var(--err-color); font-weight: bold; }
+    .quiz-feedback { margin-top: 10px; padding: 10px 14px; border-radius: 10px; font-size: 0.96rem; line-height: 1.6; display: none; }
+    .quiz-feedback.show { display: block; }
+    .quiz-feedback.ok { background: var(--ok-bg); color: var(--ok-color); }
+    .quiz-feedback.err { background: var(--err-bg); color: var(--err-color); }
+    .chapter-nav { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 12px; margin: 12px 0 20px; }
+    .chapter-nav a {
+      text-decoration: none; background: var(--card-bg); color: var(--secondary);
+      border: 2px solid var(--primary); padding: 10px 18px; border-radius: 12px; font-weight: bold; transition: all 0.2s;
+    }
+    .chapter-nav a:hover { background: var(--primary); color: #fff; }
+    .bar-track { background: #e5e7eb; height: 22px; border-radius: 999px; overflow: hidden; margin-top: 4px; }
+    .bar-fill { height: 100%; transition: width 0.25s ease; border-radius: 999px; }
+    body.large-text p, body.large-text li, body.large-text .sim-result, body.large-text .sim-status,
+    body.large-text .quiz-q, body.large-text .opt-btn, body.large-text .quiz-feedback { font-size: 1.38rem; line-height: 1.75; }
+    body.large-text th, body.large-text td { font-size: 1.28rem; }
+    body.large-text h2 { font-size: 1.85rem; }
+    body.large-text h3 { font-size: 1.48rem; }
+    footer { text-align: center; color: var(--text-muted); font-size: 0.95rem; margin-top: 16px; }
+    @media (max-width: 640px) {
+      nav { position: static; border-radius: 16px; }
+      .section-card { padding: 20px 16px; }
+    }
+</style>
+</head>
+<body>
+  <div class="falling-container" id="fallingContainer"></div>
+  <div class="container">
+    <div class="top-controls">
+      <div class="control-group"><a class="home-link" href="../index.html">⬅ 返回首頁</a></div>
+      <div class="control-group">
+        <span>🎨 主題：</span>
+        <button class="ctrl-btn active" data-theme="pink" onclick="setTheme('pink')">粉紅</button>
+        <button class="ctrl-btn" data-theme="yellow" onclick="setTheme('yellow')">淡黃</button>
+        <button class="ctrl-btn" data-theme="orange" onclick="setTheme('orange')">淡橘</button>
+      </div>
+      <div class="control-group">
+        <button class="ctrl-btn" id="fontToggleBtn" onclick="toggleLargeText()">🔍 切換投影大字模式</button>
+        <button class="ctrl-btn active" id="fallingToggleBtn" onclick="toggleFalling()">🌸 關閉飄落特效</button>
+      </div>
+    </div>
+
+    <header>
+      <span class="chapter-badge">國中自然（三下）理化 Ch1</span>
+      <h1>🔌 電的應用：電功率、用電安全與電池電解</h1>
+      <p>精通 <span class="highlight">電能、電功率與電費度數</span>，透過 <span class="highlight-green">延長線超載模擬計算器與鋅銅電池 SVG 互動圖</span> 徹底搞懂電流的熱效應與化學效應！</p>
+    </header>
+
+    <nav>
+      <a href="#power">1. 電能與電功率</a>
+      <a href="#home">2. 家庭用電與超載模擬</a>
+      <a href="#battery">3. 鋅銅電池 SVG 互動圖</a>
+      <a href="#electrolysis">4. 電解與電鍍</a>
+      <a href="#quiz">5. 隨堂測驗 (10題)</a>
+    </nav>
+
+    
+    <section class="section-card" id="power">
+      <h2>一、電流的熱效應、電能與電功率</h2>
+      <div class="formula-box">電功率 P ＝ I × V ＝ I²R ＝ V² / R（瓦特 W） ｜ 電能 E ＝ P × t（焦耳 J）</div>
+      <ul>
+        <li><strong>電費計算（度）：</strong><strong>1 度電 ＝ 1 瓩·小時（1 kWh）＝ 1000 W × 3600 s ＝ 3.6 × 10⁶ 焦耳</strong>。</li>
+        <li><strong>串聯 vs. 並聯發熱比較（會考必考！）：</strong>
+          <br>🔹 <strong>串聯</strong>時電流 I 相同 ➔ 用 <strong>P ＝ I²R</strong> ➔ 電阻愈<strong>大</strong>愈亮（發熱愈多）。
+          <br>🔹 <strong>並聯</strong>時電壓 V 相同 ➔ 用 <strong>P ＝ V²/R</strong> ➔ 電阻愈<strong>小</strong>愈亮（功率愈大）。
+        </li>
+        <li><strong>電流熱效應家電：</strong>電鍋、烤箱、吹風機、電熱水壺、電暖爐（注意：<strong>微波爐</strong>是利用電磁波震動水分子加熱，非純電阻熱效應；<strong>馬達</strong>是電流磁效應）。</li>
+      </ul>
+    </section>
+
+    <section class="section-card" id="home">
+      <h2>二、家庭用電安全與延長線超載互動模擬器</h2>
+      <div class="key-box">
+        <strong>🏠 臺灣家庭用電五大必考觀念：</strong><br>
+        1. <strong>插座規格：</strong><strong>110 V、60 Hz 交流電（AC）</strong>（每秒正負極交替變化 60 次；手機電池則是<strong>直流電 DC</strong>，需透過充電器內的<strong>整流器</strong>將交流轉直流）。<br>
+        2. <strong>電器接法：</strong>家中所有電器與插座一律採用 <span class="highlight">並聯</span>（電壓皆為 110 V，單一電器壞掉不影響其他電器）。<br>
+        3. <strong>安全保護：</strong>總開關的<strong>保險絲／無熔絲開關</strong>必採 <span class="highlight-green">串聯</span>，當發生<strong>短路</strong>或<strong>超載</strong>使總電流超過額定值時立刻斷電保護！
+      </div>
+
+      <div class="sim-box">
+        <div class="sim-title">⚡ 互動模擬 1：家庭用電延長線（110 V / 上限 15 A）安全與電費計算器</div>
+        <p style="margin-top:0;">勾選要同時插在同一條 110 V、最大承載 <strong>15 A（1650 W）</strong>延長線上的家電，並設定每日使用時數：</p>
+        <div class="grid" style="margin-bottom:14px;">
+          <label class="mini-card" style="cursor:pointer; display:flex; align-items:center; gap:10px;"><input type="checkbox" class="app-chk" value="800" checked onchange="calcPowerSim()"> <span>🍚 電鍋（800 W）</span></label>
+          <label class="mini-card" style="cursor:pointer; display:flex; align-items:center; gap:10px;"><input type="checkbox" class="app-chk" value="1100" onchange="calcPowerSim()"> <span>💨 吹風機（1100 W）</span></label>
+          <label class="mini-card" style="cursor:pointer; display:flex; align-items:center; gap:10px;"><input type="checkbox" class="app-chk" value="900" onchange="calcPowerSim()"> <span>🍞 烤麵包機（900 W）</span></label>
+          <label class="mini-card" style="cursor:pointer; display:flex; align-items:center; gap:10px;"><input type="checkbox" class="app-chk" value="60" checked onchange="calcPowerSim()"> <span>🌀 電風扇（60 W）</span></label>
+          <label class="mini-card" style="cursor:pointer; display:flex; align-items:center; gap:10px;"><input type="checkbox" class="app-chk" value="1200" onchange="calcPowerSim()"> <span>🍲 電磁爐（1200 W）</span></label>
+          <label class="mini-card" style="cursor:pointer; display:flex; align-items:center; gap:10px;"><input type="checkbox" class="app-chk" value="20" checked onchange="calcPowerSim()"> <span>📱 手機快充（20 W）</span></label>
+        </div>
+        <div class="input-grid">
+          <div class="input-group"><label for="useHours"><span>每天使用時數</span><span id="useHoursVal">2 小時</span></label><input type="range" id="useHours" min="0.5" max="12" step="0.5" value="2" oninput="calcPowerSim()"></div>
+          <div class="input-group"><label for="unitPrice">每度電費（元／度）</label><input type="number" id="unitPrice" value="3.5" step="0.5" min="1" oninput="calcPowerSim()"></div>
+        </div>
+        <div class="sim-stage" style="text-align:left;">
+          <div style="font-weight:bold; margin-bottom:6px;">目前延長線總電流負載：<span id="ampText">8.0 A / 15.0 A</span></div>
+          <div class="bar-track"><div id="ampBar" class="bar-fill" style="width:53%; background:#16a34a;"></div></div>
+          <div class="sim-status" id="powerSimResult"></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section-card" id="battery">
+      <h2>三、化學電池：鋅銅電池（伏打電池）互動圖</h2>
+      <p>電池是將<strong>化學能 ➔ 電能</strong>的裝置，利用兩種活性不同的金屬產生電位差：<span class="highlight">活性大當負極（失電子、氧化、質量變輕）</span>；<span class="highlight-green">活性小當正極（得電子、還原）</span>。</p>
+
+      <div class="sim-box">
+        <div class="sim-title">🔋 互動模擬 2：鋅銅電池（Zn-Cu）各部位點擊解析</div>
+        <div class="sim-controls">
+          <button class="action-btn outline active" onclick="showCellPart('zn', this)">➖ 負極：鋅片 (Zn)</button>
+          <button class="action-btn outline" onclick="showCellPart('cu', this)">➕ 正極：銅片 (Cu)</button>
+          <button class="action-btn outline" onclick="showCellPart('wire', this)">⚡ 導線：電子流 vs 電流</button>
+          <button class="action-btn outline" onclick="showCellPart('bridge', this)">🌉 鹽橋（KNO₃）</button>
+        </div>
+        <div class="sim-stage">
+          <svg viewBox="0 0 640 220" width="640" height="220" aria-label="鋅銅電池圖">
+            <!-- 左燒杯 ZnSO4 -->
+            <rect x="65" y="95" width="170" height="105" rx="8" fill="#f1f5f9" stroke="#475569" stroke-width="3"></rect>
+            <text x="150" y="188" text-anchor="middle" font-size="13" font-weight="bold" fill="#475569">硫酸鋅 ZnSO₄(aq)</text>
+            <!-- 右燒杯 CuSO4 -->
+            <rect x="405" y="95" width="170" height="105" rx="8" fill="#bae6fd" stroke="#0284c7" stroke-width="3"></rect>
+            <text x="490" y="188" text-anchor="middle" font-size="13" font-weight="bold" fill="#0369a1">硫酸銅 CuSO₄(aq) 藍色</text>
+            <!-- 鹽橋 -->
+            <path d="M 195 135 L 195 75 Q 195 60 210 60 L 430 60 Q 445 60 445 75 L 445 135" fill="none" stroke="#fef08a" stroke-width="20"></path>
+            <path d="M 195 135 L 195 75 Q 195 60 210 60 L 430 60 Q 445 60 445 75 L 445 135" fill="none" stroke="#ca8a04" stroke-width="2.5"></path>
+            <text x="320" y="65" text-anchor="middle" font-size="13" font-weight="bold" fill="#854d0e">鹽橋（NO₃⁻ ⬅ ｜ ➔ K⁺）</text>
+            <!-- 鋅片 -->
+            <rect x="105" y="55" width="32" height="105" rx="4" fill="#94a3b8" stroke="#334155" stroke-width="2.5"></rect>
+            <text x="121" y="112" text-anchor="middle" font-size="15" font-weight="bold" fill="#0f172a">Zn</text>
+            <text x="121" y="46" text-anchor="middle" font-size="14" font-weight="bold" fill="#2563eb">負極 (−)</text>
+            <!-- 銅片 -->
+            <rect x="503" y="55" width="32" height="105" rx="4" fill="#fb923c" stroke="#9a3412" stroke-width="2.5"></rect>
+            <text x="519" y="112" text-anchor="middle" font-size="15" font-weight="bold" fill="#7c2d12">Cu</text>
+            <text x="519" y="46" text-anchor="middle" font-size="14" font-weight="bold" fill="#dc2626">正極 (+)</text>
+            <!-- 外部導線與毫安培計 -->
+            <path d="M 121 55 L 121 22 L 519 22 L 519 55" fill="none" stroke="#334155" stroke-width="3"></path>
+            <circle cx="320" cy="22" r="18" fill="#ffffff" stroke="#e86a8a" stroke-width="3"></circle>
+            <text x="320" y="27" text-anchor="middle" font-size="14" font-weight="bold" fill="#d65c7a">mA</text>
+            <text x="215" y="16" text-anchor="middle" font-size="13" font-weight="bold" fill="#2563eb">電子流 e⁻ ➔</text>
+            <text x="425" y="16" text-anchor="middle" font-size="13" font-weight="bold" fill="#dc2626">⬅ 電流 I</text>
+          </svg>
+          <div class="sim-status" id="cellPartInfo"></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section-card" id="electrolysis">
+      <h2>四、電解水與金屬電鍍（電能 ➔ 化學能）</h2>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>化學效應實驗</th><th>使用電源</th><th>正極（接電池＋）</th><th>負極（接電池－）</th></tr></thead>
+          <tbody>
+            <tr><td><strong>電解水（加少量氫氧化鈉助導電）</strong></td><td><strong>直流電（DC）</strong></td><td>產生<strong>氧氣（O₂）</strong>，體積較少（<strong>1 份</strong>）</td><td>產生<strong>氫氣（H₂）</strong>，體積較多（<strong>2 份</strong>，有爆鳴聲）</td></tr>
+            <tr><td><strong>在鐵湯匙上鍍銅（硫酸銅溶液）</strong></td><td><strong>直流電（DC）</strong></td><td>接<strong>純銅片</strong>（銅溶解補充 Cu²⁺，質量變輕）</td><td>接<strong>鐵湯匙（被鍍物）</strong>（Cu²⁺ 得電子析出銅，質量變重）</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+  
+
+    <section class="section-card" id="quiz">
+      <h2>📝 隨堂互動測驗（共 10 題）</h2>
+      <p>點選選項即可立即核對答案與觀念解析，並可篩選錯題反覆複習！</p>
+      <div class="quiz-header">
+        <div class="score-pill" id="quizScore">作答進度：0 / 10 題 ｜ 答對：0 題</div>
+        <div style="display:flex; gap:8px; flex-wrap:wrap;">
+          <button class="action-btn outline" onclick="filterWrongOnly()">只看答錯題目</button>
+          <button class="action-btn outline" onclick="showAllQuiz()">顯示全部題目</button>
+          <button class="action-btn" onclick="resetQuiz()">↺ 重新測驗</button>
+        </div>
+      </div>
+      <div id="quizContainer"></div>
+    </section>
+
+    <div class="chapter-nav"><a href="sci-3a-ch7.html">⬅ 上一單元：三上 Ch7 太空與天體運行</a><a href="sci-3b-ch2.html">下一單元：三下 Ch2 電與磁 ➡</a></div>
+
+    <footer>
+      <p>自然與資訊教學資源網 ｜ 自然三下 Ch1 電的應用（GitHub Pages 獨立網頁版）</p>
+    </footer>
+  </div>
+
+  <script>
+    (function initCommon() {
+      const container = document.getElementById('fallingContainer');
+      if (container) {
+        const items = ['🍁', '🍃', '🌸', '🌼', '🌿'];
+        for (let i = 0; i < 18; i++) {
+          const item = document.createElement('span');
+          item.className = Math.random() > 0.5 ? 'leaf' : 'flower';
+          item.innerText = items[Math.floor(Math.random() * items.length)];
+          item.style.left = Math.random() * 100 + 'vw';
+          item.style.top = Math.random() * -20 + 'px';
+          item.style.fontSize = Math.random() * 14 + 16 + 'px';
+          item.style.animationDuration = Math.random() * 6 + 7 + 's';
+          item.style.animationDelay = Math.random() * 5 + 's';
+          container.appendChild(item);
+        }
+      }
+      window.setTheme = function(theme) {
+        document.body.classList.remove('theme-yellow', 'theme-orange');
+        if (theme === 'yellow') document.body.classList.add('theme-yellow');
+        if (theme === 'orange') document.body.classList.add('theme-orange');
+        document.querySelectorAll('[data-theme]').forEach(btn => {
+          btn.classList.toggle('active', btn.dataset.theme === theme);
+        });
+        try { localStorage.setItem('sci_theme', theme); } catch (e) {}
+      };
+      window.toggleLargeText = function(force) {
+        const isLarge = typeof force === 'boolean'
+          ? document.body.classList.toggle('large-text', force)
+          : document.body.classList.toggle('large-text');
+        const btn = document.getElementById('fontToggleBtn');
+        if (btn) {
+          btn.classList.toggle('active', isLarge);
+          btn.innerText = isLarge ? '🔍 恢復標準字級' : '🔍 切換投影大字模式';
+        }
+        try { localStorage.setItem('sci_large_text', isLarge ? '1' : '0'); } catch (e) {}
+      };
+      window.toggleFalling = function(force) {
+        const isOff = typeof force === 'boolean'
+          ? document.body.classList.toggle('no-falling', force)
+          : document.body.classList.toggle('no-falling');
+        const btn = document.getElementById('fallingToggleBtn');
+        if (btn) {
+          btn.classList.toggle('active', !isOff);
+          btn.innerText = isOff ? '🌸 開啟飄落特效' : '🌸 關閉飄落特效';
+        }
+        try { localStorage.setItem('sci_no_falling', isOff ? '1' : '0'); } catch (e) {}
+      };
+      try {
+        const t = localStorage.getItem('sci_theme');
+        if (t) window.setTheme(t);
+        if (localStorage.getItem('sci_large_text') === '1') window.toggleLargeText(true);
+        if (localStorage.getItem('sci_no_falling') === '1') window.toggleFalling(true);
+      } catch (e) {}
+    })();
+
+    function initQuiz(quizData) {
+      const container = document.getElementById('quizContainer');
+      const scoreEl = document.getElementById('quizScore');
+      if (!container) return;
+      const answers = {};
+      function updateScore() {
+        const done = Object.keys(answers).length;
+        let ok = 0;
+        for (const k in answers) if (answers[k] === quizData[k].ans) ok++;
+        scoreEl.textContent = `作答進度：${done} / ${quizData.length} 題 ｜ 答對：${ok} 題`;
+      }
+      function render() {
+        container.innerHTML = '';
+        quizData.forEach((item, idx) => {
+          const div = document.createElement('div');
+          div.className = 'quiz-item';
+          div.id = `q-item-${idx}`;
+          const opts = item.options.map((o, oi) => `<button class="opt-btn" data-q="${idx}" data-o="${oi}">${o}</button>`).join('');
+          div.innerHTML = `<div class="quiz-q">${idx + 1}. ${item.q}</div><div class="quiz-options">${opts}</div><div class="quiz-feedback" id="q-fb-${idx}"></div>`;
+          container.appendChild(div);
+        });
+        container.querySelectorAll('.opt-btn').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const qi = Number(btn.dataset.q), oi = Number(btn.dataset.o);
+            if (answers[qi] !== undefined) return;
+            answers[qi] = oi;
+            const item = quizData[qi];
+            document.getElementById(`q-item-${qi}`).querySelectorAll('.opt-btn').forEach((b, i) => {
+              b.disabled = true;
+              if (i === item.ans) b.classList.add('correct');
+              else if (i === oi) b.classList.add('wrong');
+            });
+            const fb = document.getElementById(`q-fb-${qi}`);
+            const right = oi === item.ans;
+            fb.className = `quiz-feedback show ${right ? 'ok' : 'err'}`;
+            fb.innerHTML = `${right ? '✅ 答對了！' : '❌ 答錯了，正確答案為 ' + item.options[item.ans]}<br><strong>觀念解析：</strong>${item.exp}`;
+            updateScore();
+          });
+        });
+        updateScore();
+      }
+      window.filterWrongOnly = () => quizData.forEach((item, idx) => {
+        const el = document.getElementById(`q-item-${idx}`);
+        el.style.display = (answers[idx] !== undefined && answers[idx] !== item.ans) ? 'block' : 'none';
+      });
+      window.showAllQuiz = () => quizData.forEach((_, idx) => {
+        document.getElementById(`q-item-${idx}`).style.display = 'block';
+      });
+      window.resetQuiz = () => { for (const k in answers) delete answers[k]; render(); };
+      render();
+    }
+
+    const pageQuiz = [{"q": "臺灣一般家庭牆壁插座的電力規格為「110 伏特、60 赫茲」，其代表的意義是？", "options": ["(A) 直流電 110 伏特，方向固定不變", "(B) 交流電 110 伏特，每秒正負極方向交換 60 次", "(C) 交流電 60 伏特，每秒交換 110 次", "(D) 電池供電 110 伏特"], "ans": 1, "exp": "臺灣市電為 110V / 60Hz 交流電（AC），頻率 60 Hz 代表每秒週期性正負交替 60 次。"}, {"q": "一般家庭用電的各式電器（電視、冰箱、冷氣）採用哪一種連接方式？家中總開關的「保險絲」又應如何連接？", "options": ["(A) 電器串聯、保險絲並聯", "(B) 電器並聯、保險絲串聯", "(C) 兩者皆串聯", "(D) 兩者皆並聯"], "ans": 1, "exp": "電器並聯可確保各電器電壓皆為 110V 且獨立開關；保險絲必與總電路串聯，超載熔斷才能切斷電源。"}, {"q": "當插頭與電線裸露處不小心被一條銅線直接跨接相碰，引發劇烈火花與高溫危險，這種異常情形稱為？", "options": ["(A) 斷路", "(B) 短路", "(C) 並聯", "(D) 靜電感應"], "ans": 1, "exp": "電流繞過電器直接走極低電阻的導線，造成電流瞬間暴增發熱起火，稱為「短路」。"}, {"q": "一台標示「110 V、1100 W」的吹風機正常插在 110 V 插座使用時，流經吹風機的電流為多少安培？", "options": ["(A) 0.1 A", "(B) 1 A", "(C) 10 A", "(D) 100 A"], "ans": 2, "exp": "由 P ＝ I × V ➔ 1100 ＝ I × 110 ➔ 電流 I ＝ 10 安培（A）。"}, {"q": "將一台 1000 W 的電暖爐連續開啟 3 小時，總共消耗了多少「度」電？", "options": ["(A) 0.3 度", "(B) 3 度", "(C) 30 度", "(D) 3000 度"], "ans": 1, "exp": "1 度 ＝ 1 kWh ＝ 1000 W × 1 小時；故 1000 W × 3 小時 ＝ 3 度電。"}, {"q": "下列哪一種日常家電「不是」主要利用電流的熱效應原理運作？", "options": ["(A) 電鍋", "(B) 電烤箱", "(C) 傳統烤麵包機", "(D) 電風扇馬達"], "ans": 3, "exp": "電風扇內部馬達是利用「電流的磁效應」將電能轉為動能；電鍋、烤箱與烤麵包機為電流熱效應。"}, {"q": "手機內部鋰電池提供的是直流電，但牆壁插座是交流電，充電器（豆腐頭）內部將交流電轉成直流電的核心裝置稱為？", "options": ["(A) 發電機", "(B) 整流器", "(C) 保險絲", "(D) 鹽橋"], "ans": 1, "exp": "整流器（Rectifier）可將雙向交替的交流電轉換為單向穩定的直流電供手機充電。"}, {"q": "在「鋅銅電池」放電過程中，下列敘述何者正確？", "options": ["(A) 銅片為負極，質量逐漸減少", "(B) 電子由鋅片經外導線流向銅片，硫酸銅溶液藍色逐漸變淡", "(C) 鹽橋中的負離子流向銅杯", "(D) 鋅片上不斷析出紅褐色固體"], "ans": 1, "exp": "鋅活性大於銅（Zn > Cu），鋅作負極失電子溶解變輕；電子經外導線流向銅片，銅杯 Cu²⁺ 得電子析出銅故藍色變淡。"}, {"q": "以直流電「電解水」時，在正極與負極產生的氣體種類與體積比（正極：負極）為？", "options": ["(A) 氫氣：氧氣 ＝ 2：1", "(B) 氧氣：氫氣 ＝ 1：2", "(C) 氧氣：氫氣 ＝ 2：1", "(D) 皆為氫氣"], "ans": 1, "exp": "口訣「負氫（父親）正氧、氫二氧一」：正極產生氧氣 1 份，負極產生氫氣 2 份。"}, {"q": "想利用電鍍法在「鐵鑰匙」表面鍍上一層漂亮的銅，下列接法何者正確？", "options": ["(A) 鐵鑰匙接直流電源負極、純銅片接正極，以硫酸銅作電鍍液", "(B) 鐵鑰匙接正極、純銅片接負極", "(C) 使用交流電源電鍍", "(D) 以純水作電鍍液"], "ans": 0, "exp": "電鍍必用直流電：被鍍物（鐵鑰匙）接負極讓 Cu²⁺ 得電子析出附著，欲鍍金屬（純銅片）接正極補充銅離子。"}];
+    initQuiz(pageQuiz);
+
+    function calcPowerSim() {
+      let totalW = 0;
+      document.querySelectorAll('.app-chk:checked').forEach(chk => totalW += Number(chk.value));
+      const hrs = Number(document.getElementById('useHours').value);
+      const price = Math.max(0.5, Number(document.getElementById('unitPrice').value) || 3.5);
+      document.getElementById('useHoursVal').textContent = hrs + ' 小時';
+
+      const amps = totalW / 110;
+      const pct = Math.min(100, (amps / 15) * 100);
+      const kwhDay = (totalW / 1000) * hrs;
+      const monthCost = kwhDay * 30 * price;
+
+      document.getElementById('ampText').textContent = `${amps.toFixed(1)} A / 15.0 A（總功率 ${totalW} W）`;
+      const bar = document.getElementById('ampBar');
+      bar.style.width = pct + '%';
+      bar.style.background = amps > 15 ? '#dc2626' : (amps > 12 ? '#f59e0b' : '#16a34a');
+
+      const warn = amps > 15
+        ? '🚨 <strong style="color:#b91c1c;">危險超載！</strong>總電流已超過 15 A 安全上限，過載保護器會跳電，切勿同時使用這些高功率電器！'
+        : (amps > 12 ? '⚠️ <strong>接近上限：</strong>負載已超過 80%，建議分散插在不同迴路的牆壁插座。'
+        : '✅ <strong>安全範圍內：</strong>並聯總電流低於 15 A，各電器皆正常獲得 110 V 電壓。');
+
+      document.getElementById('powerSimResult').innerHTML =
+        `${warn}<br>💡 <strong>電費估算：</strong>每日消耗 <strong>${kwhDay.toFixed(2)} 度（kWh）</strong> ｜ 一個月（30 天）約需電費 <span class="highlight">${Math.round(monthCost)} 元</span>`;
+    }
+
+    const cellInfoDB = {
+      zn: '➖ <strong>負極・鋅片（Zn）：</strong>因活性 Zn &gt; Cu，鋅容易失去電子發生<strong>氧化反應</strong>（Zn ➔ Zn²⁺ ＋ 2e⁻），鋅片質量會逐漸<strong>變輕</strong>，燒杯內 Zn²⁺ 濃度增加。',
+      cu: '➕ <strong>正極・銅片（Cu）：</strong>接收外導線流來的電子，使溶液中銅離子發生<strong>還原反應</strong>（Cu²⁺ ＋ 2e⁻ ➔ Cu），紅褐色銅析出附著使銅片<strong>變重</strong>，硫酸銅溶液藍色逐漸<strong>變淡</strong>！',
+      wire: '⚡ <strong>外電路導線：</strong><strong>電子流（e⁻）</strong>由負極（鋅）➔ 經毫安培計 ➔ 流向正極（銅）；傳統<strong>電流（I）</strong>方向與電子流相反（銅 ➔ 鋅）。',
+      bridge: '🌉 <strong>鹽橋（內裝硝酸鉀 KNO₃ 等易溶電解質）：</strong>兩大功能：① 溝通內電路形成完整通路；② 維持兩杯溶液<strong>電中性</strong>（負離子 NO₃⁻ 移向鋅杯、正離子 K⁺ 移向銅杯）。若移除鹽橋，電流立刻歸零！'
+    };
+    function showCellPart(k, btn) {
+      document.getElementById('cellPartInfo').innerHTML = cellInfoDB[k];
+      if (btn) { btn.parentElement.querySelectorAll('.action-btn').forEach(b => b.classList.remove('active')); btn.classList.add('active'); }
+    }
+    calcPowerSim();
+    showCellPart('zn');
+  
+  </script>
+</body>
+</html>

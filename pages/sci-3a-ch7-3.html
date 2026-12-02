@@ -1,0 +1,687 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>自然三上 7-3 日地月的相對運動｜自然與資訊教學資源網</title>
+  <style>
+    :root {
+      --bg-top: #ffe4ec;
+      --bg-bottom: #ffffff;
+      --text-main: #4a2a35;
+      --text-muted: #7a4b5c;
+      --primary: #e86a8a;
+      --secondary: #d65c7a;
+      --card-bg: rgba(255, 255, 255, 0.95);
+      --card-border: #f7c6d4;
+      --soft-bg: #fff9fb;
+      --highlight-yellow: #fef08a;
+      --highlight-green: #bbf7d0;
+      --pos-color: #ef4444;
+      --neg-color: #2563eb;
+      --ok-color: #15803d;
+      --ok-bg: #dcfce7;
+      --err-color: #b91c1c;
+      --err-bg: #fee2e2;
+      --radius-lg: 20px;
+      --radius-md: 14px;
+    }
+    body.theme-yellow {
+      --bg-top: #fff9db;
+      --text-main: #5c4a1d;
+      --text-muted: #7d6731;
+      --primary: #c9a227;
+      --secondary: #a88b1f;
+      --card-border: #f0df9c;
+      --soft-bg: #fffdf2;
+    }
+    body.theme-orange {
+      --bg-top: #fff0e0;
+      --text-main: #5a3520;
+      --text-muted: #825338;
+      --primary: #f28c38;
+      --secondary: #d8732f;
+      --card-border: #f5cba7;
+      --soft-bg: #fff9f2;
+    }
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      font-family: "Microsoft JhengHei", "Noto Sans TC", sans-serif;
+      background: linear-gradient(180deg, var(--bg-top) 0%, var(--bg-bottom) 100%);
+      color: var(--text-main);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: flex-start;
+      padding: 20px 20px 100px 20px;
+      overflow-y: auto;
+      position: relative;
+      transition: background 0.3s ease, color 0.3s ease;
+    }
+    .falling-container {
+      position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+      pointer-events: none; z-index: 0; overflow: hidden;
+    }
+    body.no-falling .falling-container { display: none; }
+    .leaf, .flower { position: absolute; display: inline-block; animation: fall linear infinite; }
+    @keyframes fall {
+      0% { transform: translateY(-20px) translateX(0) rotate(0deg); opacity: 0.72; }
+      100% { transform: translateY(105vh) translateX(70px) rotate(360deg); opacity: 0.32; }
+    }
+    .container { width: 100%; max-width: 1120px; z-index: 1; }
+    .top-controls {
+      display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center;
+      gap: 10px; background: var(--card-bg); border: 1px solid var(--card-border);
+      border-radius: 16px; padding: 10px 18px; margin-bottom: 14px;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+    }
+    .control-group { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; font-size: 0.95rem; font-weight: bold; }
+    .home-link {
+      display: inline-flex; align-items: center; gap: 6px; text-decoration: none;
+      background: var(--primary); color: #ffffff; padding: 7px 14px; border-radius: 999px;
+      font-size: 0.92rem; font-weight: bold; transition: background 0.2s;
+    }
+    .home-link:hover { background: var(--secondary); }
+    .sub-tabs {
+      display: flex; flex-wrap: wrap; justify-content: center; gap: 8px;
+      margin-bottom: 18px;
+    }
+    .sub-tab {
+      text-decoration: none; padding: 8px 16px; border-radius: 999px;
+      font-weight: bold; font-size: 0.95rem; border: 2px solid var(--primary);
+      background: rgba(255,255,255,0.9); color: var(--secondary); transition: all 0.2s;
+    }
+    .sub-tab:hover, .sub-tab.current { background: var(--primary); color: #ffffff; }
+    .ctrl-btn {
+      border: 1px solid var(--card-border); background: #fff; color: var(--text-main);
+      padding: 5px 12px; border-radius: 999px; cursor: pointer; font-size: 0.9rem;
+      font-weight: bold; font-family: inherit; transition: all 0.2s;
+    }
+    .ctrl-btn:hover, .ctrl-btn.active { background: var(--primary); color: #fff; border-color: var(--primary); }
+    header {
+      text-align: center; padding: 32px 24px 26px; background: var(--card-bg);
+      border: 1px solid var(--card-border); border-radius: var(--radius-lg);
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.06); margin-bottom: 22px;
+    }
+    .chapter-badge, .badge {
+      display: inline-block; background: var(--bg-top); color: var(--secondary);
+      font-weight: bold; padding: 4px 14px; border-radius: 999px; font-size: 0.88rem;
+      margin-bottom: 10px; width: fit-content;
+    }
+    h1 { color: var(--primary); margin: 0 0 10px; font-size: clamp(1.75rem, 3.2vw, 2.4rem); }
+    header p { font-size: clamp(1.02rem, 1.8vw, 1.18rem); margin: 0 auto; max-width: 820px; line-height: 1.75; }
+    nav {
+      display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; margin-bottom: 26px;
+      position: sticky; top: 10px; z-index: 10; padding: 8px 12px;
+      background: rgba(255, 255, 255, 0.88); backdrop-filter: blur(8px);
+      border-radius: 999px; border: 1px solid var(--card-border);
+      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.05);
+    }
+    nav a {
+      text-decoration: none; background: #ffffff; color: var(--secondary);
+      border: 2px solid var(--primary); padding: 7px 16px; border-radius: 999px;
+      font-weight: bold; font-size: 0.96rem; transition: all 0.2s ease;
+    }
+    nav a:hover { background: var(--primary); color: #ffffff; }
+    .section-card {
+      background: var(--card-bg); border: 1px solid var(--card-border);
+      border-radius: var(--radius-lg); padding: 26px 28px; margin-bottom: 26px;
+      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.05); scroll-margin-top: 84px;
+    }
+    h2 {
+      color: var(--secondary); margin: 0 0 14px; border-left: 6px solid var(--primary);
+      padding-left: 12px; font-size: clamp(1.3rem, 2.2vw, 1.65rem);
+    }
+    h3 { color: var(--secondary); margin: 16px 0 8px; font-size: 1.2rem; }
+    p, li { font-size: 1.05rem; line-height: 1.8; }
+    ul, ol { padding-left: 22px; margin: 8px 0 14px; }
+    .highlight { background-color: var(--highlight-yellow); padding: 2px 7px; border-radius: 6px; font-weight: bold; }
+    .highlight-green { background-color: var(--highlight-green); padding: 2px 7px; border-radius: 6px; font-weight: bold; }
+    .pos-text { color: var(--pos-color); font-weight: bold; }
+    .neg-text { color: var(--neg-color); font-weight: bold; }
+    .arrow-anim { display: inline-block; color: #10b981; animation: pushArrow 1.5s infinite ease-in-out; font-weight: bold; }
+    @keyframes pushArrow {
+      0% { transform: translateX(0); opacity: 0.5; }
+      50% { transform: translateX(6px); opacity: 1; }
+      100% { transform: translateX(0); opacity: 0.5; }
+    }
+    .key-box {
+      background: var(--soft-bg); border: 1px solid var(--card-border);
+      border-left: 5px solid var(--primary); border-radius: var(--radius-md);
+      padding: 16px 20px; margin: 14px 0;
+    }
+    .formula-box {
+      text-align: center; background: var(--soft-bg); border: 2px solid var(--card-border);
+      border-radius: 14px; padding: 16px 18px; margin: 14px 0;
+      font-size: 1.25rem; font-weight: bold; color: var(--secondary);
+    }
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 16px; margin: 14px 0; }
+    .two-col { display: grid; grid-template-columns: repeat(auto-fit, minmax(290px, 1fr)); gap: 16px; margin: 14px 0; }
+    .mini-card, .topic-card {
+      background: #ffffff; border: 1px solid var(--card-border); border-radius: var(--radius-md); padding: 18px 20px;
+    }
+    .topic-card { display: flex; flex-direction: column; justify-content: space-between; transition: transform 0.2s, box-shadow 0.2s; }
+    .topic-card:hover { transform: translateY(-3px); box-shadow: 0 8px 18px rgba(0, 0, 0, 0.08); }
+    .card-link { display: inline-flex; align-items: center; gap: 6px; text-decoration: none; color: var(--primary); font-weight: bold; margin-top: 8px; }
+    .table-wrap { width: 100%; overflow-x: auto; margin: 16px 0; border-radius: var(--radius-md); border: 1px solid var(--card-border); }
+    table { width: 100%; border-collapse: collapse; min-width: 540px; background: #ffffff; }
+    th, td { padding: 12px 14px; border-bottom: 1px solid var(--card-border); text-align: left; font-size: 1rem; line-height: 1.65; }
+    th { background: var(--bg-top); color: var(--secondary); font-weight: bold; }
+    tr:last-child td { border-bottom: none; }
+    .sim-box { background: #ffffff; border: 2px dashed var(--primary); border-radius: var(--radius-md); padding: 20px; margin-top: 18px; }
+    .sim-title { font-weight: bold; color: var(--primary); font-size: 1.12rem; margin: 0 0 12px; display: flex; align-items: center; gap: 8px; }
+    .sim-controls { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 14px; align-items: center; }
+    .input-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px; margin-bottom: 14px; }
+    .input-group { background: var(--soft-bg); border: 1px solid var(--card-border); border-radius: 12px; padding: 10px 14px; }
+    .input-group label { display: flex; justify-content: space-between; font-weight: bold; font-size: 0.94rem; margin-bottom: 6px; color: var(--secondary); }
+    .input-group input, .input-group select {
+      width: 100%; padding: 8px 10px; border-radius: 8px; border: 1.5px solid var(--card-border);
+      font-size: 1rem; font-family: inherit; color: var(--text-main); background: #fff;
+    }
+    .input-group input[type="range"] { padding: 0; border: none; accent-color: var(--primary); }
+    .sim-stage { background: #fafafa; border: 1px solid #e5e7eb; border-radius: 12px; padding: 16px; text-align: center; }
+    .sim-stage svg { max-width: 100%; height: auto; }
+    .sim-result, .sim-status {
+      margin-top: 12px; padding: 14px 16px; border-radius: 12px; background: var(--soft-bg);
+      border: 1px solid var(--card-border); font-size: 1.02rem; line-height: 1.7; text-align: left;
+    }
+    .action-btn {
+      background: var(--primary); color: #ffffff; border: none; padding: 9px 18px; border-radius: 10px;
+      font-size: 0.98rem; font-weight: bold; cursor: pointer; font-family: inherit; transition: background 0.2s, transform 0.1s;
+    }
+    .action-btn:hover { background: var(--secondary); }
+    .action-btn:active { transform: scale(0.98); }
+    .action-btn.outline { background: #ffffff; color: var(--secondary); border: 2px solid var(--primary); }
+    .action-btn.outline:hover, .action-btn.outline.active { background: var(--primary); color: #ffffff; }
+    .quiz-header {
+      display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px;
+      background: var(--soft-bg); border: 1px solid var(--card-border); border-radius: 14px;
+      padding: 14px 18px; margin-bottom: 18px;
+    }
+    .score-pill { font-size: 1.08rem; font-weight: bold; color: var(--secondary); }
+    .quiz-item { background: #ffffff; border: 1px solid var(--card-border); border-radius: 14px; padding: 18px 20px; margin-bottom: 14px; }
+    .quiz-q { font-weight: bold; margin: 0 0 12px; font-size: 1.08rem; line-height: 1.65; }
+    .quiz-options { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 10px; }
+    .opt-btn {
+      text-align: left; padding: 11px 14px; border-radius: 10px; border: 1.5px solid var(--card-border);
+      background: #ffffff; color: var(--text-main); font-size: 1rem; cursor: pointer;
+      font-family: inherit; transition: all 0.18s;
+    }
+    .opt-btn:hover:not(:disabled) { border-color: var(--primary); background: var(--soft-bg); }
+    .opt-btn.correct { background: var(--ok-bg); border-color: var(--ok-color); color: var(--ok-color); font-weight: bold; }
+    .opt-btn.wrong { background: var(--err-bg); border-color: var(--err-color); color: var(--err-color); font-weight: bold; }
+    .quiz-feedback { margin-top: 10px; padding: 10px 14px; border-radius: 10px; font-size: 0.96rem; line-height: 1.6; display: none; }
+    .quiz-feedback.show { display: block; }
+    .quiz-feedback.ok { background: var(--ok-bg); color: var(--ok-color); }
+    .quiz-feedback.err { background: var(--err-bg); color: var(--err-color); }
+    .chapter-nav { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 12px; margin: 12px 0 20px; }
+    .chapter-nav a {
+      text-decoration: none; background: var(--card-bg); color: var(--secondary);
+      border: 2px solid var(--primary); padding: 10px 18px; border-radius: 12px; font-weight: bold; transition: all 0.2s;
+    }
+    .chapter-nav a:hover { background: var(--primary); color: #fff; }
+    .bar-track { background: #e5e7eb; height: 22px; border-radius: 999px; overflow: hidden; margin-top: 4px; display:flex; }
+    body.large-text p, body.large-text li, body.large-text .sim-result, body.large-text .sim-status,
+    body.large-text .quiz-q, body.large-text .opt-btn, body.large-text .quiz-feedback { font-size: 1.38rem; line-height: 1.75; }
+    body.large-text th, body.large-text td { font-size: 1.28rem; }
+    body.large-text h2 { font-size: 1.85rem; }
+    body.large-text h3 { font-size: 1.48rem; }
+    footer { text-align: center; color: var(--text-muted); font-size: 0.95rem; margin-top: 16px; }
+    @media (max-width: 640px) {
+      nav { position: static; border-radius: 16px; }
+      .section-card { padding: 20px 16px; }
+    }
+</style>
+</head>
+<body>
+  <div class="falling-container" id="fallingContainer"></div>
+  <div class="container">
+    <div class="top-controls">
+      <div class="control-group"><a class="home-link" href="../index.html">⬅ 返回首頁</a></div>
+      <div class="control-group">
+        <span>🎨 主題：</span>
+        <button class="ctrl-btn active" data-theme="pink" onclick="setTheme('pink')">粉紅</button>
+        <button class="ctrl-btn" data-theme="yellow" onclick="setTheme('yellow')">淡黃</button>
+        <button class="ctrl-btn" data-theme="orange" onclick="setTheme('orange')">淡橘</button>
+      </div>
+      <div class="control-group">
+        <button class="ctrl-btn" id="fontToggleBtn" onclick="toggleLargeText()">🔍 切換投影大字模式</button>
+        <button class="ctrl-btn active" id="fallingToggleBtn" onclick="toggleFalling()">🌸 關閉飄落特效</button>
+      </div>
+    </div>
+
+    <div class="sub-tabs"><a class="sub-tab" href="sci-3a-ch7.html">🌌 Ch7 總導覽</a><a class="sub-tab" href="sci-3a-ch7-1.html">🪐 7-1 宇宙與太陽系</a><a class="sub-tab" href="sci-3a-ch7-2.html">☀️ 7-2 晝夜與四季</a><a class="sub-tab current" href="sci-3a-ch7-3.html">🌙 7-3 日地月的相對運動</a></div>
+
+    <header>
+      <span class="chapter-badge">國中自然（三上）第 7 章・7-3</span>
+      <h1>🌙 7-3 日、地、月的相對運動</h1>
+      <p>一次攻克三大魔王考點：<span class="highlight">農曆 1～30 日雙視角月相模擬器</span>、<span class="highlight-green">日食與月食光影排位模擬</span>，以及 <strong>潮汐大潮小潮與滿潮時間計算器</strong>！</p>
+    </header>
+
+    <nav><a href="#moonphase">1. 雙視角月相模擬器</a>
+      <a href="#eclipse">2. 日食與月食模擬器</a>
+      <a href="#tide">3. 海洋潮汐與滿潮計算器</a>
+      <a href="#quiz">4. 隨堂測驗 (10題)</a></nav>
+
+    
+    <section class="section-card" id="moonphase">
+      <h2>一、月球的自轉、公轉與雙視角月相模擬器</h2>
+      <div class="key-box">
+        <strong>🌕 月球運動必考鐵則：</strong><br>
+        1. <strong>同步自轉：</strong>月球自轉週期 <strong>＝</strong> 繞地球公轉週期，因此月球<strong>永遠以同一面朝向地球</strong>（我們在地球看不到月球背面）。<br>
+        2. <strong>朔望月週期：</strong>月相盈虧循環一次（初一 ➔ 下次初一）約 <strong>29.5 天</strong>（農曆一個月）。<br>
+        3. <strong>北半球月相超級口訣：</strong><span class="highlight">「上上上西西、下下下東東」</span><br>
+           • <strong>上弦月（初七、初八）：</strong><strong>上</strong>半夜可見、在<strong>西</strong>方天空、亮面朝<strong>西（右半邊亮）</strong>！<br>
+           • <strong>下弦月（廿二、廿三）：</strong><strong>下</strong>半夜可見、在<strong>東</strong>方天空、亮面朝<strong>東（左半邊亮）</strong>！
+      </div>
+
+      <div class="sim-box">
+        <div class="sim-title">🌙 互動模擬 1：太空俯視（日地月相對位置）＋ 北半球仰望月相「雙視角同步模擬器」</div>
+        <div class="sim-controls">
+          <button class="action-btn outline" onclick="setLunar(1)">🌑 初一（朔）</button>
+          <button class="action-btn outline" onclick="setLunar(8)">🌓 初八（上弦月）</button>
+          <button class="action-btn outline" onclick="setLunar(15)">🌕 十五（望／滿月）</button>
+          <button class="action-btn outline" onclick="setLunar(23)">🌗 廿三（下弦月）</button>
+        </div>
+        <div class="input-group" style="margin-bottom:14px;">
+          <label for="lunarDay"><span>拖拉調整農曆日期</span><span id="lunarDayVal">農曆 15 日（望／滿月）</span></label>
+          <input type="range" id="lunarDay" min="1" max="30" step="1" value="15" oninput="drawDualMoon()">
+        </div>
+        <div class="sim-stage">
+          <div class="two-col" style="margin:0; align-items:center;">
+            <svg id="spaceMoonSvg" viewBox="0 0 340 220" width="340" height="220" aria-label="太空俯視日地月相對位置"></svg>
+            <svg id="viewMoonSvg" viewBox="0 0 300 220" width="300" height="220" aria-label="地球北半球所見月相"></svg>
+          </div>
+          <div class="sim-status" id="moonStatus"></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section-card" id="eclipse">
+      <h2>二、日食與月食互動光影模擬器</h2>
+      <p>由於<strong>白道面</strong>（月球公轉軌道面）與<strong>黃道面</strong>（地球公轉軌道面）之間有約 <strong>5° 夾角</strong>，並非每個月的初一、十五都會發生日食與月食，只有當日、地、月三者精準排成一直線時才會出現！</p>
+
+      <div class="sim-box">
+        <div class="sim-title">🌑 互動模擬 2：點選食象類型，觀察太陽、地球、月球排列與本影／半影區</div>
+        <div class="sim-controls">
+          <button class="action-btn outline active" onclick="showEclipse('solar_total', this)">🌑 日全食（初一・本影）</button>
+          <button class="action-btn outline" onclick="showEclipse('solar_annular', this)">💍 日環食（初一・遠地點）</button>
+          <button class="action-btn outline" onclick="showEclipse('lunar_total', this)">🩸 月全食（十五・紅月亮）</button>
+          <button class="action-btn outline" onclick="showEclipse('no_eclipse', this)">📐 為何每月不會都發生？（5° 夾角）</button>
+        </div>
+        <div class="sim-stage">
+          <svg id="eclipseSvg" viewBox="0 0 640 200" width="640" height="200" aria-label="日月食光影模擬圖"></svg>
+          <div class="sim-status" id="eclipseInfo"></div>
+        </div>
+      </div>
+
+      <div class="table-wrap" style="margin-top:16px;">
+        <table>
+          <thead><tr><th>比較項目</th><th>日食（日全食／日環食／日偏食）</th><th>月食（月全食／月偏食）</th></tr></thead>
+          <tbody>
+            <tr><td><strong>排列順序</strong></td><td><strong>太陽 — 月球 — 地球</strong></td><td><strong>太陽 — 地球 — 月球</strong></td></tr>
+            <tr><td><strong>發生日期</strong></td><td>必在<strong>農曆初一（朔）</strong></td><td>必在<strong>農曆十五（望）</strong></td></tr>
+            <tr><td><strong>可見範圍與時間</strong></td><td>範圍狹窄、全食僅數分鐘</td><td>整個夜半球皆可見、可持續數小時（沒有月環食！）</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="section-card" id="tide">
+      <h2>三、海洋潮汐、大潮小潮與滿潮時間計算器</h2>
+      <ul>
+        <li><strong>潮汐成因：</strong>主要由<strong>月球引力</strong>（次為太陽引力）與地月公轉慣性離心作用，使地球面向月球與背向月球兩側同時隆起形成<strong>滿潮</strong>，垂直的兩側形成<strong>乾潮</strong>。</li>
+        <li><strong>每日週期規律：</strong>地球每天自轉一圈，同一海邊一天約有 <strong>2 次滿潮、2 次乾潮</strong>。因自轉同時月球也向東公轉，因此：
+          <br>🔹 兩次相鄰滿潮間隔：約 <span class="highlight">12 小時 25 分</span>（一次滿潮到乾潮約 6 小時 12 分）。
+          <br>🔹 隔天同一時段滿潮：每天會<strong>延後約 50 分鐘</strong>！
+        </li>
+        <li><strong>大潮 vs. 小潮：</strong>農曆<strong>初一、十五</strong>日地月成直線 ➔ 引力疊加形成<span class="highlight">大潮</span>（滿潮最高、乾潮最低、潮差最大）；農曆<strong>初七八、廿二廿三</strong>成直角 ➔ <span class="highlight-green">小潮</span>（潮差最小）。</li>
+      </ul>
+
+      <div class="sim-box">
+        <div class="sim-title">🌊 互動模擬 3：海岸滿潮／乾潮時間自動推算器（+6h12m / +12h25m / +50m）</div>
+        <div class="input-grid">
+          <div class="input-group"><label for="tideHr">今日第一次滿潮「時（0～23）」</label><input type="number" id="tideHr" min="0" max="23" value="8" oninput="calcTide()"></div>
+          <div class="input-group"><label for="tideMin">今日第一次滿潮「分（0～59）」</label><input type="number" id="tideMin" min="0" max="59" value="10" oninput="calcTide()"></div>
+        </div>
+        <div class="sim-result" id="tideResult"></div>
+      </div>
+    </section>
+  
+    
+    <section class="section-card" id="quiz">
+      <h2>📝 隨堂互動測驗（共 10 題）</h2>
+      <p>點選選項即可立即核對解答與觀念解析，支援只看錯題與重新測驗！</p>
+      <div class="quiz-header">
+        <div class="score-pill" id="quizScore">作答進度：0 / 10 題 ｜ 答對：0 題</div>
+        <div style="display:flex; gap:8px; flex-wrap:wrap;">
+          <button class="action-btn outline" onclick="filterWrongOnly()">只看答錯題目</button>
+          <button class="action-btn outline" onclick="showAllQuiz()">顯示全部題目</button>
+          <button class="action-btn" onclick="resetQuiz()">↺ 重新測驗</button>
+        </div>
+      </div>
+      <div id="quizContainer"></div>
+    </section>
+    <div class="chapter-nav"><a href="sci-3a-ch7-2.html">⬅ 上一節：7-2 晝夜與四季</a><a href="sci-3b-ch1.html">下一節：三下 Ch1 電的應用 ➡</a></div>
+
+    <footer>
+      <p>自然與資訊教學資源網 ｜ 自然三上 7-3 日地月的相對運動（GitHub Pages 獨立網頁版）</p>
+    </footer>
+  </div>
+
+  <script>
+    (function initCommon() {
+      const container = document.getElementById('fallingContainer');
+      if (container) {
+        const items = ['🍁', '🍃', '🌸', '🌼', '🌿'];
+        for (let i = 0; i < 18; i++) {
+          const item = document.createElement('span');
+          item.className = Math.random() > 0.5 ? 'leaf' : 'flower';
+          item.innerText = items[Math.floor(Math.random() * items.length)];
+          item.style.left = Math.random() * 100 + 'vw';
+          item.style.top = Math.random() * -20 + 'px';
+          item.style.fontSize = Math.random() * 14 + 16 + 'px';
+          item.style.animationDuration = Math.random() * 6 + 7 + 's';
+          item.style.animationDelay = Math.random() * 5 + 's';
+          container.appendChild(item);
+        }
+      }
+      window.setTheme = function(theme) {
+        document.body.classList.remove('theme-yellow', 'theme-orange');
+        if (theme === 'yellow') document.body.classList.add('theme-yellow');
+        if (theme === 'orange') document.body.classList.add('theme-orange');
+        document.querySelectorAll('[data-theme]').forEach(btn => {
+          btn.classList.toggle('active', btn.dataset.theme === theme);
+        });
+        try { localStorage.setItem('sci_theme', theme); } catch (e) {}
+      };
+      window.toggleLargeText = function(force) {
+        const isLarge = typeof force === 'boolean'
+          ? document.body.classList.toggle('large-text', force)
+          : document.body.classList.toggle('large-text');
+        const btn = document.getElementById('fontToggleBtn');
+        if (btn) {
+          btn.classList.toggle('active', isLarge);
+          btn.innerText = isLarge ? '🔍 恢復標準字級' : '🔍 切換投影大字模式';
+        }
+        try { localStorage.setItem('sci_large_text', isLarge ? '1' : '0'); } catch (e) {}
+      };
+      window.toggleFalling = function(force) {
+        const isOff = typeof force === 'boolean'
+          ? document.body.classList.toggle('no-falling', force)
+          : document.body.classList.toggle('no-falling');
+        const btn = document.getElementById('fallingToggleBtn');
+        if (btn) {
+          btn.classList.toggle('active', !isOff);
+          btn.innerText = isOff ? '🌸 開啟飄落特效' : '🌸 關閉飄落特效';
+        }
+        try { localStorage.setItem('sci_no_falling', isOff ? '1' : '0'); } catch (e) {}
+      };
+      try {
+        const t = localStorage.getItem('sci_theme');
+        if (t) window.setTheme(t);
+        if (localStorage.getItem('sci_large_text') === '1') window.toggleLargeText(true);
+        if (localStorage.getItem('sci_no_falling') === '1') window.toggleFalling(true);
+      } catch (e) {}
+    })();
+
+    function initQuiz(quizData) {
+      const container = document.getElementById('quizContainer');
+      const scoreEl = document.getElementById('quizScore');
+      if (!container) return;
+      const answers = {};
+      function updateScore() {
+        const done = Object.keys(answers).length;
+        let ok = 0;
+        for (const k in answers) if (answers[k] === quizData[k].ans) ok++;
+        scoreEl.textContent = `作答進度：${done} / ${quizData.length} 題 ｜ 答對：${ok} 題`;
+      }
+      function render() {
+        container.innerHTML = '';
+        quizData.forEach((item, idx) => {
+          const div = document.createElement('div');
+          div.className = 'quiz-item';
+          div.id = `q-item-${idx}`;
+          const opts = item.options.map((o, oi) => `<button class="opt-btn" data-q="${idx}" data-o="${oi}">${o}</button>`).join('');
+          div.innerHTML = `<div class="quiz-q">${idx + 1}. ${item.q}</div><div class="quiz-options">${opts}</div><div class="quiz-feedback" id="q-fb-${idx}"></div>`;
+          container.appendChild(div);
+        });
+        container.querySelectorAll('.opt-btn').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const qi = Number(btn.dataset.q), oi = Number(btn.dataset.o);
+            if (answers[qi] !== undefined) return;
+            answers[qi] = oi;
+            const item = quizData[qi];
+            document.getElementById(`q-item-${qi}`).querySelectorAll('.opt-btn').forEach((b, i) => {
+              b.disabled = true;
+              if (i === item.ans) b.classList.add('correct');
+              else if (i === oi) b.classList.add('wrong');
+            });
+            const fb = document.getElementById(`q-fb-${qi}`);
+            const right = oi === item.ans;
+            fb.className = `quiz-feedback show ${right ? 'ok' : 'err'}`;
+            fb.innerHTML = `${right ? '✅ 答對了！' : '❌ 答錯了，正確答案為 ' + item.options[item.ans]}<br><strong>觀念解析：</strong>${item.exp}`;
+            updateScore();
+          });
+        });
+        updateScore();
+      }
+      window.filterWrongOnly = () => quizData.forEach((item, idx) => {
+        const el = document.getElementById(`q-item-${idx}`);
+        el.style.display = (answers[idx] !== undefined && answers[idx] !== item.ans) ? 'block' : 'none';
+      });
+      window.showAllQuiz = () => quizData.forEach((_, idx) => {
+        document.getElementById(`q-item-${idx}`).style.display = 'block';
+      });
+      window.resetQuiz = () => { for (const k in answers) delete answers[k]; render(); };
+      render();
+    }
+
+    const pageQuiz = [{"q": "人們在地球上永遠只能看見月球的同一面，而看不到月球背面，其根本原因是？", "options": ["(A) 月球本身不會自轉", "(B) 月球自轉週期恰好等於繞地球公轉週期（同步自轉）", "(C) 地球沒有自轉", "(D) 太陽只照亮月球同一面"], "ans": 1, "exp": "月球自轉一圈與公轉地球一圈所需時間相同（同步自轉），故永遠以同一面朝向地球。"}, {"q": "在臺灣（北半球）傍晚 6 點太陽剛下山時，發現正頭頂（天頂）掛著「右半邊明亮」的半圓月亮，這一天是農曆幾日？", "options": ["(A) 初一（朔）", "(B) 初七、初八（上弦月）", "(C) 十五（望）", "(D) 廿二、廿三（下弦月）"], "ans": 1, "exp": "口訣「上上上西西」：上弦月（初七八）正午升起、傍晚 6 點達天頂、午夜西沉，北半球見右半邊亮。"}, {"q": "農曆十五滿月（望）當天，月亮大約在幾點從東方升起？幾點抵達天頂？", "options": ["(A) 清晨 6 點升起、中午 12 點達天頂", "(B) 傍晚 6 點升起（日落月升）、午夜 12 點達天頂", "(C) 午夜 12 點升起、清晨 6 點達天頂", "(D) 中午 12 點升起、傍晚 6 點達天頂"], "ans": 1, "exp": "滿月時月球與太陽位於地球正相反兩側，因此日落（18:00）月升、午夜（00:00）在天頂、日出（06:00）月落。"}, {"q": "發生「日環食」而不是「日全食」時，月球正處於公轉軌道上的什麼位置？", "options": ["(A) 距離地球較近（近地點），視直徑大於太陽", "(B) 距離地球較遠（遠地點），視直徑略小於太陽，本影未觸及地表", "(C) 農曆十五滿月位置", "(D) 地球跑到太陽與月球中間"], "ans": 1, "exp": "當初一月球恰位於遠地點時，月球看起來比太陽略小無法完全遮住日面，本影尖端落在高空，地面便看到金環狀的日環食。"}, {"q": "為什麼會發生「日環食」，卻從來沒有聽過「月環食」？", "options": ["(A) 地球直徑比月球大很多，在月球軌道處地球本影寬度遠大於月球直徑", "(B) 月球不會進入地球影子", "(C) 月食只發生在白天", "(D) 地球沒有本影區"], "ans": 0, "exp": "地球體積遠大於月球，在月球公轉距離處地球本影仍比月球寬許多，月球進入時會完全被吞沒成月全食，不會出現環食。"}, {"q": "月全食發生時，月球完全進入地球本影卻不會完全變黑消失，而是呈現神祕的「暗紅銅色（紅月亮）」，原因是？", "options": ["(A) 月球表面火山同時爆發", "(B) 地球大氣層將太陽波長較長的「紅光」折射偏折到月球表面", "(C) 火星的紅光照到月球", "(D) 月球自己發紅光"], "ans": 1, "exp": "陽光通過地球大氣層時，短波藍光多被散射，長波紅光則折射進入地球本影並照亮月球，形成紅月亮。"}, {"q": "為什麼不是每個月的農曆初一都會出現日食、農曆十五都會出現月食？", "options": ["(A) 月球有時會停止公轉", "(B) 月球公轉的白道面與地球公轉的黃道面約有 5° 夾角", "(C) 太陽白天不在天上", "(D) 地球自轉軸傾斜 23.5°"], "ans": 1, "exp": "白道面與黃道面傾斜約 5°，多數初一、十五時月球在黃道上方或下方擦過，未精準排成直線。"}, {"q": "若今天台中高美濕地上午的滿潮時刻為「09:00」，則今天下午大約幾點會出現「乾潮」（最適合走入潮間帶觀察招潮蟹）？", "options": ["(A) 11:00", "(B) 15:12（約下午 3 點出頭）", "(C) 21:25", "(D) 隔天 09:50"], "ans": 1, "exp": "一次滿潮到緊接著的乾潮約間隔 6 小時 12 分 ➔ 09:00 ＋ 6 小時 12 分 ＝ 15:12（約下午 3 點 12 分）。"}, {"q": "承上題，若今天上午滿潮為 09:00，請問「明天」上午的滿潮大約會落在幾點？", "options": ["(A) 08:10", "(B) 09:00", "(C) 09:50", "(D) 12:00"], "ans": 2, "exp": "因地球自轉同時月球向東公轉，每天滿潮時刻約延後 50 分鐘，故明日上午滿潮約為 09:50。"}, {"q": "「大潮（潮差最大）」與「小潮（潮差最小）」分別出現在農曆的哪些日期前後？", "options": ["(A) 大潮：初一與十五；小潮：初七八與廿二廿三", "(B) 大潮：初七八；小潮：初一與十五", "(C) 大潮只在冬天、小潮只在夏天", "(D) 每天潮差皆完全相同"], "ans": 0, "exp": "初一、十五日地月成一直線，太陽與月球引潮力相加形成大潮；初七八、廿二廿三成直角，引潮力互相抵消部分形成小潮。"}];
+    initQuiz(pageQuiz);
+
+    function setLunar(d) {
+      document.getElementById('lunarDay').value = d;
+      drawDualMoon();
+    }
+
+    function drawDualMoon() {
+      const day = Number(document.getElementById('lunarDay').value);
+      let phaseName = '', rise = '', set = '', tide = '一般潮差', ecl = '無';
+      if (day === 1 || day === 30) {
+        phaseName = '朔（新月・全暗）'; rise = '約 06:00'; set = '約 18:00';
+        tide = '🌊 大潮（潮差最大）'; ecl = '可能發生日食';
+      } else if (day <= 6) {
+        phaseName = '眉月（上蛾眉月・右側亮）'; rise = '上午'; set = '傍晚後不久';
+      } else if (day === 7 || day === 8) {
+        phaseName = '上弦月（右半邊亮）'; rise = '約 12:00（正午）'; set = '約 00:00（午夜）';
+        tide = '〰️ 小潮（潮差最小）';
+      } else if (day <= 14) {
+        phaseName = '盈凸月（右側大半亮）'; rise = '下午'; set = '凌晨';
+      } else if (day === 15 || day === 16) {
+        phaseName = '望（滿月・全亮）'; rise = '約 18:00（日落月升）'; set = '約 06:00（日出月落）';
+        tide = '🌊 大潮（潮差最大）'; ecl = '可能發生月食';
+      } else if (day <= 21) {
+        phaseName = '虧凸月（左側大半亮）'; rise = '晚上'; set = '上午';
+      } else if (day === 22 || day === 23) {
+        phaseName = '下弦月（左半邊亮）'; rise = '約 00:00（午夜）'; set = '約 12:00（正午）';
+        tide = '〰️ 小潮（潮差最小）';
+      } else {
+        phaseName = '殘月（下蛾眉月・左側微亮）'; rise = '凌晨（東方可見）'; set = '下午';
+      }
+
+      document.getElementById('lunarDayVal').textContent = `農曆 ${day} 日（${phaseName}）`;
+
+      // Left SVG: Top-down North Pole view (Sunlight coming from LEFT -> Day 1 moon on LEFT between Sun & Earth; moves CCW: Day 8 bottom, Day 15 right, Day 23 top)
+      const ex = 195, ey = 112, orbR = 72;
+      const theta = ((day - 1) / 29) * 2 * Math.PI; // 0=left, pi/2=bottom, pi=right, 3pi/2=top
+      const mx = ex - orbR * Math.cos(theta);
+      const my = ey + orbR * Math.sin(theta);
+
+      document.getElementById('spaceMoonSvg').innerHTML = `
+        <rect x="0" y="0" width="340" height="220" rx="14" fill="#0f172a"></rect>
+        <text x="170" y="20" text-anchor="middle" font-size="13" font-weight="bold" fill="#fef08a">🛰️ 太空北極上空俯視（逆時針公轉）</text>
+        <!-- 左側陽光箭頭 -->
+        <line x1="12" y1="62" x2="62" y2="62" stroke="#fde047" stroke-width="3"></line>
+        <polygon points="68,62 58,56 58,68" fill="#fde047"></polygon>
+        <line x1="12" y1="112" x2="62" y2="112" stroke="#fde047" stroke-width="3"></line>
+        <polygon points="68,112 58,106 58,118" fill="#fde047"></polygon>
+        <line x1="12" y1="162" x2="62" y2="162" stroke="#fde047" stroke-width="3"></line>
+        <polygon points="68,162 58,156 58,168" fill="#fde047"></polygon>
+        <text x="36" y="196" text-anchor="middle" font-size="12" font-weight="bold" fill="#fde047">☀️ 太陽光 ➔</text>
+
+        <!-- 月球公轉軌道 -->
+        <circle cx="${ex}" cy="${ey}" r="${orbR}" fill="none" stroke="#475569" stroke-width="2" stroke-dasharray="5 4"></circle>
+        <!-- 地球（左亮右暗） -->
+        <circle cx="${ex}" cy="${ey}" r="22" fill="#38bdf8"></circle>
+        <path d="M ${ex} ${ey - 22} A 22 22 0 0 1 ${ex} ${ey + 22} Z" fill="#1e293b" opacity="0.72"></path>
+        <text x="${ex}" y="${ey + 4}" text-anchor="middle" font-size="11" font-weight="bold" fill="#fff">地球</text>
+        <!-- 參考標記 -->
+        <text x="${ex - orbR - 22}" y="${ey + 4}" text-anchor="middle" font-size="11" fill="#94a3b8">初一</text>
+        <text x="${ex}" y="${ey + orbR + 18}" text-anchor="middle" font-size="11" fill="#94a3b8">初八</text>
+        <text x="${ex + orbR + 22}" y="${ey + 4}" text-anchor="middle" font-size="11" fill="#94a3b8">十五</text>
+        <text x="${ex}" y="${ey - orbR - 8}" text-anchor="middle" font-size="11" fill="#94a3b8">廿三</text>
+        <!-- 月球（永遠左亮右暗，因陽光從左來） -->
+        <circle cx="${mx.toFixed(1)}" cy="${my.toFixed(1)}" r="13" fill="#fef08a" stroke="#facc15" stroke-width="1.5"></circle>
+        <path d="M ${mx.toFixed(1)} ${(my - 13).toFixed(1)} A 13 13 0 0 1 ${mx.toFixed(1)} ${(my + 13).toFixed(1)} Z" fill="#334155"></path>
+      `;
+
+      // Right SVG: Earth Northern Hemisphere view
+      const vx = 150, vy = 108, vr = 56;
+      const cosT = Math.cos(theta);
+      const rx = Math.abs(cosT) * vr;
+      let litPath = '';
+      if (day === 1 || day === 30) {
+        litPath = '';
+      } else if (day === 15) {
+        litPath = `<circle cx="${vx}" cy="${vy}" r="${vr}" fill="#fef08a"></circle>`;
+      } else if (theta < Math.PI) {
+        const sw = cosT > 0 ? 0 : 1;
+        litPath = `<path d="M ${vx} ${vy - vr} A ${vr} ${vr} 0 0 1 ${vx} ${vy + vr} A ${rx.toFixed(1)} ${vr} 0 0 ${sw} ${vx} ${vy - vr} Z" fill="#fef08a"></path>`;
+      } else {
+        const sw = cosT < 0 ? 0 : 1;
+        litPath = `<path d="M ${vx} ${vy - vr} A ${vr} ${vr} 0 0 0 ${vx} ${vy + vr} A ${rx.toFixed(1)} ${vr} 0 0 ${sw} ${vx} ${vy - vr} Z" fill="#fef08a"></path>`;
+      }
+
+      document.getElementById('viewMoonSvg').innerHTML = `
+        <rect x="0" y="0" width="300" height="220" rx="14" fill="#0f172a"></rect>
+        <text x="150" y="22" text-anchor="middle" font-size="13" font-weight="bold" fill="#bbf7d0">🔭 北半球地面仰望月相</text>
+        <text x="36" y="114" font-size="13" font-weight="bold" fill="#cbd5e1">東</text>
+        <text x="264" y="114" text-anchor="end" font-size="13" font-weight="bold" fill="#cbd5e1">西</text>
+        <circle cx="${vx}" cy="${vy}" r="${vr}" fill="#334155" stroke="#64748b" stroke-width="2"></circle>
+        ${litPath}
+        <text x="150" y="198" text-anchor="middle" font-size="14" font-weight="bold" fill="#fef08a">${phaseName}</text>
+      `;
+
+      document.getElementById('moonStatus').innerHTML =
+        `🌙 <strong>農曆 ${day} 日（${phaseName}）：</strong><br>`
+        + `🕒 <strong>月出／月落時間：</strong>月出 ${rise} ｜ 月落 ${set}<br>`
+        + `🌊 <strong>潮汐與特殊天象：</strong>${tide} ｜ 食象條件：<strong>${ecl}</strong>`;
+    }
+
+    function showEclipse(mode, btn) {
+      if (btn) { btn.parentElement.querySelectorAll('.action-btn').forEach(b => b.classList.remove('active')); btn.classList.add('active'); }
+      const svg = document.getElementById('eclipseSvg');
+      const info = document.getElementById('eclipseInfo');
+      if (mode === 'solar_total') {
+        svg.innerHTML = `
+          <rect x="0" y="0" width="640" height="200" rx="14" fill="#0f172a"></rect>
+          <circle cx="70" cy="100" r="52" fill="#fde047" stroke="#f59e0b" stroke-width="4"></circle>
+          <text x="70" y="106" text-anchor="middle" font-size="15" font-weight="bold" fill="#78350f">太陽</text>
+          <!-- 半影與本影 -->
+          <polygon points="70,48 530,152 530,48 70,152" fill="#94a3b8" opacity="0.18"></polygon>
+          <polygon points="335,84 535,100 335,116" fill="#020617" opacity="0.92"></polygon>
+          <!-- 月球 -->
+          <circle cx="335" cy="100" r="16" fill="#cbd5e1"></circle>
+          <text x="335" y="68" text-anchor="middle" font-size="13" font-weight="bold" fill="#e2e8f0">月球（初一）</text>
+          <!-- 地球 -->
+          <circle cx="535" cy="100" r="36" fill="#38bdf8"></circle>
+          <circle cx="501" cy="100" r="6" fill="#020617" stroke="#ef4444" stroke-width="2"></circle>
+          <text x="535" y="156" text-anchor="middle" font-size="13" font-weight="bold" fill="#fef08a">地球（本影處見日全食！）</text>
+        `;
+        info.innerHTML = '🌑 <strong>日全食（農曆初一・朔）：</strong>排列順序為 <strong>太陽 — 月球 — 地球</strong>。月球距離地球較近時，月球<strong>本影</strong>剛好掃過地表一小塊區域，區內看見太陽完全被遮蔽（日全食），周圍半影區則看見日偏食！';
+      } else if (mode === 'solar_annular') {
+        svg.innerHTML = `
+          <rect x="0" y="0" width="640" height="200" rx="14" fill="#0f172a"></rect>
+          <circle cx="70" cy="100" r="52" fill="#fde047" stroke="#f59e0b" stroke-width="4"></circle>
+          <text x="70" y="106" text-anchor="middle" font-size="15" font-weight="bold" fill="#78350f">太陽</text>
+          <!-- 本影尖端未達地球 -->
+          <polygon points="275,85 450,100 275,115" fill="#020617" opacity="0.9"></polygon>
+          <polygon points="450,100 530,84 530,116" fill="#f59e0b" opacity="0.28"></polygon>
+          <circle cx="275" cy="100" r="15" fill="#cbd5e1"></circle>
+          <text x="275" y="68" text-anchor="middle" font-size="13" font-weight="bold" fill="#e2e8f0">月球（較遠・遠地點）</text>
+          <circle cx="535" cy="100" r="36" fill="#38bdf8"></circle>
+          <circle cx="500" cy="100" r="8" fill="none" stroke="#fde047" stroke-width="3"></circle>
+          <text x="515" y="156" text-anchor="middle" font-size="13" font-weight="bold" fill="#fef08a">本影延伸區見「金環日環食」！</text>
+        `;
+        info.innerHTML = '💍 <strong>日環食（農曆初一・月球位於遠地點）：</strong>月球離地球較遠，看起來比太陽略小，本影尖端落在半空中未觸及地球，位於本影延伸區（偽本影）的觀測者便看見太陽外圈露出明亮金環！';
+      } else if (mode === 'lunar_total') {
+        svg.innerHTML = `
+          <rect x="0" y="0" width="640" height="200" rx="14" fill="#0f172a"></rect>
+          <circle cx="70" cy="100" r="52" fill="#fde047" stroke="#f59e0b" stroke-width="4"></circle>
+          <text x="70" y="106" text-anchor="middle" font-size="15" font-weight="bold" fill="#78350f">太陽</text>
+          <!-- 地球寬大本影 -->
+          <polygon points="340,64 600,82 600,118 340,136" fill="#020617" opacity="0.9"></polygon>
+          <circle cx="340" cy="100" r="36" fill="#38bdf8"></circle>
+          <text x="340" y="52" text-anchor="middle" font-size="13" font-weight="bold" fill="#7dd3fc">地球（遮住陽光）</text>
+          <!-- 紅月亮完全進入本影 -->
+          <circle cx="515" cy="100" r="15" fill="#b91c1c" stroke="#fca5a5" stroke-width="2"></circle>
+          <text x="515" y="150" text-anchor="middle" font-size="13" font-weight="bold" fill="#fca5a5">🩸 月球（十五・紅月亮）</text>
+        `;
+        info.innerHTML = '🩸 <strong>月全食（農曆十五・望）：</strong>排列順序為 <strong>太陽 — 地球 — 月球</strong>。地球本影遠大於月球（故<strong>絕無月環食</strong>），月球整個躲進本影時，地球大氣折射長波紅光使其呈現神秘的<strong>暗紅銅色</strong>，且整個夜半球都看得到！';
+      } else {
+        svg.innerHTML = `
+          <rect x="0" y="0" width="640" height="200" rx="14" fill="#0f172a"></rect>
+          <circle cx="75" cy="100" r="44" fill="#fde047"></circle>
+          <text x="75" y="105" text-anchor="middle" font-size="14" font-weight="bold" fill="#78350f">太陽</text>
+          <!-- 黃道面（水平） -->
+          <line x1="120" y1="100" x2="600" y2="100" stroke="#38bdf8" stroke-width="2.5" stroke-dasharray="6 4"></line>
+          <text x="240" y="120" font-size="12" fill="#7dd3fc">黃道面（地球公轉軌道面）</text>
+          <!-- 白道面（傾斜） -->
+          <line x1="330" y1="145" x2="550" y2="55" stroke="#fef08a" stroke-width="3"></line>
+          <text x="510" y="48" text-anchor="middle" font-size="12" font-weight="bold" fill="#fef08a">白道面（傾斜約 5°！）</text>
+          <circle cx="440" cy="100" r="24" fill="#38bdf8"></circle>
+          <circle cx="365" cy="131" r="11" fill="#cbd5e1"></circle>
+          <circle cx="515" cy="69" r="11" fill="#fef08a"></circle>
+          <text x="440" y="176" text-anchor="middle" font-size="13" font-weight="bold" fill="#f8fafc">多數初一、十五時，月球在陰影上方或下方擦過，不會發生食象！</text>
+        `;
+        info.innerHTML = '📐 <strong>白道與黃道的 5° 夾角：</strong>因為月球繞地球軌道面（白道）與地球繞太陽軌道面（黃道）並不完全重合，所以並不是每個月的初一、十五都會發生日食與月食！';
+      }
+    }
+
+    function fmtClock(totalMin) {
+      const dayOff = Math.floor(totalMin / 1440);
+      const m = ((totalMin % 1440) + 1440) % 1440;
+      const hh = String(Math.floor(m / 60)).padStart(2, '0');
+      const mm = String(m % 60).padStart(2, '0');
+      const tag = dayOff === 0 ? '今日' : '明日';
+      return `${tag} ${hh}:${mm}`;
+    }
+
+    function calcTide() {
+      const h = Math.max(0, Math.min(23, Number(document.getElementById('tideHr').value) || 0));
+      const m = Math.max(0, Math.min(59, Number(document.getElementById('tideMin').value) || 0));
+      const t0 = h * 60 + m;
+      const low1 = t0 + 6 * 60 + 12;
+      const high2 = t0 + 12 * 60 + 25;
+      const low2 = t0 + 18 * 60 + 37;
+      const nextDayHigh = t0 + 24 * 60 + 50;
+
+      document.getElementById('tideResult').innerHTML =
+        `🌊 <strong>今日第一次滿潮：</strong>${fmtClock(t0)}<br>`
+        + `🏖️ <strong>緊接著的乾潮（＋6 時 12 分）：</strong><span class="highlight-green">${fmtClock(low1)}</span>（最適合潮間帶觀察！）<br>`
+        + `🌊 <strong>下一次滿潮（＋12 時 25 分）：</strong><span class="highlight">${fmtClock(high2)}</span><br>`
+        + `🏖️ <strong>下一次乾潮（＋18 時 37 分）：</strong>${fmtClock(low2)}<br>`
+        + `📅 <strong>明日同一時段滿潮（延後約 50 分鐘）：</strong><strong>${fmtClock(nextDayHigh)}</strong>`;
+    }
+
+    drawDualMoon();
+    showEclipse('solar_total');
+    calcTide();
+  
+  </script>
+</body>
+</html>

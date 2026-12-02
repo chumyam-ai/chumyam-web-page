@@ -1,0 +1,491 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>自然二上 Ch3 波動與聲音｜自然與資訊教學資源網</title>
+  <style>
+    :root {
+      --bg-top: #ffe4ec;
+      --bg-bottom: #ffffff;
+      --text-main: #4a2a35;
+      --text-muted: #7a4b5c;
+      --primary: #e86a8a;
+      --secondary: #d65c7a;
+      --card-bg: rgba(255, 255, 255, 0.95);
+      --card-border: #f7c6d4;
+      --soft-bg: #fff9fb;
+      --highlight-yellow: #fef08a;
+      --highlight-green: #bbf7d0;
+      --pos-color: #ef4444;
+      --neg-color: #2563eb;
+      --ok-color: #15803d;
+      --ok-bg: #dcfce7;
+      --err-color: #b91c1c;
+      --err-bg: #fee2e2;
+      --radius-lg: 20px;
+      --radius-md: 14px;
+    }
+    body.theme-yellow {
+      --bg-top: #fff9db;
+      --text-main: #5c4a1d;
+      --text-muted: #7d6731;
+      --primary: #c9a227;
+      --secondary: #a88b1f;
+      --card-border: #f0df9c;
+      --soft-bg: #fffdf2;
+    }
+    body.theme-orange {
+      --bg-top: #fff0e0;
+      --text-main: #5a3520;
+      --text-muted: #825338;
+      --primary: #f28c38;
+      --secondary: #d8732f;
+      --card-border: #f5cba7;
+      --soft-bg: #fff9f2;
+    }
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      font-family: "Microsoft JhengHei", "Noto Sans TC", sans-serif;
+      background: linear-gradient(180deg, var(--bg-top) 0%, var(--bg-bottom) 100%);
+      color: var(--text-main);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: flex-start;
+      padding: 20px 20px 100px 20px;
+      overflow-y: auto;
+      position: relative;
+      transition: background 0.3s ease, color 0.3s ease;
+    }
+    .falling-container {
+      position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+      pointer-events: none; z-index: 0; overflow: hidden;
+    }
+    body.no-falling .falling-container { display: none; }
+    .leaf, .flower { position: absolute; display: inline-block; animation: fall linear infinite; }
+    @keyframes fall {
+      0% { transform: translateY(-20px) translateX(0) rotate(0deg); opacity: 0.72; }
+      100% { transform: translateY(105vh) translateX(70px) rotate(360deg); opacity: 0.32; }
+    }
+    .container { width: 100%; max-width: 1120px; z-index: 1; }
+    .top-controls {
+      display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center;
+      gap: 10px; background: var(--card-bg); border: 1px solid var(--card-border);
+      border-radius: 16px; padding: 10px 18px; margin-bottom: 18px;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+    }
+    .control-group { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; font-size: 0.95rem; font-weight: bold; }
+    .home-link {
+      display: inline-flex; align-items: center; gap: 6px; text-decoration: none;
+      background: var(--primary); color: #ffffff; padding: 7px 15px; border-radius: 999px;
+      font-size: 0.92rem; font-weight: bold; transition: background 0.2s;
+    }
+    .home-link:hover { background: var(--secondary); }
+    .ctrl-btn {
+      border: 1px solid var(--card-border); background: #fff; color: var(--text-main);
+      padding: 5px 12px; border-radius: 999px; cursor: pointer; font-size: 0.9rem;
+      font-weight: bold; font-family: inherit; transition: all 0.2s;
+    }
+    .ctrl-btn:hover, .ctrl-btn.active { background: var(--primary); color: #fff; border-color: var(--primary); }
+    header {
+      text-align: center; padding: 32px 24px 26px; background: var(--card-bg);
+      border: 1px solid var(--card-border); border-radius: var(--radius-lg);
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.06); margin-bottom: 22px;
+    }
+    .chapter-badge, .badge {
+      display: inline-block; background: var(--bg-top); color: var(--secondary);
+      font-weight: bold; padding: 4px 14px; border-radius: 999px; font-size: 0.88rem;
+      margin-bottom: 10px; width: fit-content;
+    }
+    h1 { color: var(--primary); margin: 0 0 10px; font-size: clamp(1.75rem, 3.2vw, 2.4rem); }
+    header p { font-size: clamp(1.02rem, 1.8vw, 1.18rem); margin: 0 auto; max-width: 800px; line-height: 1.75; }
+    nav {
+      display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; margin-bottom: 26px;
+      position: sticky; top: 10px; z-index: 10; padding: 8px 12px;
+      background: rgba(255, 255, 255, 0.88); backdrop-filter: blur(8px);
+      border-radius: 999px; border: 1px solid var(--card-border);
+      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.05);
+    }
+    nav a {
+      text-decoration: none; background: #ffffff; color: var(--secondary);
+      border: 2px solid var(--primary); padding: 7px 16px; border-radius: 999px;
+      font-weight: bold; font-size: 0.96rem; transition: all 0.2s ease;
+    }
+    nav a:hover { background: var(--primary); color: #ffffff; }
+    .section-card {
+      background: var(--card-bg); border: 1px solid var(--card-border);
+      border-radius: var(--radius-lg); padding: 26px 28px; margin-bottom: 26px;
+      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.05); scroll-margin-top: 84px;
+    }
+    h2 {
+      color: var(--secondary); margin: 0 0 14px; border-left: 6px solid var(--primary);
+      padding-left: 12px; font-size: clamp(1.3rem, 2.2vw, 1.65rem);
+    }
+    h3 { color: var(--secondary); margin: 16px 0 8px; font-size: 1.2rem; }
+    p, li { font-size: 1.05rem; line-height: 1.8; }
+    ul, ol { padding-left: 22px; margin: 8px 0 14px; }
+    .highlight { background-color: var(--highlight-yellow); padding: 2px 7px; border-radius: 6px; font-weight: bold; }
+    .highlight-green { background-color: var(--highlight-green); padding: 2px 7px; border-radius: 6px; font-weight: bold; }
+    .pos-text { color: var(--pos-color); font-weight: bold; }
+    .neg-text { color: var(--neg-color); font-weight: bold; }
+    .arrow-anim { display: inline-block; color: #10b981; animation: pushArrow 1.5s infinite ease-in-out; font-weight: bold; }
+    @keyframes pushArrow {
+      0% { transform: translateX(0); opacity: 0.5; }
+      50% { transform: translateX(6px); opacity: 1; }
+      100% { transform: translateX(0); opacity: 0.5; }
+    }
+    .key-box {
+      background: var(--soft-bg); border: 1px solid var(--card-border);
+      border-left: 5px solid var(--primary); border-radius: var(--radius-md);
+      padding: 16px 20px; margin: 14px 0;
+    }
+    .formula-box {
+      text-align: center; background: var(--soft-bg); border: 2px solid var(--card-border);
+      border-radius: 14px; padding: 16px 18px; margin: 14px 0;
+      font-size: 1.32rem; font-weight: bold; color: var(--secondary);
+    }
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 16px; margin: 14px 0; }
+    .two-col { display: grid; grid-template-columns: repeat(auto-fit, minmax(290px, 1fr)); gap: 16px; margin: 14px 0; }
+    .mini-card, .topic-card {
+      background: #ffffff; border: 1px solid var(--card-border); border-radius: var(--radius-md); padding: 18px 20px;
+    }
+    .table-wrap { width: 100%; overflow-x: auto; margin: 16px 0; border-radius: var(--radius-md); border: 1px solid var(--card-border); }
+    table { width: 100%; border-collapse: collapse; min-width: 540px; background: #ffffff; }
+    th, td { padding: 12px 14px; border-bottom: 1px solid var(--card-border); text-align: left; font-size: 1rem; line-height: 1.65; }
+    th { background: var(--bg-top); color: var(--secondary); font-weight: bold; }
+    tr:last-child td { border-bottom: none; }
+    .sim-box { background: #ffffff; border: 2px dashed var(--primary); border-radius: var(--radius-md); padding: 20px; margin-top: 18px; }
+    .sim-title { font-weight: bold; color: var(--primary); font-size: 1.12rem; margin: 0 0 12px; display: flex; align-items: center; gap: 8px; }
+    .sim-controls { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 14px; align-items: center; }
+    .input-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px; margin-bottom: 14px; }
+    .input-group { background: var(--soft-bg); border: 1px solid var(--card-border); border-radius: 12px; padding: 10px 14px; }
+    .input-group label { display: flex; justify-content: space-between; font-weight: bold; font-size: 0.94rem; margin-bottom: 6px; color: var(--secondary); }
+    .input-group input, .input-group select {
+      width: 100%; padding: 8px 10px; border-radius: 8px; border: 1.5px solid var(--card-border);
+      font-size: 1rem; font-family: inherit; color: var(--text-main); background: #fff;
+    }
+    .input-group input[type="range"] { padding: 0; border: none; accent-color: var(--primary); }
+    .sim-stage { background: #fafafa; border: 1px solid #e5e7eb; border-radius: 12px; padding: 16px; text-align: center; }
+    .sim-stage svg { max-width: 100%; height: auto; }
+    .sim-result, .sim-status {
+      margin-top: 12px; padding: 14px 16px; border-radius: 12px; background: var(--soft-bg);
+      border: 1px solid var(--card-border); font-size: 1.02rem; line-height: 1.7; text-align: left;
+    }
+    .action-btn {
+      background: var(--primary); color: #ffffff; border: none; padding: 9px 18px; border-radius: 10px;
+      font-size: 0.98rem; font-weight: bold; cursor: pointer; font-family: inherit; transition: background 0.2s, transform 0.1s;
+    }
+    .action-btn:hover { background: var(--secondary); }
+    .action-btn:active { transform: scale(0.98); }
+    .action-btn.outline { background: #ffffff; color: var(--secondary); border: 2px solid var(--primary); }
+    .action-btn.outline:hover, .action-btn.outline.active { background: var(--primary); color: #ffffff; }
+    .quiz-header {
+      display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px;
+      background: var(--soft-bg); border: 1px solid var(--card-border); border-radius: 14px;
+      padding: 14px 18px; margin-bottom: 18px;
+    }
+    .score-pill { font-size: 1.08rem; font-weight: bold; color: var(--secondary); }
+    .quiz-item { background: #ffffff; border: 1px solid var(--card-border); border-radius: 14px; padding: 18px 20px; margin-bottom: 14px; }
+    .quiz-q { font-weight: bold; margin: 0 0 12px; font-size: 1.08rem; line-height: 1.65; }
+    .quiz-options { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 10px; }
+    .opt-btn {
+      text-align: left; padding: 11px 14px; border-radius: 10px; border: 1.5px solid var(--card-border);
+      background: #ffffff; color: var(--text-main); font-size: 1rem; cursor: pointer;
+      font-family: inherit; transition: all 0.18s;
+    }
+    .opt-btn:hover:not(:disabled) { border-color: var(--primary); background: var(--soft-bg); }
+    .opt-btn.correct { background: var(--ok-bg); border-color: var(--ok-color); color: var(--ok-color); font-weight: bold; }
+    .opt-btn.wrong { background: var(--err-bg); border-color: var(--err-color); color: var(--err-color); font-weight: bold; }
+    .quiz-feedback { margin-top: 10px; padding: 10px 14px; border-radius: 10px; font-size: 0.96rem; line-height: 1.6; display: none; }
+    .quiz-feedback.show { display: block; }
+    .quiz-feedback.ok { background: var(--ok-bg); color: var(--ok-color); }
+    .quiz-feedback.err { background: var(--err-bg); color: var(--err-color); }
+    .chapter-nav { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 12px; margin: 12px 0 20px; }
+    .chapter-nav a {
+      text-decoration: none; background: var(--card-bg); color: var(--secondary);
+      border: 2px solid var(--primary); padding: 10px 18px; border-radius: 12px; font-weight: bold; transition: all 0.2s;
+    }
+    .chapter-nav a:hover { background: var(--primary); color: #fff; }
+    body.large-text p, body.large-text li, body.large-text .sim-result, body.large-text .sim-status,
+    body.large-text .quiz-q, body.large-text .opt-btn, body.large-text .quiz-feedback { font-size: 1.38rem; line-height: 1.75; }
+    body.large-text th, body.large-text td { font-size: 1.28rem; }
+    body.large-text h2 { font-size: 1.85rem; }
+    body.large-text h3 { font-size: 1.48rem; }
+    footer { text-align: center; color: var(--text-muted); font-size: 0.95rem; margin-top: 16px; }
+    @media (max-width: 640px) {
+      nav { position: static; border-radius: 16px; }
+      .section-card { padding: 20px 16px; }
+    }
+</style>
+</head>
+<body>
+  <div class="falling-container" id="fallingContainer"></div>
+  <div class="container">
+    <div class="top-controls">
+      <div class="control-group"><a class="home-link" href="../index.html">⬅ 返回首頁</a></div>
+      <div class="control-group">
+        <span>🎨 主題：</span>
+        <button class="ctrl-btn active" data-theme="pink" onclick="setTheme('pink')">粉紅</button>
+        <button class="ctrl-btn" data-theme="yellow" onclick="setTheme('yellow')">淡黃</button>
+        <button class="ctrl-btn" data-theme="orange" onclick="setTheme('orange')">淡橘</button>
+      </div>
+      <div class="control-group">
+        <button class="ctrl-btn" id="fontToggleBtn" onclick="toggleLargeText()">🔍 切換投影大字模式</button>
+        <button class="ctrl-btn active" id="fallingToggleBtn" onclick="toggleFalling()">🌸 關閉飄落特效</button>
+      </div>
+    </div>
+
+    <header>
+      <span class="chapter-badge">國中自然（二上）理化 Ch3</span>
+      <h1>🌊 波動、聲音與回聲</h1>
+      <p>透視 <span class="highlight">橫波與縱波</span>、使用互動波形繪圖器理解 <span class="highlight-green">振幅、波長、頻率與波速</span>，並練習聲音三要素與回聲測距！</p>
+    </header>
+
+    <nav>
+      <a href="#wave">1. 波動與互動波形</a>
+      <a href="#sound">2. 聲速與聲音三要素</a>
+      <a href="#echo">3. 波速與回聲計算器</a>
+      <a href="#quiz">4. 隨堂測驗 (10題)</a>
+    </nav>
+
+    
+    <section class="section-card" id="wave">
+      <h2>一、波動的傳播與橫波、縱波</h2>
+      <div class="key-box">
+        <strong>🌊 波動核心鐵則：</strong>波向前傳遞的是<span class="highlight">能量與波形</span>，<strong>介質只在原處往復振動，不會隨波前進</strong>！一個完整週期內，介質共振動經過 <strong>4 個振幅</strong>的距離。
+      </div>
+      <ul>
+        <li><strong>橫波（高低波）：</strong>介質振動方向與波前進方向<strong>垂直</strong>（例如繩波、水波近似、地震 S 波、光波）。</li>
+        <li><strong>縱波（疏密波）：</strong>介質振動方向與波前進方向<strong>平行</strong>（例如<strong>聲波</strong>、地震 P 波）。</li>
+        <li><strong>頻率（f）與週期（T）：</strong>互為倒數（<strong>f ＝ 1 / T</strong>）；波速公式：<strong>v ＝ f × λ ＝ λ ÷ T</strong>。</li>
+      </ul>
+
+      <div class="sim-box">
+        <div class="sim-title">〰️ 互動模擬 1：橫波波形即時繪圖器（觀察振幅、波長與頻率變化）</div>
+        <div class="input-grid">
+          <div class="input-group"><label for="ampSlider"><span>振幅 A（決定能量／響度）</span><span id="ampVal">40</span></label><input type="range" id="ampSlider" min="15" max="65" value="40" oninput="drawWave()"></div>
+          <div class="input-group"><label for="freqSlider"><span>波數／頻率 f（決定音調）</span><span id="freqVal">2 Hz</span></label><input type="range" id="freqSlider" min="1" max="5" step="0.5" value="2" oninput="drawWave()"></div>
+        </div>
+        <div class="sim-stage">
+          <svg id="waveSvg" viewBox="0 0 640 170" width="640" height="170" aria-label="波形模擬圖">
+            <line x1="20" y1="85" x2="620" y2="85" stroke="#9ca3af" stroke-width="2" stroke-dasharray="6 4"></line>
+            <path id="wavePath" d="" fill="none" stroke="#e86a8a" stroke-width="4"></path>
+            <g id="waveMarks"></g>
+          </svg>
+          <div class="sim-status" id="waveSimStatus"></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section-card" id="sound">
+      <h2>二、聲音的傳播速率與聲音三要素</h2>
+      <ul>
+        <li><strong>力學波特性：</strong>聲波需要介質，<strong>無法在真空中傳播</strong>。傳聲速率：<strong>固體 &gt; 液體 &gt; 氣體</strong>；在空氣中速率隨溫度升高而變快：<strong>v ＝ 331 ＋ 0.6 × T（°C）</strong>（m/s）。</li>
+        <li><strong>人耳聽覺範圍：</strong>20 Hz ～ 20,000 Hz（超過 20,000 Hz 稱為<strong>超聲波</strong>，應用於聲納、胎兒超音波、蝙蝠回聲定位）。</li>
+      </ul>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>聲音三要素</th><th>決定物理量</th><th>單位與重點說明</th></tr></thead>
+          <tbody>
+            <tr><td><strong>響度（大小聲）</strong></td><td><strong>振幅</strong>大小</td><td>單位：<strong>分貝（dB）</strong>；振幅越大響度越大、聲音傳得越遠（但不改變聲速！）</td></tr>
+            <tr><td><strong>音調（高低音）</strong></td><td><strong>頻率</strong>高低</td><td>單位：<strong>赫茲（Hz）</strong>；發音體愈<strong>短、細、薄、緊</strong>，頻率越高、音調越高</td></tr>
+            <tr><td><strong>音色（音品）</strong></td><td><strong>波形</strong>形狀</td><td>用來分辨不同樂器（鋼琴 vs. 小提琴）或不同人的聲音</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="section-card" id="echo">
+      <h2>三、波速與回聲測距互動計算器</h2>
+      <div class="sim-box">
+        <div class="sim-title">📡 互動模擬 2：波速、氣溫聲速與聲納／山谷回聲測距</div>
+        <div class="input-grid">
+          <div class="input-group"><label for="wFreq">頻率 f（Hz）</label><input type="number" id="wFreq" value="5" min="0.1" step="0.1" oninput="calcWave()"></div>
+          <div class="input-group"><label for="wLam">波長 λ（cm）</label><input type="number" id="wLam" value="8" min="0.1" step="0.1" oninput="calcWave()"></div>
+          <div class="input-group"><label for="airTemp">空氣溫度 T（°C）</label><input type="number" id="airTemp" value="15" oninput="calcWave()"></div>
+          <div class="input-group"><label for="echoTime">收到回聲時間（秒）</label><input type="number" id="echoTime" value="2" min="0.1" step="0.1" oninput="calcWave()"></div>
+        </div>
+        <div class="sim-result" id="waveResult"></div>
+      </div>
+    </section>
+  
+
+    <section class="section-card" id="quiz">
+      <h2>📝 隨堂互動測驗（共 10 題）</h2>
+      <p>點選選項即可立即核對答案與觀念解析，並可篩選錯題反覆複習！</p>
+      <div class="quiz-header">
+        <div class="score-pill" id="quizScore">作答進度：0 / 10 題 ｜ 答對：0 題</div>
+        <div style="display:flex; gap:8px; flex-wrap:wrap;">
+          <button class="action-btn outline" onclick="filterWrongOnly()">只看答錯題目</button>
+          <button class="action-btn outline" onclick="showAllQuiz()">顯示全部題目</button>
+          <button class="action-btn" onclick="resetQuiz()">↺ 重新測驗</button>
+        </div>
+      </div>
+      <div id="quizContainer"></div>
+    </section>
+
+    <div class="chapter-nav"><a href="sci-2a-ch2.html">⬅ 上一單元：二上 Ch2 物質的世界</a><a href="sci-2a-ch4.html">下一單元：二上 Ch4 光、影像與顏色 ➡</a></div>
+
+    <footer>
+      <p>自然與資訊教學資源網 ｜ 自然二上 Ch3 波動與聲音（GitHub Pages 獨立網頁版）</p>
+    </footer>
+  </div>
+
+  <script>
+    (function initCommon() {
+      const container = document.getElementById('fallingContainer');
+      if (container) {
+        const items = ['🍁', '🍃', '🌸', '🌼', '🌿'];
+        for (let i = 0; i < 18; i++) {
+          const item = document.createElement('span');
+          item.className = Math.random() > 0.5 ? 'leaf' : 'flower';
+          item.innerText = items[Math.floor(Math.random() * items.length)];
+          item.style.left = Math.random() * 100 + 'vw';
+          item.style.top = Math.random() * -20 + 'px';
+          item.style.fontSize = Math.random() * 14 + 16 + 'px';
+          item.style.animationDuration = Math.random() * 6 + 7 + 's';
+          item.style.animationDelay = Math.random() * 5 + 's';
+          container.appendChild(item);
+        }
+      }
+      window.setTheme = function(theme) {
+        document.body.classList.remove('theme-yellow', 'theme-orange');
+        if (theme === 'yellow') document.body.classList.add('theme-yellow');
+        if (theme === 'orange') document.body.classList.add('theme-orange');
+        document.querySelectorAll('[data-theme]').forEach(btn => {
+          btn.classList.toggle('active', btn.dataset.theme === theme);
+        });
+        try { localStorage.setItem('sci_theme', theme); } catch (e) {}
+      };
+      window.toggleLargeText = function(force) {
+        const isLarge = typeof force === 'boolean'
+          ? document.body.classList.toggle('large-text', force)
+          : document.body.classList.toggle('large-text');
+        const btn = document.getElementById('fontToggleBtn');
+        if (btn) {
+          btn.classList.toggle('active', isLarge);
+          btn.innerText = isLarge ? '🔍 恢復標準字級' : '🔍 切換投影大字模式';
+        }
+        try { localStorage.setItem('sci_large_text', isLarge ? '1' : '0'); } catch (e) {}
+      };
+      window.toggleFalling = function(force) {
+        const isOff = typeof force === 'boolean'
+          ? document.body.classList.toggle('no-falling', force)
+          : document.body.classList.toggle('no-falling');
+        const btn = document.getElementById('fallingToggleBtn');
+        if (btn) {
+          btn.classList.toggle('active', !isOff);
+          btn.innerText = isOff ? '🌸 開啟飄落特效' : '🌸 關閉飄落特效';
+        }
+        try { localStorage.setItem('sci_no_falling', isOff ? '1' : '0'); } catch (e) {}
+      };
+      try {
+        const t = localStorage.getItem('sci_theme');
+        if (t) window.setTheme(t);
+        if (localStorage.getItem('sci_large_text') === '1') window.toggleLargeText(true);
+        if (localStorage.getItem('sci_no_falling') === '1') window.toggleFalling(true);
+      } catch (e) {}
+    })();
+
+    function initQuiz(quizData) {
+      const container = document.getElementById('quizContainer');
+      const scoreEl = document.getElementById('quizScore');
+      if (!container) return;
+      const answers = {};
+      function updateScore() {
+        const done = Object.keys(answers).length;
+        let ok = 0;
+        for (const k in answers) if (answers[k] === quizData[k].ans) ok++;
+        scoreEl.textContent = `作答進度：${done} / ${quizData.length} 題 ｜ 答對：${ok} 題`;
+      }
+      function render() {
+        container.innerHTML = '';
+        quizData.forEach((item, idx) => {
+          const div = document.createElement('div');
+          div.className = 'quiz-item';
+          div.id = `q-item-${idx}`;
+          const opts = item.options.map((o, oi) => `<button class="opt-btn" data-q="${idx}" data-o="${oi}">${o}</button>`).join('');
+          div.innerHTML = `<div class="quiz-q">${idx + 1}. ${item.q}</div><div class="quiz-options">${opts}</div><div class="quiz-feedback" id="q-fb-${idx}"></div>`;
+          container.appendChild(div);
+        });
+        container.querySelectorAll('.opt-btn').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const qi = Number(btn.dataset.q), oi = Number(btn.dataset.o);
+            if (answers[qi] !== undefined) return;
+            answers[qi] = oi;
+            const item = quizData[qi];
+            document.getElementById(`q-item-${qi}`).querySelectorAll('.opt-btn').forEach((b, i) => {
+              b.disabled = true;
+              if (i === item.ans) b.classList.add('correct');
+              else if (i === oi) b.classList.add('wrong');
+            });
+            const fb = document.getElementById(`q-fb-${qi}`);
+            const right = oi === item.ans;
+            fb.className = `quiz-feedback show ${right ? 'ok' : 'err'}`;
+            fb.innerHTML = `${right ? '✅ 答對了！' : '❌ 答錯了，正確答案為 ' + item.options[item.ans]}<br><strong>觀念解析：</strong>${item.exp}`;
+            updateScore();
+          });
+        });
+        updateScore();
+      }
+      window.filterWrongOnly = () => quizData.forEach((item, idx) => {
+        const el = document.getElementById(`q-item-${idx}`);
+        el.style.display = (answers[idx] !== undefined && answers[idx] !== item.ans) ? 'block' : 'none';
+      });
+      window.showAllQuiz = () => quizData.forEach((_, idx) => {
+        document.getElementById(`q-item-${idx}`).style.display = 'block';
+      });
+      window.resetQuiz = () => { for (const k in answers) delete answers[k]; render(); };
+      render();
+    }
+
+    const pageQuiz = [{"q": "手握輕繩進行一次完整振動需要 0.2 秒，則此繩波的頻率為多少？", "options": ["(A) 0.2 Hz", "(B) 2 Hz", "(C) 5 Hz", "(D) 10 Hz"], "ans": 2, "exp": "頻率與週期互為倒數，f ＝ 1 ÷ T ＝ 1 ÷ 0.2 ＝ 5 Hz。"}, {"q": "某連續週期波每秒振動 125 次，測得波長為 8 公分，其波速為多少？", "options": ["(A) 125 cm/s", "(B) 250 cm/s", "(C) 500 cm/s", "(D) 1000 cm/s"], "ans": 3, "exp": "波速 v ＝ f × λ ＝ 125 × 8 ＝ 1000 cm/s。"}, {"q": "一個力學波在「一個完整週期」的振動過程中，介質會經過幾個振幅的路徑長？", "options": ["(A) 1 個", "(B) 2 個", "(C) 3 個", "(D) 4 個"], "ans": 3, "exp": "介質由平衡點➔波峰➔平衡點➔波谷➔平衡點，一個完整週期共走了 4 個振幅。"}, {"q": "水波在池塘向前傳遞時，下列哪一項「不會」隨波向前傳遞？", "options": ["(A) 水分子", "(B) 能量", "(C) 波形", "(D) 振動狀態"], "ans": 0, "exp": "水分子是傳遞波動的介質，只在原處上下振動，不會跟著波往前移動。"}, {"q": "以木槌敲擊頻率分別為 350 Hz、200 Hz、250 Hz 的三支音叉，在同溫空氣中何者聲速最快？", "options": ["(A) 350 Hz", "(B) 250 Hz", "(C) 200 Hz", "(D) 三者一樣快"], "ans": 3, "exp": "在相同介質與相同溫度下，聲速是固定的，與頻率（音調）及響度無關。"}, {"q": "下列關於聲音的敘述，何者正確？", "options": ["(A) 音調越高，聲音傳播越快", "(B) 響度越大，聲音傳播越遠", "(C) 振幅越大，音調越高", "(D) 太空人在月球不靠無線電可直接喊話溝通"], "ans": 1, "exp": "振幅決定響度與能量，響度越大可傳遞越遠；月球無空氣真空無法傳聲。"}, {"q": "靜止漁船向海底發出超聲波聲納（海水中聲速 1600 m/s），經 1.2 秒收到回聲，海底深度為？", "options": ["(A) 480 公尺", "(B) 960 公尺", "(C) 1920 公尺", "(D) 3200 公尺"], "ans": 1, "exp": "回聲包含去程與回程，海底深度 ＝ (1600 × 1.2) ÷ 2 ＝ 960 公尺。"}, {"q": "回聲與原聲波相比較，通常會發生改變的是？", "options": ["(A) 音調與波速", "(B) 響度與傳播方向", "(C) 頻率與波長", "(D) 音色與週期"], "ans": 1, "exp": "回聲經反射後能量部分被吸收故響度變小，且行進方向相反；在同介質中波速、頻率、音調皆不變。"}, {"q": "敲擊裝有不同高度水量的相同玻璃杯，當杯中「水越少、空氣柱越長」時，直接敲擊杯壁（振動杯與水）發出的音調會？", "options": ["(A) 越低", "(B) 越高", "(C) 不變", "(D) 沒有聲音"], "ans": 1, "exp": "敲擊杯壁時是杯子與水在振動，水越少質量越輕、振動頻率越高，因此音調越高！（若是對瓶口吹氣則是空氣柱振動，空氣柱越短音調才越高。）"}, {"q": "鼓手敲打鼓面發出聲音，此聲波在空氣中傳播時屬於何種波動？", "options": ["(A) 橫波", "(B) 縱波（疏密波）", "(C) 電磁波", "(D) 非力學波"], "ans": 1, "exp": "空氣分子沿聲波前進方向前後疏密振動，故聲波在空氣中為縱波（力學波）。"}];
+    initQuiz(pageQuiz);
+
+    function drawWave() {
+      const A = Number(document.getElementById('ampSlider').value);
+      const f = Number(document.getElementById('freqSlider').value);
+      document.getElementById('ampVal').textContent = A + ' px';
+      document.getElementById('freqVal').textContent = f + ' Hz';
+      const width = 600, startX = 20, midY = 85;
+      let d = `M ${startX} ${midY}`;
+      for (let x = 0; x <= width; x += 3) {
+        const y = midY - A * Math.sin((x / width) * f * 2 * Math.PI);
+        d += ` L ${startX + x} ${y.toFixed(1)}`;
+      }
+      document.getElementById('wavePath').setAttribute('d', d);
+      const lamPx = width / f;
+      const marks = document.getElementById('waveMarks');
+      marks.innerHTML = `
+        <line x1="${startX}" y1="150" x2="${startX + lamPx}" y2="150" stroke="#2563eb" stroke-width="3"></line>
+        <text x="${startX + lamPx/2}" y="166" text-anchor="middle" font-size="13" font-weight="bold" fill="#2563eb">1 個波長 λ（${Math.round(lamPx)} px）</text>
+        <line x1="${startX + lamPx/4}" y1="${midY}" x2="${startX + lamPx/4}" y2="${midY - A}" stroke="#16a34a" stroke-width="3"></line>
+        <text x="${startX + lamPx/4 + 8}" y="${midY - A/2 + 5}" font-size="13" font-weight="bold" fill="#16a34a">振幅 A</text>
+      `;
+      document.getElementById('waveSimStatus').innerHTML =
+        `在相同波速下：頻率 <strong>f = ${f} Hz</strong> 越高，波長 λ 越<strong>短</strong>（聲音聽起來<strong>音調越高</strong>）；振幅 <strong>A = ${A}</strong> 越大，聲音能量越強（聽起來<strong>響度越大</strong>）！`;
+    }
+    function calcWave() {
+      const f = Math.max(0.01, Number(document.getElementById('wFreq').value) || 1);
+      const lam = Math.max(0.01, Number(document.getElementById('wLam').value) || 1);
+      const temp = Number(document.getElementById('airTemp').value) || 0;
+      const et = Math.max(0.01, Number(document.getElementById('echoTime').value) || 1);
+      const vWave = f * lam;
+      const T = 1 / f;
+      const vAir = 331 + 0.6 * temp;
+      const dist = (vAir * et) / 2;
+      document.getElementById('waveResult').innerHTML =
+        `🌊 <strong>波動計算：</strong>週期 T ＝ 1 ÷ ${f} ＝ <strong>${T.toFixed(2)} 秒</strong> ｜ 波速 v ＝ ${f} × ${lam} ＝ <strong>${vWave.toFixed(1)} cm/s</strong><br>`
+        + `🔊 <strong>${temp}°C 空氣聲速：</strong>v ＝ 331 ＋ 0.6 × ${temp} ＝ <strong>${vAir.toFixed(1)} m/s</strong><br>`
+        + `⛰️ <strong>回聲障礙物距離：</strong>(${vAir.toFixed(1)} × ${et}) ÷ 2 ＝ <span class="highlight">${dist.toFixed(1)} 公尺</span>（注意：人耳區分回聲至少需間隔 0.1 秒，約 17 公尺以上！）`;
+    }
+    drawWave();
+    calcWave();
+  
+  </script>
+</body>
+</html>

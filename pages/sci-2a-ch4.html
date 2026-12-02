@@ -1,0 +1,538 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>自然二上 Ch4 光、影像與顏色｜自然與資訊教學資源網</title>
+  <style>
+    :root {
+      --bg-top: #ffe4ec;
+      --bg-bottom: #ffffff;
+      --text-main: #4a2a35;
+      --text-muted: #7a4b5c;
+      --primary: #e86a8a;
+      --secondary: #d65c7a;
+      --card-bg: rgba(255, 255, 255, 0.95);
+      --card-border: #f7c6d4;
+      --soft-bg: #fff9fb;
+      --highlight-yellow: #fef08a;
+      --highlight-green: #bbf7d0;
+      --pos-color: #ef4444;
+      --neg-color: #2563eb;
+      --ok-color: #15803d;
+      --ok-bg: #dcfce7;
+      --err-color: #b91c1c;
+      --err-bg: #fee2e2;
+      --radius-lg: 20px;
+      --radius-md: 14px;
+    }
+    body.theme-yellow {
+      --bg-top: #fff9db;
+      --text-main: #5c4a1d;
+      --text-muted: #7d6731;
+      --primary: #c9a227;
+      --secondary: #a88b1f;
+      --card-border: #f0df9c;
+      --soft-bg: #fffdf2;
+    }
+    body.theme-orange {
+      --bg-top: #fff0e0;
+      --text-main: #5a3520;
+      --text-muted: #825338;
+      --primary: #f28c38;
+      --secondary: #d8732f;
+      --card-border: #f5cba7;
+      --soft-bg: #fff9f2;
+    }
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      font-family: "Microsoft JhengHei", "Noto Sans TC", sans-serif;
+      background: linear-gradient(180deg, var(--bg-top) 0%, var(--bg-bottom) 100%);
+      color: var(--text-main);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: flex-start;
+      padding: 20px 20px 100px 20px;
+      overflow-y: auto;
+      position: relative;
+      transition: background 0.3s ease, color 0.3s ease;
+    }
+    .falling-container {
+      position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+      pointer-events: none; z-index: 0; overflow: hidden;
+    }
+    body.no-falling .falling-container { display: none; }
+    .leaf, .flower { position: absolute; display: inline-block; animation: fall linear infinite; }
+    @keyframes fall {
+      0% { transform: translateY(-20px) translateX(0) rotate(0deg); opacity: 0.72; }
+      100% { transform: translateY(105vh) translateX(70px) rotate(360deg); opacity: 0.32; }
+    }
+    .container { width: 100%; max-width: 1120px; z-index: 1; }
+    .top-controls {
+      display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center;
+      gap: 10px; background: var(--card-bg); border: 1px solid var(--card-border);
+      border-radius: 16px; padding: 10px 18px; margin-bottom: 18px;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+    }
+    .control-group { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; font-size: 0.95rem; font-weight: bold; }
+    .home-link {
+      display: inline-flex; align-items: center; gap: 6px; text-decoration: none;
+      background: var(--primary); color: #ffffff; padding: 7px 15px; border-radius: 999px;
+      font-size: 0.92rem; font-weight: bold; transition: background 0.2s;
+    }
+    .home-link:hover { background: var(--secondary); }
+    .ctrl-btn {
+      border: 1px solid var(--card-border); background: #fff; color: var(--text-main);
+      padding: 5px 12px; border-radius: 999px; cursor: pointer; font-size: 0.9rem;
+      font-weight: bold; font-family: inherit; transition: all 0.2s;
+    }
+    .ctrl-btn:hover, .ctrl-btn.active { background: var(--primary); color: #fff; border-color: var(--primary); }
+    header {
+      text-align: center; padding: 32px 24px 26px; background: var(--card-bg);
+      border: 1px solid var(--card-border); border-radius: var(--radius-lg);
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.06); margin-bottom: 22px;
+    }
+    .chapter-badge, .badge {
+      display: inline-block; background: var(--bg-top); color: var(--secondary);
+      font-weight: bold; padding: 4px 14px; border-radius: 999px; font-size: 0.88rem;
+      margin-bottom: 10px; width: fit-content;
+    }
+    h1 { color: var(--primary); margin: 0 0 10px; font-size: clamp(1.75rem, 3.2vw, 2.4rem); }
+    header p { font-size: clamp(1.02rem, 1.8vw, 1.18rem); margin: 0 auto; max-width: 800px; line-height: 1.75; }
+    nav {
+      display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; margin-bottom: 26px;
+      position: sticky; top: 10px; z-index: 10; padding: 8px 12px;
+      background: rgba(255, 255, 255, 0.88); backdrop-filter: blur(8px);
+      border-radius: 999px; border: 1px solid var(--card-border);
+      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.05);
+    }
+    nav a {
+      text-decoration: none; background: #ffffff; color: var(--secondary);
+      border: 2px solid var(--primary); padding: 7px 16px; border-radius: 999px;
+      font-weight: bold; font-size: 0.96rem; transition: all 0.2s ease;
+    }
+    nav a:hover { background: var(--primary); color: #ffffff; }
+    .section-card {
+      background: var(--card-bg); border: 1px solid var(--card-border);
+      border-radius: var(--radius-lg); padding: 26px 28px; margin-bottom: 26px;
+      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.05); scroll-margin-top: 84px;
+    }
+    h2 {
+      color: var(--secondary); margin: 0 0 14px; border-left: 6px solid var(--primary);
+      padding-left: 12px; font-size: clamp(1.3rem, 2.2vw, 1.65rem);
+    }
+    h3 { color: var(--secondary); margin: 16px 0 8px; font-size: 1.2rem; }
+    p, li { font-size: 1.05rem; line-height: 1.8; }
+    ul, ol { padding-left: 22px; margin: 8px 0 14px; }
+    .highlight { background-color: var(--highlight-yellow); padding: 2px 7px; border-radius: 6px; font-weight: bold; }
+    .highlight-green { background-color: var(--highlight-green); padding: 2px 7px; border-radius: 6px; font-weight: bold; }
+    .pos-text { color: var(--pos-color); font-weight: bold; }
+    .neg-text { color: var(--neg-color); font-weight: bold; }
+    .arrow-anim { display: inline-block; color: #10b981; animation: pushArrow 1.5s infinite ease-in-out; font-weight: bold; }
+    @keyframes pushArrow {
+      0% { transform: translateX(0); opacity: 0.5; }
+      50% { transform: translateX(6px); opacity: 1; }
+      100% { transform: translateX(0); opacity: 0.5; }
+    }
+    .key-box {
+      background: var(--soft-bg); border: 1px solid var(--card-border);
+      border-left: 5px solid var(--primary); border-radius: var(--radius-md);
+      padding: 16px 20px; margin: 14px 0;
+    }
+    .formula-box {
+      text-align: center; background: var(--soft-bg); border: 2px solid var(--card-border);
+      border-radius: 14px; padding: 16px 18px; margin: 14px 0;
+      font-size: 1.32rem; font-weight: bold; color: var(--secondary);
+    }
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 16px; margin: 14px 0; }
+    .two-col { display: grid; grid-template-columns: repeat(auto-fit, minmax(290px, 1fr)); gap: 16px; margin: 14px 0; }
+    .mini-card, .topic-card {
+      background: #ffffff; border: 1px solid var(--card-border); border-radius: var(--radius-md); padding: 18px 20px;
+    }
+    .table-wrap { width: 100%; overflow-x: auto; margin: 16px 0; border-radius: var(--radius-md); border: 1px solid var(--card-border); }
+    table { width: 100%; border-collapse: collapse; min-width: 540px; background: #ffffff; }
+    th, td { padding: 12px 14px; border-bottom: 1px solid var(--card-border); text-align: left; font-size: 1rem; line-height: 1.65; }
+    th { background: var(--bg-top); color: var(--secondary); font-weight: bold; }
+    tr:last-child td { border-bottom: none; }
+    .sim-box { background: #ffffff; border: 2px dashed var(--primary); border-radius: var(--radius-md); padding: 20px; margin-top: 18px; }
+    .sim-title { font-weight: bold; color: var(--primary); font-size: 1.12rem; margin: 0 0 12px; display: flex; align-items: center; gap: 8px; }
+    .sim-controls { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 14px; align-items: center; }
+    .input-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px; margin-bottom: 14px; }
+    .input-group { background: var(--soft-bg); border: 1px solid var(--card-border); border-radius: 12px; padding: 10px 14px; }
+    .input-group label { display: flex; justify-content: space-between; font-weight: bold; font-size: 0.94rem; margin-bottom: 6px; color: var(--secondary); }
+    .input-group input, .input-group select {
+      width: 100%; padding: 8px 10px; border-radius: 8px; border: 1.5px solid var(--card-border);
+      font-size: 1rem; font-family: inherit; color: var(--text-main); background: #fff;
+    }
+    .input-group input[type="range"] { padding: 0; border: none; accent-color: var(--primary); }
+    .sim-stage { background: #fafafa; border: 1px solid #e5e7eb; border-radius: 12px; padding: 16px; text-align: center; }
+    .sim-stage svg { max-width: 100%; height: auto; }
+    .sim-result, .sim-status {
+      margin-top: 12px; padding: 14px 16px; border-radius: 12px; background: var(--soft-bg);
+      border: 1px solid var(--card-border); font-size: 1.02rem; line-height: 1.7; text-align: left;
+    }
+    .action-btn {
+      background: var(--primary); color: #ffffff; border: none; padding: 9px 18px; border-radius: 10px;
+      font-size: 0.98rem; font-weight: bold; cursor: pointer; font-family: inherit; transition: background 0.2s, transform 0.1s;
+    }
+    .action-btn:hover { background: var(--secondary); }
+    .action-btn:active { transform: scale(0.98); }
+    .action-btn.outline { background: #ffffff; color: var(--secondary); border: 2px solid var(--primary); }
+    .action-btn.outline:hover, .action-btn.outline.active { background: var(--primary); color: #ffffff; }
+    .quiz-header {
+      display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px;
+      background: var(--soft-bg); border: 1px solid var(--card-border); border-radius: 14px;
+      padding: 14px 18px; margin-bottom: 18px;
+    }
+    .score-pill { font-size: 1.08rem; font-weight: bold; color: var(--secondary); }
+    .quiz-item { background: #ffffff; border: 1px solid var(--card-border); border-radius: 14px; padding: 18px 20px; margin-bottom: 14px; }
+    .quiz-q { font-weight: bold; margin: 0 0 12px; font-size: 1.08rem; line-height: 1.65; }
+    .quiz-options { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 10px; }
+    .opt-btn {
+      text-align: left; padding: 11px 14px; border-radius: 10px; border: 1.5px solid var(--card-border);
+      background: #ffffff; color: var(--text-main); font-size: 1rem; cursor: pointer;
+      font-family: inherit; transition: all 0.18s;
+    }
+    .opt-btn:hover:not(:disabled) { border-color: var(--primary); background: var(--soft-bg); }
+    .opt-btn.correct { background: var(--ok-bg); border-color: var(--ok-color); color: var(--ok-color); font-weight: bold; }
+    .opt-btn.wrong { background: var(--err-bg); border-color: var(--err-color); color: var(--err-color); font-weight: bold; }
+    .quiz-feedback { margin-top: 10px; padding: 10px 14px; border-radius: 10px; font-size: 0.96rem; line-height: 1.6; display: none; }
+    .quiz-feedback.show { display: block; }
+    .quiz-feedback.ok { background: var(--ok-bg); color: var(--ok-color); }
+    .quiz-feedback.err { background: var(--err-bg); color: var(--err-color); }
+    .chapter-nav { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 12px; margin: 12px 0 20px; }
+    .chapter-nav a {
+      text-decoration: none; background: var(--card-bg); color: var(--secondary);
+      border: 2px solid var(--primary); padding: 10px 18px; border-radius: 12px; font-weight: bold; transition: all 0.2s;
+    }
+    .chapter-nav a:hover { background: var(--primary); color: #fff; }
+    body.large-text p, body.large-text li, body.large-text .sim-result, body.large-text .sim-status,
+    body.large-text .quiz-q, body.large-text .opt-btn, body.large-text .quiz-feedback { font-size: 1.38rem; line-height: 1.75; }
+    body.large-text th, body.large-text td { font-size: 1.28rem; }
+    body.large-text h2 { font-size: 1.85rem; }
+    body.large-text h3 { font-size: 1.48rem; }
+    footer { text-align: center; color: var(--text-muted); font-size: 0.95rem; margin-top: 16px; }
+    @media (max-width: 640px) {
+      nav { position: static; border-radius: 16px; }
+      .section-card { padding: 20px 16px; }
+    }
+</style>
+</head>
+<body>
+  <div class="falling-container" id="fallingContainer"></div>
+  <div class="container">
+    <div class="top-controls">
+      <div class="control-group"><a class="home-link" href="../index.html">⬅ 返回首頁</a></div>
+      <div class="control-group">
+        <span>🎨 主題：</span>
+        <button class="ctrl-btn active" data-theme="pink" onclick="setTheme('pink')">粉紅</button>
+        <button class="ctrl-btn" data-theme="yellow" onclick="setTheme('yellow')">淡黃</button>
+        <button class="ctrl-btn" data-theme="orange" onclick="setTheme('orange')">淡橘</button>
+      </div>
+      <div class="control-group">
+        <button class="ctrl-btn" id="fontToggleBtn" onclick="toggleLargeText()">🔍 切換投影大字模式</button>
+        <button class="ctrl-btn active" id="fallingToggleBtn" onclick="toggleFalling()">🌸 關閉飄落特效</button>
+      </div>
+    </div>
+
+    <header>
+      <span class="chapter-badge">國中自然（二上）理化 Ch4</span>
+      <h1>🔦 光的反射、折射、透鏡成像與色光</h1>
+      <p>理解 <span class="highlight">反射與折射定律</span>，透過 <span class="highlight-green">凸透鏡 SVG 光路模擬器與色光照射測試台</span> 一次搞懂成像與顏色題！</p>
+    </header>
+
+    <nav>
+      <a href="#reflect">1. 直進、反射與折射</a>
+      <a href="#lens">2. 凸透鏡互動光路模擬</a>
+      <a href="#color">3. 色光與物體顏色模擬</a>
+      <a href="#quiz">4. 隨堂測驗 (10題)</a>
+    </nav>
+
+    
+    <section class="section-card" id="reflect">
+      <h2>一、光的直進、反射與折射定律</h2>
+      <ul>
+        <li><strong>光速與直進：</strong>真空中光速最快（<strong>3 × 10⁸ m/s</strong>）；速率順序：<strong>真空 &gt; 空氣 &gt; 水 &gt; 玻璃</strong>。針孔成像（上下顛倒、左右相反實像）、影子與日月食皆證明光直線前進。</li>
+        <li><strong>反射定律：</strong><strong>入射角 ＝ 反射角</strong>（光線與法線的夾角）；無論光滑鏡面或粗糙砂紙，<strong>單條光線皆遵守反射定律</strong>！平面鏡成<strong>正立、等大、左右相反的虛像</strong>。</li>
+        <li><strong>折射規律：</strong>光由快介質進入慢介質（空氣 ➔ 水），折射線<strong>偏向法線</strong>（入射角 &gt; 折射角）；由慢入快（水 ➔ 空氣），<strong>偏離法線</strong>（故水中魚看起來比實際淺，捕魚要瞄準看到位置的<strong>下方</strong>）。</li>
+      </ul>
+    </section>
+
+    <section class="section-card" id="lens">
+      <h2>二、凸透鏡（會聚）與凹透鏡（發散）成像</h2>
+      <div class="key-box">
+        <strong>👓 透鏡與視力矯正口訣：</strong><br>
+        • <strong>凹透鏡（發散）：</strong>不論物放何處，永遠成<span class="highlight-green">正立、縮小、同側虛像</span> ➔ 矯正<strong>近視眼</strong>。<br>
+        • <strong>凸透鏡（會聚）：</strong>焦點外成<strong>倒立實像</strong>，焦點內成<strong>正立放大虛像</strong> ➔ 放大鏡、矯正<strong>遠視／老花眼</strong>。
+      </div>
+
+      <div class="sim-box">
+        <div class="sim-title">🔎 互動模擬 1：凸透鏡物距與成像位置即時光路圖（焦距 f = 10 cm）</div>
+        <div class="input-group" style="margin-bottom:14px;">
+          <label for="objDist"><span>移動蠟燭位置（物距 p）</span><span id="objDistVal">25 cm（p &gt; 2f）</span></label>
+          <input type="range" id="objDist" min="5" max="32" step="1" value="25" oninput="updateLensSvg()">
+        </div>
+        <div class="sim-stage">
+          <svg viewBox="0 0 660 200" width="660" height="200" aria-label="凸透鏡成像模擬">
+            <!-- 主軸 -->
+            <line x1="20" y1="100" x2="640" y2="100" stroke="#9ca3af" stroke-width="2"></line>
+            <!-- 凸透鏡 -->
+            <ellipse cx="330" cy="100" rx="12" ry="75" fill="#bae6fd" stroke="#0284c7" stroke-width="3" opacity="0.85"></ellipse>
+            <!-- 焦點與2f標記 (1cm = 9px, f = 90px, 2f = 180px) -->
+            <circle cx="240" cy="100" r="4" fill="#0f172a"></circle><text x="240" y="120" text-anchor="middle" font-size="13" font-weight="bold">F₁</text>
+            <circle cx="150" cy="100" r="4" fill="#0f172a"></circle><text x="150" y="120" text-anchor="middle" font-size="13" font-weight="bold">2F₁</text>
+            <circle cx="420" cy="100" r="4" fill="#0f172a"></circle><text x="420" y="120" text-anchor="middle" font-size="13" font-weight="bold">F₂</text>
+            <circle cx="510" cy="100" r="4" fill="#0f172a"></circle><text x="510" y="120" text-anchor="middle" font-size="13" font-weight="bold">2F₂</text>
+            <g id="lensRays"></g>
+          </svg>
+          <div class="sim-status" id="lensResult"></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section-card" id="color">
+      <h2>三、色散、光的三原色與物體顏色</h2>
+      <ul>
+        <li><strong>光的三原色：</strong><span class="pos-text">紅光（R）</span>、<span style="color:#15803d;font-weight:bold;">綠光（G）</span>、<span class="neg-text">藍光（B）</span>；三色等量疊加呈<strong>白光</strong>。</li>
+        <li><strong>不透明物體的顏色：</strong>取決於物體<strong>反射</strong>出的色光（白色反射全部色光、黑色吸收全部色光）。</li>
+      </ul>
+
+      <div class="sim-box">
+        <div class="sim-title">🎨 互動模擬 2：不同色光照射下的物體顏色實驗室（經典基測題！）</div>
+        <div class="input-grid">
+          <div class="input-group">
+            <label for="lightColor">選擇暗室照明色光</label>
+            <select id="lightColor" onchange="updateColorSim()">
+              <option value="white" selected>白光（含 R + G + B）</option>
+              <option value="red">紅光（僅 R）</option>
+              <option value="green">綠光（僅 G）</option>
+              <option value="blue">藍光（僅 B）</option>
+            </select>
+          </div>
+          <div class="input-group">
+            <label for="objColor">選擇白光下的物體原色</label>
+            <select id="objColor" onchange="updateColorSim()">
+              <option value="white">白色裙子</option>
+              <option value="red">紅色嘴巴／紅紙</option>
+              <option value="green">綠色葉片</option>
+              <option value="blue" selected>藍色上衣</option>
+              <option value="yellow">黃色香蕉（反射 R + G）</option>
+              <option value="black">黑色眼珠</option>
+            </select>
+          </div>
+        </div>
+        <div class="sim-result" id="colorResult"></div>
+      </div>
+    </section>
+  
+
+    <section class="section-card" id="quiz">
+      <h2>📝 隨堂互動測驗（共 10 題）</h2>
+      <p>點選選項即可立即核對答案與觀念解析，並可篩選錯題反覆複習！</p>
+      <div class="quiz-header">
+        <div class="score-pill" id="quizScore">作答進度：0 / 10 題 ｜ 答對：0 題</div>
+        <div style="display:flex; gap:8px; flex-wrap:wrap;">
+          <button class="action-btn outline" onclick="filterWrongOnly()">只看答錯題目</button>
+          <button class="action-btn outline" onclick="showAllQuiz()">顯示全部題目</button>
+          <button class="action-btn" onclick="resetQuiz()">↺ 重新測驗</button>
+        </div>
+      </div>
+      <div id="quizContainer"></div>
+    </section>
+
+    <div class="chapter-nav"><a href="sci-2a-ch3.html">⬅ 上一單元：二上 Ch3 波動與聲音</a><a href="sci-2a-ch5.html">下一單元：二上 Ch5 溫度與熱 ➡</a></div>
+
+    <footer>
+      <p>自然與資訊教學資源網 ｜ 自然二上 Ch4 光、影像與顏色（GitHub Pages 獨立網頁版）</p>
+    </footer>
+  </div>
+
+  <script>
+    (function initCommon() {
+      const container = document.getElementById('fallingContainer');
+      if (container) {
+        const items = ['🍁', '🍃', '🌸', '🌼', '🌿'];
+        for (let i = 0; i < 18; i++) {
+          const item = document.createElement('span');
+          item.className = Math.random() > 0.5 ? 'leaf' : 'flower';
+          item.innerText = items[Math.floor(Math.random() * items.length)];
+          item.style.left = Math.random() * 100 + 'vw';
+          item.style.top = Math.random() * -20 + 'px';
+          item.style.fontSize = Math.random() * 14 + 16 + 'px';
+          item.style.animationDuration = Math.random() * 6 + 7 + 's';
+          item.style.animationDelay = Math.random() * 5 + 's';
+          container.appendChild(item);
+        }
+      }
+      window.setTheme = function(theme) {
+        document.body.classList.remove('theme-yellow', 'theme-orange');
+        if (theme === 'yellow') document.body.classList.add('theme-yellow');
+        if (theme === 'orange') document.body.classList.add('theme-orange');
+        document.querySelectorAll('[data-theme]').forEach(btn => {
+          btn.classList.toggle('active', btn.dataset.theme === theme);
+        });
+        try { localStorage.setItem('sci_theme', theme); } catch (e) {}
+      };
+      window.toggleLargeText = function(force) {
+        const isLarge = typeof force === 'boolean'
+          ? document.body.classList.toggle('large-text', force)
+          : document.body.classList.toggle('large-text');
+        const btn = document.getElementById('fontToggleBtn');
+        if (btn) {
+          btn.classList.toggle('active', isLarge);
+          btn.innerText = isLarge ? '🔍 恢復標準字級' : '🔍 切換投影大字模式';
+        }
+        try { localStorage.setItem('sci_large_text', isLarge ? '1' : '0'); } catch (e) {}
+      };
+      window.toggleFalling = function(force) {
+        const isOff = typeof force === 'boolean'
+          ? document.body.classList.toggle('no-falling', force)
+          : document.body.classList.toggle('no-falling');
+        const btn = document.getElementById('fallingToggleBtn');
+        if (btn) {
+          btn.classList.toggle('active', !isOff);
+          btn.innerText = isOff ? '🌸 開啟飄落特效' : '🌸 關閉飄落特效';
+        }
+        try { localStorage.setItem('sci_no_falling', isOff ? '1' : '0'); } catch (e) {}
+      };
+      try {
+        const t = localStorage.getItem('sci_theme');
+        if (t) window.setTheme(t);
+        if (localStorage.getItem('sci_large_text') === '1') window.toggleLargeText(true);
+        if (localStorage.getItem('sci_no_falling') === '1') window.toggleFalling(true);
+      } catch (e) {}
+    })();
+
+    function initQuiz(quizData) {
+      const container = document.getElementById('quizContainer');
+      const scoreEl = document.getElementById('quizScore');
+      if (!container) return;
+      const answers = {};
+      function updateScore() {
+        const done = Object.keys(answers).length;
+        let ok = 0;
+        for (const k in answers) if (answers[k] === quizData[k].ans) ok++;
+        scoreEl.textContent = `作答進度：${done} / ${quizData.length} 題 ｜ 答對：${ok} 題`;
+      }
+      function render() {
+        container.innerHTML = '';
+        quizData.forEach((item, idx) => {
+          const div = document.createElement('div');
+          div.className = 'quiz-item';
+          div.id = `q-item-${idx}`;
+          const opts = item.options.map((o, oi) => `<button class="opt-btn" data-q="${idx}" data-o="${oi}">${o}</button>`).join('');
+          div.innerHTML = `<div class="quiz-q">${idx + 1}. ${item.q}</div><div class="quiz-options">${opts}</div><div class="quiz-feedback" id="q-fb-${idx}"></div>`;
+          container.appendChild(div);
+        });
+        container.querySelectorAll('.opt-btn').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const qi = Number(btn.dataset.q), oi = Number(btn.dataset.o);
+            if (answers[qi] !== undefined) return;
+            answers[qi] = oi;
+            const item = quizData[qi];
+            document.getElementById(`q-item-${qi}`).querySelectorAll('.opt-btn').forEach((b, i) => {
+              b.disabled = true;
+              if (i === item.ans) b.classList.add('correct');
+              else if (i === oi) b.classList.add('wrong');
+            });
+            const fb = document.getElementById(`q-fb-${qi}`);
+            const right = oi === item.ans;
+            fb.className = `quiz-feedback show ${right ? 'ok' : 'err'}`;
+            fb.innerHTML = `${right ? '✅ 答對了！' : '❌ 答錯了，正確答案為 ' + item.options[item.ans]}<br><strong>觀念解析：</strong>${item.exp}`;
+            updateScore();
+          });
+        });
+        updateScore();
+      }
+      window.filterWrongOnly = () => quizData.forEach((item, idx) => {
+        const el = document.getElementById(`q-item-${idx}`);
+        el.style.display = (answers[idx] !== undefined && answers[idx] !== item.ans) ? 'block' : 'none';
+      });
+      window.showAllQuiz = () => quizData.forEach((_, idx) => {
+        document.getElementById(`q-item-${idx}`).style.display = 'block';
+      });
+      window.resetQuiz = () => { for (const k in answers) delete answers[k]; render(); };
+      render();
+    }
+
+    const pageQuiz = [{"q": "光線照射在下列哪些物體表面時，會遵守光的反射定律？（甲）平面鏡；（乙）玻璃杯；（丙）砂紙；（丁）灰塵", "options": ["(A) 僅甲", "(B) 僅甲乙", "(C) 甲乙丙", "(D) 全部皆遵守"], "ans": 3, "exp": "所有物體表面的單條光線反射皆遵守反射定律，粗糙表面只是因為法線方向不一而產生漫反射。"}, {"q": "大雄身高 158 公分，站立於平面鏡前 1 公尺處，若向後再退 1 公尺，大雄在鏡中的成像高度為？", "options": ["(A) 158 公分", "(B) 79 公分", "(C) 316 公分", "(D) 108 公分"], "ans": 0, "exp": "平面鏡成像永遠與原物等大，與站立距離遠近無關。"}, {"q": "若入射光方向固定不變，將平面鏡順時針轉動 20 度，則反射線會轉動幾度？", "options": ["(A) 10 度", "(B) 20 度", "(C) 40 度", "(D) 60 度"], "ans": 2, "exp": "鏡面轉 θ 角，法線也轉 θ 角，入射角與反射角共變化 2θ，故反射光轉動 2 × 20° ＝ 40°。"}, {"q": "岸邊捕魚者欲以魚叉射中水中的魚，應瞄準肉眼看到魚的哪一個位置？", "options": ["(A) 上方", "(B) 下方", "(C) 正確看到的位置", "(D) 左側"], "ans": 1, "exp": "水中光線射入空氣偏離法線，使人眼覺得魚的位置變淺（偏高），故應瞄準看到位置的下方。"}, {"q": "物體放在凸透鏡「兩倍焦距外（p > 2f）」，在透鏡另一側可形成何種性質的像？", "options": ["(A) 倒立縮小實像", "(B) 倒立放大實像", "(C) 正立放大虛像", "(D) 正立縮小虛像"], "ans": 0, "exp": "p > 2f 時在另一側 f 與 2f 間成倒立縮小實像（照相機與人眼成像原理）。"}, {"q": "小德拿凸透鏡距離紙張 10 cm 處觀察字跡，看到「正立放大」的字，此凸透鏡的焦距（f）可能為？", "options": ["(A) 4 cm", "(B) 8 cm", "(C) 10 cm", "(D) 15 cm"], "ans": 3, "exp": "要透過凸透鏡看到正立放大虛像，物距必須小於焦距（10 cm < f），故焦距可能為 15 cm。"}, {"q": "在白光下身穿「藍衣、白裙」的姿穎，走進只有「紅光」照明的暗室中，看起來顏色為何？", "options": ["(A) 藍衣、白裙", "(B) 黑衣、紅裙", "(C) 黃衣、紅裙", "(D) 綠衣、黑裙"], "ans": 1, "exp": "藍衣吸收紅光呈現黑色；白裙能反射任何照在上面的色光，故反射紅光呈現紅色。"}, {"q": "紅光、綠光、藍光三種色光在「真空」中行進的速率比較為何？", "options": ["(A) 紅光最快", "(B) 藍光最快", "(C) 綠光最快", "(D) 一樣快"], "ans": 3, "exp": "所有色光與電磁波在真空中的傳播速率完全相同（皆為 3 × 10⁸ m/s）。"}, {"q": "近視眼鏡的鏡片主要是應用哪一種透鏡與光學原理？", "options": ["(A) 凸透鏡、反射", "(B) 凹透鏡、折射", "(C) 凹面鏡、反射", "(D) 凸透鏡、折射"], "ans": 1, "exp": "近視眼晶狀體過厚或眼球過長，須用凹透鏡利用折射將光線略微發散後再聚焦於視網膜上。"}, {"q": "以凸透鏡對焦點內（p < f）的物體觀察時，與用「凹透鏡」觀察物體，兩者所成的像共同點為？", "options": ["(A) 皆為實像", "(B) 皆為倒立像", "(C) 皆為正立虛像", "(D) 皆為放大像"], "ans": 2, "exp": "凸透鏡 p < f 成正立放大虛像，凹透鏡永遠成正立縮小虛像，兩者皆為正立虛像。"}];
+    initQuiz(pageQuiz);
+
+    function updateLensSvg() {
+      const p = Number(document.getElementById('objDist').value);
+      const f = 10;
+      const scale = 9; // 1cm = 9px
+      const cx = 330, midY = 100, hObj = 40;
+      const objX = cx - p * scale;
+      let tag = p > 20 ? 'p > 2f' : (p === 20 ? 'p = 2f' : (p > 10 ? 'f < p < 2f' : (p === 10 ? 'p = f' : 'p < f')));
+      document.getElementById('objDistVal').textContent = `${p} cm（${tag}）`;
+
+      const g = document.getElementById('lensRays');
+      let svg = `<line x1="${objX}" y1="${midY}" x2="${objX}" y2="${midY - hObj}" stroke="#e11d48" stroke-width="5"></line>`
+              + `<polygon points="${objX},${midY - hObj - 8} ${objX - 6},${midY - hObj + 2} ${objX + 6},${midY - hObj + 2}" fill="#e11d48"></polygon>`
+              + `<text x="${objX}" y="${midY + 18}" text-anchor="middle" font-size="13" font-weight="bold" fill="#e11d48">物體</text>`;
+
+      let desc = '';
+      if (p === f) {
+        svg += `<line x1="${objX}" y1="${midY - hObj}" x2="${cx}" y2="${midY - hObj}" stroke="#f59e0b" stroke-width="2"></line>`
+             + `<line x1="${cx}" y1="${midY - hObj}" x2="620" y2="${midY + (620 - cx) * hObj / (f * scale) - hObj}" stroke="#f59e0b" stroke-width="2"></line>`
+             + `<line x1="${objX}" y1="${midY - hObj}" x2="620" y2="${midY + (620 - cx) * hObj / (p * scale)}" stroke="#10b981" stroke-width="2"></line>`;
+        desc = '🔦 <strong>剛好在焦點上（p = f）：</strong>折射後兩道光線互相平行，<span class="pos-text">無法成像</span>（應用：探照燈、手電筒）。';
+      } else {
+        const q = (p * f) / (p - f); // positive = real right, negative = virtual left
+        const imgX = Math.max(30, Math.min(630, cx + q * scale));
+        const mag = -q / p;
+        const hImg = Math.max(-78, Math.min(78, hObj * mag));
+        const isVirtual = q < 0;
+        const strokeCol = isVirtual ? '#2563eb' : '#7c3aed';
+        const dash = isVirtual ? 'stroke-dasharray="5 4"' : '';
+        svg += `<line x1="${objX}" y1="${midY - hObj}" x2="${cx}" y2="${midY - hObj}" stroke="#f59e0b" stroke-width="2"></line>`;
+        if (!isVirtual) {
+          svg += `<line x1="${cx}" y1="${midY - hObj}" x2="${imgX}" y2="${midY - hImg}" stroke="#f59e0b" stroke-width="2"></line>`
+               + `<line x1="${objX}" y1="${midY - hObj}" x2="${imgX}" y2="${midY - hImg}" stroke="#10b981" stroke-width="2"></line>`;
+        } else {
+          svg += `<line x1="${cx}" y1="${midY - hObj}" x2="540" y2="${midY + (540 - cx) * hObj / (f * scale) - hObj}" stroke="#f59e0b" stroke-width="2"></line>`
+               + `<line x1="${cx}" y1="${midY - hObj}" x2="${imgX}" y2="${midY - hImg}" stroke="#f59e0b" stroke-width="1.5" stroke-dasharray="4 4"></line>`
+               + `<line x1="${objX}" y1="${midY - hObj}" x2="${imgX}" y2="${midY - hImg}" stroke="#10b981" stroke-width="1.5" stroke-dasharray="4 4"></line>`;
+        }
+        svg += `<line x1="${imgX}" y1="${midY}" x2="${imgX}" y2="${midY - hImg}" stroke="${strokeCol}" stroke-width="5" ${dash}></line>`
+             + `<text x="${imgX}" y="${isVirtual ? midY - hImg - 8 : midY - hImg + 16}" text-anchor="middle" font-size="13" font-weight="bold" fill="${strokeCol}">${isVirtual ? '正立虛像' : '倒立實像'}</text>`;
+
+        if (p > 20) desc = `📷 <strong>兩倍焦距外（p &gt; 2f）：</strong>成像在另一側 f～2f 間（像距 ${q.toFixed(1)} cm），為 <span class="highlight">倒立、縮小、實像</span>（應用：照相機、人眼）。`;
+        else if (p === 20) desc = `🖨️ <strong>兩倍焦距上（p = 2f）：</strong>成像在另一側 2f 上（像距 20.0 cm），為 <span class="highlight">倒立、等大、實像</span>（應用：等倍影印機）。`;
+        else if (p > 10) desc = `📽️ <strong>一至兩倍焦距間（f &lt; p &lt; 2f）：</strong>成像在另一側 2f 外（像距 ${q.toFixed(1)} cm），為 <span class="highlight">倒立、放大、實像</span>（應用：投影機、電影放映機）。`;
+        else desc = `🔍 <strong>焦點以內（p &lt; f）：</strong>在同側形成 <span class="highlight-green">正立、放大、虛像</span>（放大倍率 ${Math.abs(mag).toFixed(1)} 倍；應用：放大鏡、老花眼鏡）。`;
+      }
+      g.innerHTML = svg;
+      document.getElementById('lensResult').innerHTML = desc;
+    }
+
+    function updateColorSim() {
+      const light = document.getElementById('lightColor').value;
+      const obj = document.getElementById('objColor').value;
+      const lightRGB = { white:['R','G','B'], red:['R'], green:['G'], blue:['B'] }[light];
+      const objRef = { white:['R','G','B'], red:['R'], green:['G'], blue:['B'], yellow:['R','G'], black:[] }[obj];
+      const reflected = lightRGB.filter(c => objRef.includes(c));
+      const key = reflected.join('');
+      const map = {
+        RGB: {name:'白色', bg:'#f8fafc', col:'#0f172a'},
+        RG:  {name:'黃色', bg:'#fef08a', col:'#854d0e'},
+        R:   {name:'紅色', bg:'#fee2e2', col:'#b91c1c'},
+        G:   {name:'綠色', bg:'#dcfce7', col:'#15803d'},
+        B:   {name:'藍色', bg:'#dbeafe', col:'#1d4ed8'},
+        '':  {name:'黑色（光線全被吸收！）', bg:'#1e293b', col:'#ffffff'}
+      }[key];
+      document.getElementById('colorResult').innerHTML =
+        `反射出的色光成分：<strong>${reflected.length ? reflected.join(' + ') : '無反射光'}</strong><br>`
+        + `肉眼看到的顏色：<span style="display:inline-block;padding:4px 14px;border-radius:10px;background:${map.bg};color:${map.col};font-weight:bold;border:1px solid #cbd5e1;">${map.name}</span>`;
+    }
+    updateLensSvg();
+    updateColorSim();
+  
+  </script>
+</body>
+</html>

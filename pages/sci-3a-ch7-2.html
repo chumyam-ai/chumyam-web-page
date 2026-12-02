@@ -1,0 +1,634 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>自然三上 7-2 晝夜與四季｜自然與資訊教學資源網</title>
+  <style>
+    :root {
+      --bg-top: #ffe4ec;
+      --bg-bottom: #ffffff;
+      --text-main: #4a2a35;
+      --text-muted: #7a4b5c;
+      --primary: #e86a8a;
+      --secondary: #d65c7a;
+      --card-bg: rgba(255, 255, 255, 0.95);
+      --card-border: #f7c6d4;
+      --soft-bg: #fff9fb;
+      --highlight-yellow: #fef08a;
+      --highlight-green: #bbf7d0;
+      --pos-color: #ef4444;
+      --neg-color: #2563eb;
+      --ok-color: #15803d;
+      --ok-bg: #dcfce7;
+      --err-color: #b91c1c;
+      --err-bg: #fee2e2;
+      --radius-lg: 20px;
+      --radius-md: 14px;
+    }
+    body.theme-yellow {
+      --bg-top: #fff9db;
+      --text-main: #5c4a1d;
+      --text-muted: #7d6731;
+      --primary: #c9a227;
+      --secondary: #a88b1f;
+      --card-border: #f0df9c;
+      --soft-bg: #fffdf2;
+    }
+    body.theme-orange {
+      --bg-top: #fff0e0;
+      --text-main: #5a3520;
+      --text-muted: #825338;
+      --primary: #f28c38;
+      --secondary: #d8732f;
+      --card-border: #f5cba7;
+      --soft-bg: #fff9f2;
+    }
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      font-family: "Microsoft JhengHei", "Noto Sans TC", sans-serif;
+      background: linear-gradient(180deg, var(--bg-top) 0%, var(--bg-bottom) 100%);
+      color: var(--text-main);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: flex-start;
+      padding: 20px 20px 100px 20px;
+      overflow-y: auto;
+      position: relative;
+      transition: background 0.3s ease, color 0.3s ease;
+    }
+    .falling-container {
+      position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+      pointer-events: none; z-index: 0; overflow: hidden;
+    }
+    body.no-falling .falling-container { display: none; }
+    .leaf, .flower { position: absolute; display: inline-block; animation: fall linear infinite; }
+    @keyframes fall {
+      0% { transform: translateY(-20px) translateX(0) rotate(0deg); opacity: 0.72; }
+      100% { transform: translateY(105vh) translateX(70px) rotate(360deg); opacity: 0.32; }
+    }
+    .container { width: 100%; max-width: 1120px; z-index: 1; }
+    .top-controls {
+      display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center;
+      gap: 10px; background: var(--card-bg); border: 1px solid var(--card-border);
+      border-radius: 16px; padding: 10px 18px; margin-bottom: 14px;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+    }
+    .control-group { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; font-size: 0.95rem; font-weight: bold; }
+    .home-link {
+      display: inline-flex; align-items: center; gap: 6px; text-decoration: none;
+      background: var(--primary); color: #ffffff; padding: 7px 14px; border-radius: 999px;
+      font-size: 0.92rem; font-weight: bold; transition: background 0.2s;
+    }
+    .home-link:hover { background: var(--secondary); }
+    .sub-tabs {
+      display: flex; flex-wrap: wrap; justify-content: center; gap: 8px;
+      margin-bottom: 18px;
+    }
+    .sub-tab {
+      text-decoration: none; padding: 8px 16px; border-radius: 999px;
+      font-weight: bold; font-size: 0.95rem; border: 2px solid var(--primary);
+      background: rgba(255,255,255,0.9); color: var(--secondary); transition: all 0.2s;
+    }
+    .sub-tab:hover, .sub-tab.current { background: var(--primary); color: #ffffff; }
+    .ctrl-btn {
+      border: 1px solid var(--card-border); background: #fff; color: var(--text-main);
+      padding: 5px 12px; border-radius: 999px; cursor: pointer; font-size: 0.9rem;
+      font-weight: bold; font-family: inherit; transition: all 0.2s;
+    }
+    .ctrl-btn:hover, .ctrl-btn.active { background: var(--primary); color: #fff; border-color: var(--primary); }
+    header {
+      text-align: center; padding: 32px 24px 26px; background: var(--card-bg);
+      border: 1px solid var(--card-border); border-radius: var(--radius-lg);
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.06); margin-bottom: 22px;
+    }
+    .chapter-badge, .badge {
+      display: inline-block; background: var(--bg-top); color: var(--secondary);
+      font-weight: bold; padding: 4px 14px; border-radius: 999px; font-size: 0.88rem;
+      margin-bottom: 10px; width: fit-content;
+    }
+    h1 { color: var(--primary); margin: 0 0 10px; font-size: clamp(1.75rem, 3.2vw, 2.4rem); }
+    header p { font-size: clamp(1.02rem, 1.8vw, 1.18rem); margin: 0 auto; max-width: 820px; line-height: 1.75; }
+    nav {
+      display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; margin-bottom: 26px;
+      position: sticky; top: 10px; z-index: 10; padding: 8px 12px;
+      background: rgba(255, 255, 255, 0.88); backdrop-filter: blur(8px);
+      border-radius: 999px; border: 1px solid var(--card-border);
+      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.05);
+    }
+    nav a {
+      text-decoration: none; background: #ffffff; color: var(--secondary);
+      border: 2px solid var(--primary); padding: 7px 16px; border-radius: 999px;
+      font-weight: bold; font-size: 0.96rem; transition: all 0.2s ease;
+    }
+    nav a:hover { background: var(--primary); color: #ffffff; }
+    .section-card {
+      background: var(--card-bg); border: 1px solid var(--card-border);
+      border-radius: var(--radius-lg); padding: 26px 28px; margin-bottom: 26px;
+      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.05); scroll-margin-top: 84px;
+    }
+    h2 {
+      color: var(--secondary); margin: 0 0 14px; border-left: 6px solid var(--primary);
+      padding-left: 12px; font-size: clamp(1.3rem, 2.2vw, 1.65rem);
+    }
+    h3 { color: var(--secondary); margin: 16px 0 8px; font-size: 1.2rem; }
+    p, li { font-size: 1.05rem; line-height: 1.8; }
+    ul, ol { padding-left: 22px; margin: 8px 0 14px; }
+    .highlight { background-color: var(--highlight-yellow); padding: 2px 7px; border-radius: 6px; font-weight: bold; }
+    .highlight-green { background-color: var(--highlight-green); padding: 2px 7px; border-radius: 6px; font-weight: bold; }
+    .pos-text { color: var(--pos-color); font-weight: bold; }
+    .neg-text { color: var(--neg-color); font-weight: bold; }
+    .arrow-anim { display: inline-block; color: #10b981; animation: pushArrow 1.5s infinite ease-in-out; font-weight: bold; }
+    @keyframes pushArrow {
+      0% { transform: translateX(0); opacity: 0.5; }
+      50% { transform: translateX(6px); opacity: 1; }
+      100% { transform: translateX(0); opacity: 0.5; }
+    }
+    .key-box {
+      background: var(--soft-bg); border: 1px solid var(--card-border);
+      border-left: 5px solid var(--primary); border-radius: var(--radius-md);
+      padding: 16px 20px; margin: 14px 0;
+    }
+    .formula-box {
+      text-align: center; background: var(--soft-bg); border: 2px solid var(--card-border);
+      border-radius: 14px; padding: 16px 18px; margin: 14px 0;
+      font-size: 1.25rem; font-weight: bold; color: var(--secondary);
+    }
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 16px; margin: 14px 0; }
+    .two-col { display: grid; grid-template-columns: repeat(auto-fit, minmax(290px, 1fr)); gap: 16px; margin: 14px 0; }
+    .mini-card, .topic-card {
+      background: #ffffff; border: 1px solid var(--card-border); border-radius: var(--radius-md); padding: 18px 20px;
+    }
+    .topic-card { display: flex; flex-direction: column; justify-content: space-between; transition: transform 0.2s, box-shadow 0.2s; }
+    .topic-card:hover { transform: translateY(-3px); box-shadow: 0 8px 18px rgba(0, 0, 0, 0.08); }
+    .card-link { display: inline-flex; align-items: center; gap: 6px; text-decoration: none; color: var(--primary); font-weight: bold; margin-top: 8px; }
+    .table-wrap { width: 100%; overflow-x: auto; margin: 16px 0; border-radius: var(--radius-md); border: 1px solid var(--card-border); }
+    table { width: 100%; border-collapse: collapse; min-width: 540px; background: #ffffff; }
+    th, td { padding: 12px 14px; border-bottom: 1px solid var(--card-border); text-align: left; font-size: 1rem; line-height: 1.65; }
+    th { background: var(--bg-top); color: var(--secondary); font-weight: bold; }
+    tr:last-child td { border-bottom: none; }
+    .sim-box { background: #ffffff; border: 2px dashed var(--primary); border-radius: var(--radius-md); padding: 20px; margin-top: 18px; }
+    .sim-title { font-weight: bold; color: var(--primary); font-size: 1.12rem; margin: 0 0 12px; display: flex; align-items: center; gap: 8px; }
+    .sim-controls { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 14px; align-items: center; }
+    .input-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px; margin-bottom: 14px; }
+    .input-group { background: var(--soft-bg); border: 1px solid var(--card-border); border-radius: 12px; padding: 10px 14px; }
+    .input-group label { display: flex; justify-content: space-between; font-weight: bold; font-size: 0.94rem; margin-bottom: 6px; color: var(--secondary); }
+    .input-group input, .input-group select {
+      width: 100%; padding: 8px 10px; border-radius: 8px; border: 1.5px solid var(--card-border);
+      font-size: 1rem; font-family: inherit; color: var(--text-main); background: #fff;
+    }
+    .input-group input[type="range"] { padding: 0; border: none; accent-color: var(--primary); }
+    .sim-stage { background: #fafafa; border: 1px solid #e5e7eb; border-radius: 12px; padding: 16px; text-align: center; }
+    .sim-stage svg { max-width: 100%; height: auto; }
+    .sim-result, .sim-status {
+      margin-top: 12px; padding: 14px 16px; border-radius: 12px; background: var(--soft-bg);
+      border: 1px solid var(--card-border); font-size: 1.02rem; line-height: 1.7; text-align: left;
+    }
+    .action-btn {
+      background: var(--primary); color: #ffffff; border: none; padding: 9px 18px; border-radius: 10px;
+      font-size: 0.98rem; font-weight: bold; cursor: pointer; font-family: inherit; transition: background 0.2s, transform 0.1s;
+    }
+    .action-btn:hover { background: var(--secondary); }
+    .action-btn:active { transform: scale(0.98); }
+    .action-btn.outline { background: #ffffff; color: var(--secondary); border: 2px solid var(--primary); }
+    .action-btn.outline:hover, .action-btn.outline.active { background: var(--primary); color: #ffffff; }
+    .quiz-header {
+      display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px;
+      background: var(--soft-bg); border: 1px solid var(--card-border); border-radius: 14px;
+      padding: 14px 18px; margin-bottom: 18px;
+    }
+    .score-pill { font-size: 1.08rem; font-weight: bold; color: var(--secondary); }
+    .quiz-item { background: #ffffff; border: 1px solid var(--card-border); border-radius: 14px; padding: 18px 20px; margin-bottom: 14px; }
+    .quiz-q { font-weight: bold; margin: 0 0 12px; font-size: 1.08rem; line-height: 1.65; }
+    .quiz-options { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 10px; }
+    .opt-btn {
+      text-align: left; padding: 11px 14px; border-radius: 10px; border: 1.5px solid var(--card-border);
+      background: #ffffff; color: var(--text-main); font-size: 1rem; cursor: pointer;
+      font-family: inherit; transition: all 0.18s;
+    }
+    .opt-btn:hover:not(:disabled) { border-color: var(--primary); background: var(--soft-bg); }
+    .opt-btn.correct { background: var(--ok-bg); border-color: var(--ok-color); color: var(--ok-color); font-weight: bold; }
+    .opt-btn.wrong { background: var(--err-bg); border-color: var(--err-color); color: var(--err-color); font-weight: bold; }
+    .quiz-feedback { margin-top: 10px; padding: 10px 14px; border-radius: 10px; font-size: 0.96rem; line-height: 1.6; display: none; }
+    .quiz-feedback.show { display: block; }
+    .quiz-feedback.ok { background: var(--ok-bg); color: var(--ok-color); }
+    .quiz-feedback.err { background: var(--err-bg); color: var(--err-color); }
+    .chapter-nav { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 12px; margin: 12px 0 20px; }
+    .chapter-nav a {
+      text-decoration: none; background: var(--card-bg); color: var(--secondary);
+      border: 2px solid var(--primary); padding: 10px 18px; border-radius: 12px; font-weight: bold; transition: all 0.2s;
+    }
+    .chapter-nav a:hover { background: var(--primary); color: #fff; }
+    .bar-track { background: #e5e7eb; height: 22px; border-radius: 999px; overflow: hidden; margin-top: 4px; display:flex; }
+    body.large-text p, body.large-text li, body.large-text .sim-result, body.large-text .sim-status,
+    body.large-text .quiz-q, body.large-text .opt-btn, body.large-text .quiz-feedback { font-size: 1.38rem; line-height: 1.75; }
+    body.large-text th, body.large-text td { font-size: 1.28rem; }
+    body.large-text h2 { font-size: 1.85rem; }
+    body.large-text h3 { font-size: 1.48rem; }
+    footer { text-align: center; color: var(--text-muted); font-size: 0.95rem; margin-top: 16px; }
+    @media (max-width: 640px) {
+      nav { position: static; border-radius: 16px; }
+      .section-card { padding: 20px 16px; }
+    }
+</style>
+</head>
+<body>
+  <div class="falling-container" id="fallingContainer"></div>
+  <div class="container">
+    <div class="top-controls">
+      <div class="control-group"><a class="home-link" href="../index.html">⬅ 返回首頁</a></div>
+      <div class="control-group">
+        <span>🎨 主題：</span>
+        <button class="ctrl-btn active" data-theme="pink" onclick="setTheme('pink')">粉紅</button>
+        <button class="ctrl-btn" data-theme="yellow" onclick="setTheme('yellow')">淡黃</button>
+        <button class="ctrl-btn" data-theme="orange" onclick="setTheme('orange')">淡橘</button>
+      </div>
+      <div class="control-group">
+        <button class="ctrl-btn" id="fontToggleBtn" onclick="toggleLargeText()">🔍 切換投影大字模式</button>
+        <button class="ctrl-btn active" id="fallingToggleBtn" onclick="toggleFalling()">🌸 關閉飄落特效</button>
+      </div>
+    </div>
+
+    <div class="sub-tabs"><a class="sub-tab" href="sci-3a-ch7.html">🌌 Ch7 總導覽</a><a class="sub-tab" href="sci-3a-ch7-1.html">🪐 7-1 宇宙與太陽系</a><a class="sub-tab current" href="sci-3a-ch7-2.html">☀️ 7-2 晝夜與四季</a><a class="sub-tab" href="sci-3a-ch7-3.html">🌙 7-3 日地月的相對運動</a></div>
+
+    <header>
+      <span class="chapter-badge">國中自然（三上）第 7 章・7-2</span>
+      <h1>☀️ 7-2 晝夜交替與四季變化</h1>
+      <p>理解 <span class="highlight">地球自轉與星星東升西落</span>，透過 <span class="highlight-green">四季公轉直射光線與臺灣正午竿影雙 SVG 模擬器</span> 一次看懂春分、夏至、秋分、冬至！</p>
+    </header>
+
+    <nav><a href="#rotation">1. 自轉、晝夜與北極星</a>
+      <a href="#seasons">2. 公轉四季 SVG 模擬器</a>
+      <a href="#taiwan">3. 臺灣太陽軌跡與竿影模擬</a>
+      <a href="#summaryTable">4. 四季節氣總整理</a>
+      <a href="#quiz">5. 隨堂測驗 (10題)</a></nav>
+
+    
+    <section class="section-card" id="rotation">
+      <h2>一、地球自轉、晝夜交替與星體視運動</h2>
+      <div class="key-box">
+        <strong>🌍 地球自轉核心觀念：</strong><br>
+        • <strong>自轉方向：</strong>由<strong>西向東</strong>自轉（若從<strong>北極上空</strong>俯視，地球呈 <span class="highlight">逆時針</span> 旋轉）；週期約 <strong>24 小時（1 天）</strong>。<br>
+        • <strong>天體東升西落：</strong>因為地球由西向東自轉，我們在地球上會看到太陽、月亮與滿天星斗每天都<strong>東升西落</strong>（約每小時向西移動 <strong>15°</strong>，因 360° ÷ 24h ＝ 15°/h）。<br>
+        • <strong>北極星位置：</strong>地球自轉軸北端延伸線正好指向<strong>北極星</strong>，因此在北半球看到的北極星幾乎固定在<strong>正北方</strong>不動，且<span class="highlight-green">北極星仰角 ≈ 觀測者所在地的北緯緯度</span>（臺灣約北緯 23.5° ➔ 仰角約 23.5°；南半球看不到北極星！）。
+      </div>
+      <ul>
+        <li><strong>時區與太陽位置：</strong>東邊地區比西邊地區<strong>更早看到日出</strong>（例如日本東京比臺灣快 1 小時）。</li>
+        <li><strong>晝夜交替原因：</strong>地球是不透光的球體，加上地球<strong>自轉</strong>，使地表各處輪流面向與背向太陽。</li>
+      </ul>
+    </section>
+
+    <section class="section-card" id="seasons">
+      <h2>二、四季成因與地球公轉互動 SVG 模擬器</h2>
+      <p><strong>會考第一大迷思破解：</strong>四季交替<span class="pos-text">不是</span>因為地球離太陽遠近（事實上北半球冬天時地球反而位於近日點、離太陽最近！），而是因為<strong>地球自轉軸傾斜 23.5°</strong>（傾斜方向始終指向北極星不變）加上<strong>繞太陽公轉</strong>，造成太陽直射緯度在 <strong>23.5°N ～ 23.5°S</strong> 之間移動！</p>
+
+      <div class="sim-box">
+        <div class="sim-title">🌍 互動模擬 1：四季節氣「地軸傾角 23.5°、太陽直射點與晨昏線」實驗室</div>
+        <div class="sim-controls" id="seasonBtns1">
+          <button class="action-btn outline" onclick="selectSeason('spring')">🌸 春分（3/21）</button>
+          <button class="action-btn outline active" onclick="selectSeason('summer')">☀️ 夏至（6/22）</button>
+          <button class="action-btn outline" onclick="selectSeason('autumn')">🍁 秋分（9/23）</button>
+          <button class="action-btn outline" onclick="selectSeason('winter')">❄️ 冬至（12/22）</button>
+        </div>
+        <div class="sim-stage">
+          <svg id="orbitSvg" viewBox="0 0 640 230" width="640" height="230" aria-label="地球受光與地軸傾角圖"></svg>
+          <div style="max-width:520px; margin:12px auto 0; text-align:left;">
+            <div style="font-weight:bold; font-size:0.95rem; margin-bottom:4px;" id="dayNightTitle">臺灣（23.5°N）當日晝夜長短比例：</div>
+            <div class="bar-track" style="height:26px;">
+              <div id="dayBar" style="background:#facc15; color:#713f12; font-weight:bold; font-size:0.9rem; display:flex; align-items:center; justify-content:center; transition:width 0.3s;">☀️ 白晝</div>
+              <div id="nightBar" style="background:#1e293b; color:#f8fafc; font-weight:bold; font-size:0.9rem; display:flex; align-items:center; justify-content:center; transition:width 0.3s;">🌙 黑夜</div>
+            </div>
+          </div>
+          <div class="sim-status" id="seasonDetail"></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section-card" id="taiwan">
+      <h2>三、臺灣（嘉義北回歸線 23.5°N）太陽軌跡與正午竿影模擬器</h2>
+      <p>在臺灣（約北緯 23.5°）豎立一根垂直地面的直竿，中午 12 點時太陽高度角與影子的變化是會考超高頻考題：</p>
+      <div class="sim-box">
+        <div class="sim-title">🗼 互動模擬 2：臺灣（北回歸線 23.5°N）正午太陽仰角與竿影觀察器</div>
+        <div class="sim-controls" id="seasonBtns2">
+          <button class="action-btn outline" onclick="selectSeason('spring')">🌸 春分</button>
+          <button class="action-btn outline active" onclick="selectSeason('summer')">☀️ 夏至（立竿無影！）</button>
+          <button class="action-btn outline" onclick="selectSeason('autumn')">🍁 秋分</button>
+          <button class="action-btn outline" onclick="selectSeason('winter')">❄️ 冬至（影子最長！）</button>
+        </div>
+        <div class="sim-stage">
+          <svg id="shadowSvg" viewBox="0 0 640 210" width="640" height="210" aria-label="臺灣正午竿影模擬圖"></svg>
+          <div class="sim-status" id="shadowInfo"></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section-card" id="summaryTable">
+      <h2>四、北半球（臺灣 23.5°N）四季節氣超級比較表</h2>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>節氣（日期）</th>
+              <th>太陽直射緯度</th>
+              <th>日出／日落方位</th>
+              <th>北半球晝夜長短</th>
+              <th>嘉義（23.5°N）正午仰角與竿影</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>春分（3/21）</strong></td>
+              <td>赤道（0°）</td>
+              <td>正東升、正西落</td>
+              <td>晝夜等長（12h / 12h）</td>
+              <td>仰角 <strong>66.5°</strong>（偏南）、竿影朝北適中</td>
+            </tr>
+            <tr>
+              <td><strong>夏至（6/22）</strong></td>
+              <td><span class="highlight">北回歸線（23.5°N）</span></td>
+              <td>東偏北升、西偏北落</td>
+              <td><strong>晝最長、夜最短</strong>（北極圈永晝）</td>
+              <td>仰角 <strong>90°（正天頂）</strong>、正午幾乎<strong>無竿影</strong>！</td>
+            </tr>
+            <tr>
+              <td><strong>秋分（9/23）</strong></td>
+              <td>赤道（0°）</td>
+              <td>正東升、正西落</td>
+              <td>晝夜等長（12h / 12h）</td>
+              <td>仰角 <strong>66.5°</strong>（偏南）、竿影朝北適中</td>
+            </tr>
+            <tr>
+              <td><strong>冬至（12/22）</strong></td>
+              <td><span class="highlight-green">南回歸線（23.5°S）</span></td>
+              <td>東偏南升、西偏南落</td>
+              <td><strong>晝最短、夜最長</strong>（北極圈永夜）</td>
+              <td>仰角 <strong>43°</strong>（最偏南）、竿影朝北<strong>最長</strong>！</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+  
+    
+    <section class="section-card" id="quiz">
+      <h2>📝 隨堂互動測驗（共 10 題）</h2>
+      <p>點選選項即可立即核對解答與觀念解析，支援只看錯題與重新測驗！</p>
+      <div class="quiz-header">
+        <div class="score-pill" id="quizScore">作答進度：0 / 10 題 ｜ 答對：0 題</div>
+        <div style="display:flex; gap:8px; flex-wrap:wrap;">
+          <button class="action-btn outline" onclick="filterWrongOnly()">只看答錯題目</button>
+          <button class="action-btn outline" onclick="showAllQuiz()">顯示全部題目</button>
+          <button class="action-btn" onclick="resetQuiz()">↺ 重新測驗</button>
+        </div>
+      </div>
+      <div id="quizContainer"></div>
+    </section>
+    <div class="chapter-nav"><a href="sci-3a-ch7-1.html">⬅ 上一節：7-1 宇宙與太陽系</a><a href="sci-3a-ch7-3.html">下一節：7-3 日地月的相對運動 ➡</a></div>
+
+    <footer>
+      <p>自然與資訊教學資源網 ｜ 自然三上 7-2 晝夜與四季（GitHub Pages 獨立網頁版）</p>
+    </footer>
+  </div>
+
+  <script>
+    (function initCommon() {
+      const container = document.getElementById('fallingContainer');
+      if (container) {
+        const items = ['🍁', '🍃', '🌸', '🌼', '🌿'];
+        for (let i = 0; i < 18; i++) {
+          const item = document.createElement('span');
+          item.className = Math.random() > 0.5 ? 'leaf' : 'flower';
+          item.innerText = items[Math.floor(Math.random() * items.length)];
+          item.style.left = Math.random() * 100 + 'vw';
+          item.style.top = Math.random() * -20 + 'px';
+          item.style.fontSize = Math.random() * 14 + 16 + 'px';
+          item.style.animationDuration = Math.random() * 6 + 7 + 's';
+          item.style.animationDelay = Math.random() * 5 + 's';
+          container.appendChild(item);
+        }
+      }
+      window.setTheme = function(theme) {
+        document.body.classList.remove('theme-yellow', 'theme-orange');
+        if (theme === 'yellow') document.body.classList.add('theme-yellow');
+        if (theme === 'orange') document.body.classList.add('theme-orange');
+        document.querySelectorAll('[data-theme]').forEach(btn => {
+          btn.classList.toggle('active', btn.dataset.theme === theme);
+        });
+        try { localStorage.setItem('sci_theme', theme); } catch (e) {}
+      };
+      window.toggleLargeText = function(force) {
+        const isLarge = typeof force === 'boolean'
+          ? document.body.classList.toggle('large-text', force)
+          : document.body.classList.toggle('large-text');
+        const btn = document.getElementById('fontToggleBtn');
+        if (btn) {
+          btn.classList.toggle('active', isLarge);
+          btn.innerText = isLarge ? '🔍 恢復標準字級' : '🔍 切換投影大字模式';
+        }
+        try { localStorage.setItem('sci_large_text', isLarge ? '1' : '0'); } catch (e) {}
+      };
+      window.toggleFalling = function(force) {
+        const isOff = typeof force === 'boolean'
+          ? document.body.classList.toggle('no-falling', force)
+          : document.body.classList.toggle('no-falling');
+        const btn = document.getElementById('fallingToggleBtn');
+        if (btn) {
+          btn.classList.toggle('active', !isOff);
+          btn.innerText = isOff ? '🌸 開啟飄落特效' : '🌸 關閉飄落特效';
+        }
+        try { localStorage.setItem('sci_no_falling', isOff ? '1' : '0'); } catch (e) {}
+      };
+      try {
+        const t = localStorage.getItem('sci_theme');
+        if (t) window.setTheme(t);
+        if (localStorage.getItem('sci_large_text') === '1') window.toggleLargeText(true);
+        if (localStorage.getItem('sci_no_falling') === '1') window.toggleFalling(true);
+      } catch (e) {}
+    })();
+
+    function initQuiz(quizData) {
+      const container = document.getElementById('quizContainer');
+      const scoreEl = document.getElementById('quizScore');
+      if (!container) return;
+      const answers = {};
+      function updateScore() {
+        const done = Object.keys(answers).length;
+        let ok = 0;
+        for (const k in answers) if (answers[k] === quizData[k].ans) ok++;
+        scoreEl.textContent = `作答進度：${done} / ${quizData.length} 題 ｜ 答對：${ok} 題`;
+      }
+      function render() {
+        container.innerHTML = '';
+        quizData.forEach((item, idx) => {
+          const div = document.createElement('div');
+          div.className = 'quiz-item';
+          div.id = `q-item-${idx}`;
+          const opts = item.options.map((o, oi) => `<button class="opt-btn" data-q="${idx}" data-o="${oi}">${o}</button>`).join('');
+          div.innerHTML = `<div class="quiz-q">${idx + 1}. ${item.q}</div><div class="quiz-options">${opts}</div><div class="quiz-feedback" id="q-fb-${idx}"></div>`;
+          container.appendChild(div);
+        });
+        container.querySelectorAll('.opt-btn').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const qi = Number(btn.dataset.q), oi = Number(btn.dataset.o);
+            if (answers[qi] !== undefined) return;
+            answers[qi] = oi;
+            const item = quizData[qi];
+            document.getElementById(`q-item-${qi}`).querySelectorAll('.opt-btn').forEach((b, i) => {
+              b.disabled = true;
+              if (i === item.ans) b.classList.add('correct');
+              else if (i === oi) b.classList.add('wrong');
+            });
+            const fb = document.getElementById(`q-fb-${qi}`);
+            const right = oi === item.ans;
+            fb.className = `quiz-feedback show ${right ? 'ok' : 'err'}`;
+            fb.innerHTML = `${right ? '✅ 答對了！' : '❌ 答錯了，正確答案為 ' + item.options[item.ans]}<br><strong>觀念解析：</strong>${item.exp}`;
+            updateScore();
+          });
+        });
+        updateScore();
+      }
+      window.filterWrongOnly = () => quizData.forEach((item, idx) => {
+        const el = document.getElementById(`q-item-${idx}`);
+        el.style.display = (answers[idx] !== undefined && answers[idx] !== item.ans) ? 'block' : 'none';
+      });
+      window.showAllQuiz = () => quizData.forEach((_, idx) => {
+        document.getElementById(`q-item-${idx}`).style.display = 'block';
+      });
+      window.resetQuiz = () => { for (const k in answers) delete answers[k]; render(); };
+      render();
+    }
+
+    const pageQuiz = [{"q": "從地球「北極上空」向下俯視，地球自轉與繞太陽公轉的方向分別為何？", "options": ["(A) 自轉順時針、公轉逆時針", "(B) 自轉逆時針、公轉逆時針（皆由西向東）", "(C) 兩者皆為順時針", "(D) 自轉逆時針、公轉順時針"], "ans": 1, "exp": "從北極上空看，地球自轉、地球公轉太陽以及月球公轉地球全都是「逆時針（由西向東）」！"}, {"q": "我們在夜晚觀星時，發現滿天星星每小時大約向西方移動幾度？這主要是什麼運動所造成？", "options": ["(A) 1°；地球公轉", "(B) 15°；地球自轉", "(C) 30°；月球公轉", "(D) 90°；太陽自轉"], "ans": 1, "exp": "地球 24 小時自轉 360°，故每小時自轉 15°，造成天球星體看似每小時向西移動 15°。"}, {"q": "在臺灣（約北緯 23.5°）夜晚面向正北方仰望「北極星」，北極星的仰角大約是多少度？", "options": ["(A) 0°", "(B) 23.5°", "(C) 66.5°", "(D) 90°"], "ans": 1, "exp": "在北半球任何地點，北極星的仰角幾乎等於當地的北緯度數，臺灣北緯約 23.5°，故仰角約 23.5°。"}, {"q": "地球產生春、夏、秋、冬「四季變化」的最主要原因為何？", "options": ["(A) 地球公轉軌道與太陽的距離忽近忽遠", "(B) 地球自轉軸傾斜 23.5° 且繞太陽公轉", "(C) 地球自轉速度四季不同", "(D) 太陽表面溫度隨季節劇烈改變"], "ans": 1, "exp": "地軸傾斜 23.5° 且方向不變，搭配繞日公轉，導致太陽直射緯度在南北回歸線間週期移動，形成四季。"}, {"q": "北半球「夏至（6 月 22 日）」當天，關於太陽直射位置與南北極圈晝夜現象，下列何者正確？", "options": ["(A) 直射南回歸線；北極圈永夜", "(B) 直射赤道；全球晝夜等長", "(C) 直射北回歸線；北極圈永晝、南極圈永夜", "(D) 直射北極點；南半球白晝最長"], "ans": 2, "exp": "夏至太陽直射 23.5°N（北回歸線），北半球受光多（晝最長、北極圈永晝），南半球相反（冬至、南極圈永夜）。"}, {"q": "在彰化或臺北（皆位於北回歸線以北）觀察正午 12 點的太陽與操場旗桿影子，全年中「竿影最長」出現在哪一天？竿影指向哪個方向？", "options": ["(A) 夏至；朝南", "(B) 冬至；朝北", "(C) 春分；朝東", "(D) 冬至；朝南"], "ans": 1, "exp": "北回歸線以北地區正午太陽全年都在南方天空，故正午竿影永遠朝「北」；冬至太陽最偏南、仰角最低，因此竿影最長！"}, {"q": "臺灣嘉義水上鄉（恰好位於北緯 23.5° 北回歸線上）在「夏至正午 12 點」立竿測影，會觀察到何種奇特現象？", "options": ["(A) 影子特別長且指向南方", "(B) 太陽在正頭頂（仰角 90°），幾乎看不到竿影", "(C) 影子指向正西方", "(D) 進入永夜"], "ans": 1, "exp": "夏至正午太陽直射北回歸線，位於北緯 23.5° 的嘉義水上與花蓮瑞穗正午太陽恰在天頂，立竿幾乎無影。"}, {"q": "暑假 7 月時，臺灣民眾穿短袖吹冷氣，請問此時位於南半球的澳洲雪梨處於什麼季節？", "options": ["(A) 夏季", "(B) 冬季", "(C) 春季", "(D) 秋季"], "ans": 1, "exp": "南北半球季節永遠完全相反，北半球夏季（6～8 月）時，南半球正值冬季。"}, {"q": "一年之中，臺灣居民看到太陽從「正東方」升起、「正西方」落下的日期是哪兩天？", "options": ["(A) 夏至與冬至", "(B) 春分與秋分", "(C) 農曆初一與十五", "(D) 每天都是正東升、正西落"], "ans": 1, "exp": "只有春分與秋分太陽直射赤道時，全球日出才在正東、日落在正西；夏季偏北、冬季偏南。"}, {"q": "下列哪一個節氣中，北半球的「黑夜時間最長、白晝時間最短」？", "options": ["(A) 春分", "(B) 夏至", "(C) 秋分", "(D) 冬至"], "ans": 3, "exp": "冬至（約 12 月 22 日）太陽直射南回歸線，北半球白晝最短、黑夜最長（臺灣民間有吃湯圓習俗）。"}];
+    initQuiz(pageQuiz);
+
+    const sDB = {
+      spring: {
+        name:'春分（約 3 月 21 日）', direct:'赤道（0°）', riseSet:'正東升起、正西落下',
+        dayPct: 50, dayHr:'12 小時', nightHr:'12 小時', alt: 66.5, shadowLen: 48,
+        poles:'南北極點太陽恰沿地平線繞行，全球晝夜等長。',
+        tiltVisual: 0, // side view shows sun perpendicular to axis
+        twDesc:'正午太陽位於偏南仰角 <strong>66.5°</strong>，竿影朝正北、長度適中。'
+      },
+      summer: {
+        name:'夏至（約 6 月 22 日）', direct:'北回歸線（23.5°N・經過臺灣嘉義／花蓮）', riseSet:'東偏北升起、西偏北落下',
+        dayPct: 57, dayHr:'約 13.6 小時（最長）', nightHr:'約 10.4 小時（最短）', alt: 90, shadowLen: 0,
+        poles:'北極圈（66.5°N 以北）<strong>24 小時永晝</strong>；南極圈 <strong>24 小時永夜</strong>！',
+        tiltVisual: -23.5, // north pole tilted toward left sun
+        twDesc:'正午太陽恰在 <strong>90° 正天頂</strong>，嘉義北回歸線立竿幾乎<strong>無影</strong>（單位面積獲得太陽能最多、最炎熱）！'
+      },
+      autumn: {
+        name:'秋分（約 9 月 23 日）', direct:'赤道（0°）', riseSet:'正東升起、正西落下',
+        dayPct: 50, dayHr:'12 小時', nightHr:'12 小時', alt: 66.5, shadowLen: 48,
+        poles:'與春分相同，太陽直射赤道，全球晝夜等長。',
+        tiltVisual: 0,
+        twDesc:'正午太陽位於偏南仰角 <strong>66.5°</strong>，竿影朝正北、長度適中。'
+      },
+      winter: {
+        name:'冬至（約 12 月 22 日）', direct:'南回歸線（23.5°S）', riseSet:'東偏南升起、西偏南落下',
+        dayPct: 43, dayHr:'約 10.4 小時（最短）', nightHr:'約 13.6 小時（最長）', alt: 43, shadowLen: 118,
+        poles:'北極圈（66.5°N 以北）<strong>24 小時永夜</strong>；南極圈 <strong>24 小時永晝</strong>！',
+        tiltVisual: 23.5, // north pole tilted away from left sun
+        twDesc:'正午太陽高度最低（偏南仰角僅 <strong>43°</strong>），太陽斜射最強，竿影朝正北且<strong>全年最長</strong>！'
+      }
+    };
+
+    function selectSeason(key) {
+      const order = ['spring','summer','autumn','winter'];
+      const idx = order.indexOf(key);
+      ['seasonBtns1','seasonBtns2'].forEach(id => {
+        document.querySelectorAll(`#${id} .action-btn`).forEach((b, i) => b.classList.toggle('active', i === idx));
+      });
+      const d = sDB[key];
+
+      // 1. Draw Earth illumination & axis SVG (Sun on LEFT)
+      const cx = 415, cy = 115, r = 74;
+      const rot = d.tiltVisual; // degrees
+      const directY = key === 'summer' ? cy - 29 : (key === 'winter' ? cy + 29 : cy);
+      document.getElementById('orbitSvg').innerHTML = `
+        <rect x="0" y="0" width="640" height="230" rx="14" fill="#0f172a"></rect>
+        <!-- 左側太陽與平行陽光 -->
+        <circle cx="15" cy="115" r="65" fill="#f59e0b"></circle>
+        <circle cx="8" cy="115" r="58" fill="#fef08a"></circle>
+        <text x="36" y="121" font-size="15" font-weight="bold" fill="#78350f">太陽</text>
+        <line x1="95" y1="62" x2="325" y2="62" stroke="#fde047" stroke-width="2" stroke-dasharray="6 5"></line>
+        <line x1="95" y1="${directY}" x2="340" y2="${directY}" stroke="#facc15" stroke-width="4.5"></line>
+        <polygon points="344,${directY} 330,${directY-7} 330,${directY+7}" fill="#facc15"></polygon>
+        <line x1="95" y1="168" x2="325" y2="168" stroke="#fde047" stroke-width="2" stroke-dasharray="6 5"></line>
+        <text x="210" y="${directY - 10}" text-anchor="middle" font-size="13" font-weight="bold" fill="#fef08a">☀️ 直射光線：${d.direct.split('・')[0]}</text>
+
+        <!-- 地球（左亮右暗晨昏線固定垂直） -->
+        <circle cx="${cx}" cy="${cy}" r="${r}" fill="#38bdf8"></circle>
+        <path d="M ${cx} ${cy - r} A ${r} ${r} 0 0 1 ${cx} ${cy + r} Z" fill="#1e293b" opacity="0.72"></path>
+        <!-- 轉動地軸與赤道、回歸線 -->
+        <g transform="rotate(${rot}, ${cx}, ${cy})">
+          <line x1="${cx}" y1="${cy - r - 24}" x2="${cx}" y2="${cy + r + 24}" stroke="#f8fafc" stroke-width="3"></line>
+          <text x="${cx}" y="${cy - r - 28}" text-anchor="middle" font-size="13" font-weight="bold" fill="#fef08a">北極 (N)</text>
+          <text x="${cx}" y="${cy + r + 38}" text-anchor="middle" font-size="12" fill="#cbd5e1">南極 (S)</text>
+          <!-- 赤道 -->
+          <line x1="${cx - r}" y1="${cy}" x2="${cx + r}" y2="${cy}" stroke="#ef4444" stroke-width="2.5"></line>
+          <!-- 北回歸線 -->
+          <line x1="${cx - r + 8}" y1="${cy - 29}" x2="${cx + r - 8}" y2="${cy - 29}" stroke="#fef08a" stroke-width="2" stroke-dasharray="4 3"></line>
+          <!-- 南回歸線 -->
+          <line x1="${cx - r + 8}" y1="${cy + 29}" x2="${cx + r - 8}" y2="${cy + 29}" stroke="#bbf7d0" stroke-width="2" stroke-dasharray="4 3"></line>
+        </g>
+        <text x="555" y="42" text-anchor="middle" font-size="14" font-weight="bold" fill="#fef08a">${d.name.split('（')[0]}</text>
+        <text x="555" y="112" text-anchor="middle" font-size="12" fill="#94a3b8">右半：黑夜</text>
+        <text x="555" y="132" text-anchor="middle" font-size="12" fill="#38bdf8">左半：白晝</text>
+      `;
+
+      // Update Day/Night bar
+      document.getElementById('dayNightTitle').textContent = `臺灣（23.5°N）${d.name} 晝夜長短：`;
+      document.getElementById('dayBar').style.width = d.dayPct + '%';
+      document.getElementById('dayBar').textContent = `☀️ 白晝 ${d.dayHr}`;
+      document.getElementById('nightBar').style.width = (100 - d.dayPct) + '%';
+      document.getElementById('nightBar').textContent = `🌙 黑夜 ${d.nightHr}`;
+
+      document.getElementById('seasonDetail').innerHTML =
+        `📅 <strong>${d.name}</strong> ｜ 太陽直射：<span class="highlight">${d.direct}</span><br>`
+        + `🌅 <strong>日出日落方位：</strong>${d.riseSet}<br>`
+        + `🧊 <strong>極圈現象：</strong>${d.poles}`;
+
+      // 2. Draw Taiwan shadow SVG (South on LEFT, North on RIGHT, pole at x=300)
+      const px = 300, gy = 175, poleH = 85;
+      const rad = d.alt * Math.PI / 180;
+      const sunDist = 148;
+      const sunX = px - sunDist * Math.cos(rad);
+      const sunY = gy - sunDist * Math.sin(rad);
+      const shadEnd = px + d.shadowLen;
+
+      document.getElementById('shadowSvg').innerHTML = `
+        <rect x="0" y="0" width="640" height="210" rx="14" fill="#f0f9ff"></rect>
+        <!-- 地面 -->
+        <line x1="40" y1="${gy}" x2="600" y2="${gy}" stroke="#475569" stroke-width="4"></line>
+        <text x="65" y="${gy + 22}" font-size="14" font-weight="bold" fill="#334155">⬅ 南方 (S)</text>
+        <text x="575" y="${gy + 22}" text-anchor="end" font-size="14" font-weight="bold" fill="#334155">北方 (N) ➡</text>
+        <!-- 仰角弧線參考 -->
+        <line x1="${sunX.toFixed(1)}" y1="${sunY.toFixed(1)}" x2="${shadEnd}" y2="${gy}" stroke="#f59e0b" stroke-width="2.5" stroke-dasharray="6 4"></line>
+        <!-- 太陽 -->
+        <circle cx="${sunX.toFixed(1)}" cy="${sunY.toFixed(1)}" r="20" fill="#fde047" stroke="#f59e0b" stroke-width="3"></circle>
+        <text x="${sunX.toFixed(1)}" y="${(sunY + 5).toFixed(1)}" text-anchor="middle" font-size="12" font-weight="bold" fill="#92400e">正午</text>
+        <text x="${Math.max(95, sunX - 28).toFixed(1)}" y="${Math.max(24, sunY - 26).toFixed(1)}" text-anchor="middle" font-size="13" font-weight="bold" fill="#b45309">仰角 ${d.alt}°</text>
+        <!-- 直竿 -->
+        <line x1="${px}" y1="${gy}" x2="${px}" y2="${gy - poleH}" stroke="#0f172a" stroke-width="6" stroke-linecap="round"></line>
+        <text x="${px - 12}" y="${gy - poleH/2}" text-anchor="end" font-size="13" font-weight="bold" fill="#0f172a">直竿</text>
+        <!-- 地面竿影 -->
+        ${d.shadowLen > 0
+          ? `<line x1="${px}" y1="${gy}" x2="${shadEnd}" y2="${gy}" stroke="#1e293b" stroke-width="9"></line>
+             <text x="${(px + shadEnd)/2}" y="${gy - 12}" text-anchor="middle" font-size="13" font-weight="bold" fill="#1e293b">竿影朝北（長 ${d.shadowLen} 單位）</text>`
+          : `<circle cx="${px}" cy="${gy}" r="8" fill="#1e293b"></circle>
+             <text x="${px + 85}" y="${gy - 14}" text-anchor="middle" font-size="14" font-weight="bold" fill="#15803d">✨ 正午立竿無影！</text>`
+        }
+      `;
+      document.getElementById('shadowInfo').innerHTML =
+        `🗼 <strong>臺灣北回歸線（23.5°N）${d.name}：</strong>${d.twDesc}`;
+    }
+
+    selectSeason('summer');
+  
+  </script>
+</body>
+</html>

@@ -1,0 +1,489 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>自然二下 Ch2 氧化還原反應｜自然與資訊教學資源網</title>
+  <style>
+    :root {
+      --bg-top: #ffe4ec;
+      --bg-bottom: #ffffff;
+      --text-main: #4a2a35;
+      --text-muted: #7a4b5c;
+      --primary: #e86a8a;
+      --secondary: #d65c7a;
+      --card-bg: rgba(255, 255, 255, 0.95);
+      --card-border: #f7c6d4;
+      --soft-bg: #fff9fb;
+      --highlight-yellow: #fef08a;
+      --highlight-green: #bbf7d0;
+      --pos-color: #ef4444;
+      --neg-color: #2563eb;
+      --ok-color: #15803d;
+      --ok-bg: #dcfce7;
+      --err-color: #b91c1c;
+      --err-bg: #fee2e2;
+      --radius-lg: 20px;
+      --radius-md: 14px;
+    }
+    body.theme-yellow {
+      --bg-top: #fff9db;
+      --text-main: #5c4a1d;
+      --text-muted: #7d6731;
+      --primary: #c9a227;
+      --secondary: #a88b1f;
+      --card-border: #f0df9c;
+      --soft-bg: #fffdf2;
+    }
+    body.theme-orange {
+      --bg-top: #fff0e0;
+      --text-main: #5a3520;
+      --text-muted: #825338;
+      --primary: #f28c38;
+      --secondary: #d8732f;
+      --card-border: #f5cba7;
+      --soft-bg: #fff9f2;
+    }
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      font-family: "Microsoft JhengHei", "Noto Sans TC", sans-serif;
+      background: linear-gradient(180deg, var(--bg-top) 0%, var(--bg-bottom) 100%);
+      color: var(--text-main);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: flex-start;
+      padding: 20px 20px 100px 20px;
+      overflow-y: auto;
+      position: relative;
+      transition: background 0.3s ease, color 0.3s ease;
+    }
+    .falling-container {
+      position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+      pointer-events: none; z-index: 0; overflow: hidden;
+    }
+    body.no-falling .falling-container { display: none; }
+    .leaf, .flower { position: absolute; display: inline-block; animation: fall linear infinite; }
+    @keyframes fall {
+      0% { transform: translateY(-20px) translateX(0) rotate(0deg); opacity: 0.72; }
+      100% { transform: translateY(105vh) translateX(70px) rotate(360deg); opacity: 0.32; }
+    }
+    .container { width: 100%; max-width: 1120px; z-index: 1; }
+    .top-controls {
+      display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center;
+      gap: 10px; background: var(--card-bg); border: 1px solid var(--card-border);
+      border-radius: 16px; padding: 10px 18px; margin-bottom: 18px;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+    }
+    .control-group { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; font-size: 0.95rem; font-weight: bold; }
+    .home-link {
+      display: inline-flex; align-items: center; gap: 6px; text-decoration: none;
+      background: var(--primary); color: #ffffff; padding: 7px 15px; border-radius: 999px;
+      font-size: 0.92rem; font-weight: bold; transition: background 0.2s;
+    }
+    .home-link:hover { background: var(--secondary); }
+    .ctrl-btn {
+      border: 1px solid var(--card-border); background: #fff; color: var(--text-main);
+      padding: 5px 12px; border-radius: 999px; cursor: pointer; font-size: 0.9rem;
+      font-weight: bold; font-family: inherit; transition: all 0.2s;
+    }
+    .ctrl-btn:hover, .ctrl-btn.active { background: var(--primary); color: #fff; border-color: var(--primary); }
+    header {
+      text-align: center; padding: 32px 24px 26px; background: var(--card-bg);
+      border: 1px solid var(--card-border); border-radius: var(--radius-lg);
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.06); margin-bottom: 22px;
+    }
+    .chapter-badge, .badge {
+      display: inline-block; background: var(--bg-top); color: var(--secondary);
+      font-weight: bold; padding: 4px 14px; border-radius: 999px; font-size: 0.88rem;
+      margin-bottom: 10px; width: fit-content;
+    }
+    h1 { color: var(--primary); margin: 0 0 10px; font-size: clamp(1.75rem, 3.2vw, 2.4rem); }
+    header p { font-size: clamp(1.02rem, 1.8vw, 1.18rem); margin: 0 auto; max-width: 800px; line-height: 1.75; }
+    nav {
+      display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; margin-bottom: 26px;
+      position: sticky; top: 10px; z-index: 10; padding: 8px 12px;
+      background: rgba(255, 255, 255, 0.88); backdrop-filter: blur(8px);
+      border-radius: 999px; border: 1px solid var(--card-border);
+      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.05);
+    }
+    nav a {
+      text-decoration: none; background: #ffffff; color: var(--secondary);
+      border: 2px solid var(--primary); padding: 7px 16px; border-radius: 999px;
+      font-weight: bold; font-size: 0.96rem; transition: all 0.2s ease;
+    }
+    nav a:hover { background: var(--primary); color: #ffffff; }
+    .section-card {
+      background: var(--card-bg); border: 1px solid var(--card-border);
+      border-radius: var(--radius-lg); padding: 26px 28px; margin-bottom: 26px;
+      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.05); scroll-margin-top: 84px;
+    }
+    h2 {
+      color: var(--secondary); margin: 0 0 14px; border-left: 6px solid var(--primary);
+      padding-left: 12px; font-size: clamp(1.3rem, 2.2vw, 1.65rem);
+    }
+    h3 { color: var(--secondary); margin: 16px 0 8px; font-size: 1.2rem; }
+    p, li { font-size: 1.05rem; line-height: 1.8; }
+    ul, ol { padding-left: 22px; margin: 8px 0 14px; }
+    .highlight { background-color: var(--highlight-yellow); padding: 2px 7px; border-radius: 6px; font-weight: bold; }
+    .highlight-green { background-color: var(--highlight-green); padding: 2px 7px; border-radius: 6px; font-weight: bold; }
+    .pos-text { color: var(--pos-color); font-weight: bold; }
+    .neg-text { color: var(--neg-color); font-weight: bold; }
+    .arrow-anim { display: inline-block; color: #10b981; animation: pushArrow 1.5s infinite ease-in-out; font-weight: bold; }
+    @keyframes pushArrow {
+      0% { transform: translateX(0); opacity: 0.5; }
+      50% { transform: translateX(6px); opacity: 1; }
+      100% { transform: translateX(0); opacity: 0.5; }
+    }
+    .key-box {
+      background: var(--soft-bg); border: 1px solid var(--card-border);
+      border-left: 5px solid var(--primary); border-radius: var(--radius-md);
+      padding: 16px 20px; margin: 14px 0;
+    }
+    .formula-box {
+      text-align: center; background: var(--soft-bg); border: 2px solid var(--card-border);
+      border-radius: 14px; padding: 16px 18px; margin: 14px 0;
+      font-size: 1.32rem; font-weight: bold; color: var(--secondary);
+    }
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 16px; margin: 14px 0; }
+    .two-col { display: grid; grid-template-columns: repeat(auto-fit, minmax(290px, 1fr)); gap: 16px; margin: 14px 0; }
+    .mini-card, .topic-card {
+      background: #ffffff; border: 1px solid var(--card-border); border-radius: var(--radius-md); padding: 18px 20px;
+    }
+    .table-wrap { width: 100%; overflow-x: auto; margin: 16px 0; border-radius: var(--radius-md); border: 1px solid var(--card-border); }
+    table { width: 100%; border-collapse: collapse; min-width: 540px; background: #ffffff; }
+    th, td { padding: 12px 14px; border-bottom: 1px solid var(--card-border); text-align: left; font-size: 1rem; line-height: 1.65; }
+    th { background: var(--bg-top); color: var(--secondary); font-weight: bold; }
+    tr:last-child td { border-bottom: none; }
+    .sim-box { background: #ffffff; border: 2px dashed var(--primary); border-radius: var(--radius-md); padding: 20px; margin-top: 18px; }
+    .sim-title { font-weight: bold; color: var(--primary); font-size: 1.12rem; margin: 0 0 12px; display: flex; align-items: center; gap: 8px; }
+    .sim-controls { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 14px; align-items: center; }
+    .input-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px; margin-bottom: 14px; }
+    .input-group { background: var(--soft-bg); border: 1px solid var(--card-border); border-radius: 12px; padding: 10px 14px; }
+    .input-group label { display: flex; justify-content: space-between; font-weight: bold; font-size: 0.94rem; margin-bottom: 6px; color: var(--secondary); }
+    .input-group input, .input-group select {
+      width: 100%; padding: 8px 10px; border-radius: 8px; border: 1.5px solid var(--card-border);
+      font-size: 1rem; font-family: inherit; color: var(--text-main); background: #fff;
+    }
+    .input-group input[type="range"] { padding: 0; border: none; accent-color: var(--primary); }
+    .sim-stage { background: #fafafa; border: 1px solid #e5e7eb; border-radius: 12px; padding: 16px; text-align: center; }
+    .sim-stage svg { max-width: 100%; height: auto; }
+    .sim-result, .sim-status {
+      margin-top: 12px; padding: 14px 16px; border-radius: 12px; background: var(--soft-bg);
+      border: 1px solid var(--card-border); font-size: 1.02rem; line-height: 1.7; text-align: left;
+    }
+    .action-btn {
+      background: var(--primary); color: #ffffff; border: none; padding: 9px 18px; border-radius: 10px;
+      font-size: 0.98rem; font-weight: bold; cursor: pointer; font-family: inherit; transition: background 0.2s, transform 0.1s;
+    }
+    .action-btn:hover { background: var(--secondary); }
+    .action-btn:active { transform: scale(0.98); }
+    .action-btn.outline { background: #ffffff; color: var(--secondary); border: 2px solid var(--primary); }
+    .action-btn.outline:hover, .action-btn.outline.active { background: var(--primary); color: #ffffff; }
+    .quiz-header {
+      display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px;
+      background: var(--soft-bg); border: 1px solid var(--card-border); border-radius: 14px;
+      padding: 14px 18px; margin-bottom: 18px;
+    }
+    .score-pill { font-size: 1.08rem; font-weight: bold; color: var(--secondary); }
+    .quiz-item { background: #ffffff; border: 1px solid var(--card-border); border-radius: 14px; padding: 18px 20px; margin-bottom: 14px; }
+    .quiz-q { font-weight: bold; margin: 0 0 12px; font-size: 1.08rem; line-height: 1.65; }
+    .quiz-options { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 10px; }
+    .opt-btn {
+      text-align: left; padding: 11px 14px; border-radius: 10px; border: 1.5px solid var(--card-border);
+      background: #ffffff; color: var(--text-main); font-size: 1rem; cursor: pointer;
+      font-family: inherit; transition: all 0.18s;
+    }
+    .opt-btn:hover:not(:disabled) { border-color: var(--primary); background: var(--soft-bg); }
+    .opt-btn.correct { background: var(--ok-bg); border-color: var(--ok-color); color: var(--ok-color); font-weight: bold; }
+    .opt-btn.wrong { background: var(--err-bg); border-color: var(--err-color); color: var(--err-color); font-weight: bold; }
+    .quiz-feedback { margin-top: 10px; padding: 10px 14px; border-radius: 10px; font-size: 0.96rem; line-height: 1.6; display: none; }
+    .quiz-feedback.show { display: block; }
+    .quiz-feedback.ok { background: var(--ok-bg); color: var(--ok-color); }
+    .quiz-feedback.err { background: var(--err-bg); color: var(--err-color); }
+    .chapter-nav { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 12px; margin: 12px 0 20px; }
+    .chapter-nav a {
+      text-decoration: none; background: var(--card-bg); color: var(--secondary);
+      border: 2px solid var(--primary); padding: 10px 18px; border-radius: 12px; font-weight: bold; transition: all 0.2s;
+    }
+    .chapter-nav a:hover { background: var(--primary); color: #fff; }
+    body.large-text p, body.large-text li, body.large-text .sim-result, body.large-text .sim-status,
+    body.large-text .quiz-q, body.large-text .opt-btn, body.large-text .quiz-feedback { font-size: 1.38rem; line-height: 1.75; }
+    body.large-text th, body.large-text td { font-size: 1.28rem; }
+    body.large-text h2 { font-size: 1.85rem; }
+    body.large-text h3 { font-size: 1.48rem; }
+    footer { text-align: center; color: var(--text-muted); font-size: 0.95rem; margin-top: 16px; }
+    @media (max-width: 640px) {
+      nav { position: static; border-radius: 16px; }
+      .section-card { padding: 20px 16px; }
+    }
+</style>
+</head>
+<body>
+  <div class="falling-container" id="fallingContainer"></div>
+  <div class="container">
+    <div class="top-controls">
+      <div class="control-group"><a class="home-link" href="../index.html">⬅ 返回首頁</a></div>
+      <div class="control-group">
+        <span>🎨 主題：</span>
+        <button class="ctrl-btn active" data-theme="pink" onclick="setTheme('pink')">粉紅</button>
+        <button class="ctrl-btn" data-theme="yellow" onclick="setTheme('yellow')">淡黃</button>
+        <button class="ctrl-btn" data-theme="orange" onclick="setTheme('orange')">淡橘</button>
+      </div>
+      <div class="control-group">
+        <button class="ctrl-btn" id="fontToggleBtn" onclick="toggleLargeText()">🔍 切換投影大字模式</button>
+        <button class="ctrl-btn active" id="fallingToggleBtn" onclick="toggleFalling()">🌸 關閉飄落特效</button>
+      </div>
+    </div>
+
+    <header>
+      <span class="chapter-badge">國中自然（二下）理化 Ch2</span>
+      <h1>🔥 氧化還原、元素活性與煉鐵</h1>
+      <p>牢記 <span class="highlight">元素對氧活性順序</span>，透過 <span class="highlight-green">金屬與氧化物置換反應模擬器</span> 立即判別能否反應及氧化劑／還原劑！</p>
+    </header>
+
+    <nav>
+      <a href="#activity">1. 元素活性與氧化</a>
+      <a href="#redox">2. 置換反應互動模擬器</a>
+      <a href="#iron">3. 高爐煉鐵與生活應用</a>
+      <a href="#quiz">4. 隨堂測驗 (10題)</a>
+    </nav>
+
+    
+    <section class="section-card" id="activity">
+      <h2>一、燃燒、元素對氧活性與氧化物性質</h2>
+      <div class="key-box">
+        <strong>🔥 必背元素對氧活性由大到小口訣：</strong><br>
+        <span class="highlight" style="font-size:1.15rem;">鉀(K) &gt; 鈉(Na) &gt; 鈣(Ca) &gt; 鎂(Mg) &gt; 鋁(Al) &gt; 碳(C) &gt; 鋅(Zn) &gt; 鐵(Fe) &gt; 鉛(Pb) &gt; 氫(H) &gt; 銅(Cu) &gt; 汞(Hg) &gt; 銀(Ag) &gt; 鉑(Pt) &gt; 金(Au)</span><br>
+        • 活性越大的元素越容易與氧結合（搶氧能力強），其<strong>氧化物反而越安定</strong>（不易把氧放出來）！<br>
+        • <strong>氧化物溶於水酸鹼性：</strong>金屬氧化物（如 MgO、Na₂O）溶於水呈<strong>鹼性</strong>；非金屬氧化物（如 CO₂、SO₂）溶於水呈<strong>酸性</strong>；難溶氧化物（如 CuO、Fe₂O₃）不使石蕊試紙變色。
+      </div>
+      <ul>
+        <li><strong>鋁（Al）與鋅（Zn）的保護層：</strong>活性雖大於鐵，但表面氧化後會形成<strong>緻密氧化層</strong>保護內部不再鏽蝕；鐵鏽（氧化鐵）結構疏鬆易剝落，故會一路生鏽到底。</li>
+      </ul>
+    </section>
+
+    <section class="section-card" id="redox">
+      <h2>二、氧化還原定義與置換反應模擬器</h2>
+      <div class="two-col">
+        <div class="mini-card">
+          <h3>⬆️ 氧化反應（獲得氧）</h3>
+          <p>本身得到氧 ➔ 發生氧化反應 ➔ 幫助別人還原，扮演<span class="highlight">還原劑</span>角色（活性較大者）。</p>
+        </div>
+        <div class="mini-card">
+          <h3>⬇️ 還原反應（失去氧）</h3>
+          <p>本身失去氧 ➔ 發生還原反應 ➔ 提供氧讓別人氧化，扮演<span class="highlight-green">氧化劑</span>角色（氧化物）。</p>
+        </div>
+      </div>
+
+      <div class="sim-box">
+        <div class="sim-title">⚡ 互動模擬：元素＋金屬氧化物「搶氧大戰」反應預測器</div>
+        <div class="input-grid">
+          <div class="input-group">
+            <label for="elPick">選擇加入的元素（單質）</label>
+            <select id="elPick" onchange="testRedox()">
+              <option value="Mg" selected>鎂（Mg）</option>
+              <option value="C">碳（C）</option>
+              <option value="Zn">鋅（Zn）</option>
+              <option value="Fe">鐵（Fe）</option>
+              <option value="Cu">銅（Cu）</option>
+            </select>
+          </div>
+          <div class="input-group">
+            <label for="oxPick">選擇加熱混合的氧化物</label>
+            <select id="oxPick" onchange="testRedox()">
+              <option value="Mg">氧化鎂（MgO）</option>
+              <option value="C">二氧化碳（CO₂）</option>
+              <option value="Zn">氧化鋅（ZnO）</option>
+              <option value="Fe">氧化鐵（Fe₂O₃）</option>
+              <option value="Cu" selected>氧化銅（CuO）</option>
+            </select>
+          </div>
+        </div>
+        <div class="sim-result" id="redoxResult"></div>
+      </div>
+    </section>
+
+    <section class="section-card" id="iron">
+      <h2>三、高爐煉鐵與生活中的氧化還原</h2>
+      <div class="key-box">
+        <strong>🏭 高爐煉鐵四大原料與功能：</strong><br>
+        1. <strong>鐵礦（主要為 Fe₂O₃）：</strong>提供鐵的來源（被還原成生鐵）。<br>
+        2. <strong>煤焦（主要為碳 C）：</strong>作燃料供熱，並與產生的一氧化碳（CO）共同擔任<strong>還原劑</strong>，奪走氧化鐵的氧！<br>
+        3. <strong>灰石（碳酸鈣 CaCO₃）：</strong>高溫分解為氧化鈣（CaO），與泥砂結合形成<strong>熔渣</strong>浮在鐵水上方，<strong>防止鐵水再度被氧化</strong>！<br>
+        4. <strong>熱空氣：</strong>提供氧氣讓煤焦燃燒。
+      </div>
+      <ul>
+        <li><strong>生活中的抗氧化劑（本身易氧化的還原劑）：</strong>維生素 C、維生素 E、胡蘿蔔素、食品包裝內的<strong>脫氧劑（鐵粉）</strong>，搶先與氧結合來保護食物或細胞。</li>
+        <li><strong>生活中的漂白劑：</strong>次氯酸鈉（含氯漂白水，強氧化劑，<strong>絕對不可與鹽酸清潔劑混用</strong>以免產生劇毒氯氣！）；雙氧水（氧系漂白劑）；二氧化硫（竹筷／金針還原漂白）。</li>
+      </ul>
+    </section>
+  
+
+    <section class="section-card" id="quiz">
+      <h2>📝 隨堂互動測驗（共 10 題）</h2>
+      <p>點選選項即可立即核對答案與觀念解析，並可篩選錯題反覆複習！</p>
+      <div class="quiz-header">
+        <div class="score-pill" id="quizScore">作答進度：0 / 10 題 ｜ 答對：0 題</div>
+        <div style="display:flex; gap:8px; flex-wrap:wrap;">
+          <button class="action-btn outline" onclick="filterWrongOnly()">只看答錯題目</button>
+          <button class="action-btn outline" onclick="showAllQuiz()">顯示全部題目</button>
+          <button class="action-btn" onclick="resetQuiz()">↺ 重新測驗</button>
+        </div>
+      </div>
+      <div id="quizContainer"></div>
+    </section>
+
+    <div class="chapter-nav"><a href="sci-2b-ch1.html">⬅ 上一單元：二下 Ch1 化學反應</a><a href="sci-2b-ch3.html">下一單元：二下 Ch3 酸、鹼、鹽 ➡</a></div>
+
+    <footer>
+      <p>自然與資訊教學資源網 ｜ 自然二下 Ch2 氧化還原反應（GitHub Pages 獨立網頁版）</p>
+    </footer>
+  </div>
+
+  <script>
+    (function initCommon() {
+      const container = document.getElementById('fallingContainer');
+      if (container) {
+        const items = ['🍁', '🍃', '🌸', '🌼', '🌿'];
+        for (let i = 0; i < 18; i++) {
+          const item = document.createElement('span');
+          item.className = Math.random() > 0.5 ? 'leaf' : 'flower';
+          item.innerText = items[Math.floor(Math.random() * items.length)];
+          item.style.left = Math.random() * 100 + 'vw';
+          item.style.top = Math.random() * -20 + 'px';
+          item.style.fontSize = Math.random() * 14 + 16 + 'px';
+          item.style.animationDuration = Math.random() * 6 + 7 + 's';
+          item.style.animationDelay = Math.random() * 5 + 's';
+          container.appendChild(item);
+        }
+      }
+      window.setTheme = function(theme) {
+        document.body.classList.remove('theme-yellow', 'theme-orange');
+        if (theme === 'yellow') document.body.classList.add('theme-yellow');
+        if (theme === 'orange') document.body.classList.add('theme-orange');
+        document.querySelectorAll('[data-theme]').forEach(btn => {
+          btn.classList.toggle('active', btn.dataset.theme === theme);
+        });
+        try { localStorage.setItem('sci_theme', theme); } catch (e) {}
+      };
+      window.toggleLargeText = function(force) {
+        const isLarge = typeof force === 'boolean'
+          ? document.body.classList.toggle('large-text', force)
+          : document.body.classList.toggle('large-text');
+        const btn = document.getElementById('fontToggleBtn');
+        if (btn) {
+          btn.classList.toggle('active', isLarge);
+          btn.innerText = isLarge ? '🔍 恢復標準字級' : '🔍 切換投影大字模式';
+        }
+        try { localStorage.setItem('sci_large_text', isLarge ? '1' : '0'); } catch (e) {}
+      };
+      window.toggleFalling = function(force) {
+        const isOff = typeof force === 'boolean'
+          ? document.body.classList.toggle('no-falling', force)
+          : document.body.classList.toggle('no-falling');
+        const btn = document.getElementById('fallingToggleBtn');
+        if (btn) {
+          btn.classList.toggle('active', !isOff);
+          btn.innerText = isOff ? '🌸 開啟飄落特效' : '🌸 關閉飄落特效';
+        }
+        try { localStorage.setItem('sci_no_falling', isOff ? '1' : '0'); } catch (e) {}
+      };
+      try {
+        const t = localStorage.getItem('sci_theme');
+        if (t) window.setTheme(t);
+        if (localStorage.getItem('sci_large_text') === '1') window.toggleLargeText(true);
+        if (localStorage.getItem('sci_no_falling') === '1') window.toggleFalling(true);
+      } catch (e) {}
+    })();
+
+    function initQuiz(quizData) {
+      const container = document.getElementById('quizContainer');
+      const scoreEl = document.getElementById('quizScore');
+      if (!container) return;
+      const answers = {};
+      function updateScore() {
+        const done = Object.keys(answers).length;
+        let ok = 0;
+        for (const k in answers) if (answers[k] === quizData[k].ans) ok++;
+        scoreEl.textContent = `作答進度：${done} / ${quizData.length} 題 ｜ 答對：${ok} 題`;
+      }
+      function render() {
+        container.innerHTML = '';
+        quizData.forEach((item, idx) => {
+          const div = document.createElement('div');
+          div.className = 'quiz-item';
+          div.id = `q-item-${idx}`;
+          const opts = item.options.map((o, oi) => `<button class="opt-btn" data-q="${idx}" data-o="${oi}">${o}</button>`).join('');
+          div.innerHTML = `<div class="quiz-q">${idx + 1}. ${item.q}</div><div class="quiz-options">${opts}</div><div class="quiz-feedback" id="q-fb-${idx}"></div>`;
+          container.appendChild(div);
+        });
+        container.querySelectorAll('.opt-btn').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const qi = Number(btn.dataset.q), oi = Number(btn.dataset.o);
+            if (answers[qi] !== undefined) return;
+            answers[qi] = oi;
+            const item = quizData[qi];
+            document.getElementById(`q-item-${qi}`).querySelectorAll('.opt-btn').forEach((b, i) => {
+              b.disabled = true;
+              if (i === item.ans) b.classList.add('correct');
+              else if (i === oi) b.classList.add('wrong');
+            });
+            const fb = document.getElementById(`q-fb-${qi}`);
+            const right = oi === item.ans;
+            fb.className = `quiz-feedback show ${right ? 'ok' : 'err'}`;
+            fb.innerHTML = `${right ? '✅ 答對了！' : '❌ 答錯了，正確答案為 ' + item.options[item.ans]}<br><strong>觀念解析：</strong>${item.exp}`;
+            updateScore();
+          });
+        });
+        updateScore();
+      }
+      window.filterWrongOnly = () => quizData.forEach((item, idx) => {
+        const el = document.getElementById(`q-item-${idx}`);
+        el.style.display = (answers[idx] !== undefined && answers[idx] !== item.ans) ? 'block' : 'none';
+      });
+      window.showAllQuiz = () => quizData.forEach((_, idx) => {
+        document.getElementById(`q-item-${idx}`).style.display = 'block';
+      });
+      window.resetQuiz = () => { for (const k in answers) delete answers[k]; render(); };
+      render();
+    }
+
+    const pageQuiz = [{"q": "將點燃的「鎂帶」伸入裝滿二氧化碳（CO₂）的廣口瓶中，觀察到的現象與原因為何？", "options": ["(A) 立刻熄滅，因為 CO₂ 不助燃", "(B) 繼續劇烈燃燒並產生白色氧化鎂與黑色碳粒，因鎂對氧活性大於碳", "(C) 產生紅色銅粉", "(D) 瓶內結冰"], "ans": 1, "exp": "鎂對氧活性大於碳（Mg > C），能從 CO₂ 中把氧搶過來：2Mg ＋ CO₂ ➔ 2MgO（白）＋ C（黑）。"}, {"q": "在反應「2CuO ＋ C ➔ 2Cu ＋ CO₂」中，何者扮演「還原劑」的角色？", "options": ["(A) CuO", "(B) C", "(C) Cu", "(D) CO₂"], "ans": 1, "exp": "碳（C）奪走氧化銅的氧而本身氧化成 CO₂，幫助氧化銅還原成銅，故 C 是還原劑、CuO 是氧化劑。"}, {"q": "將下列哪一組物質混合加熱，會發生明顯的氧化還原置換反應？", "options": ["(A) 銅粉 ＋ 氧化鐵", "(B) 鐵粉 ＋ 氧化鎂", "(C) 碳粉 ＋ 氧化銅", "(D) 銅粉 ＋ 氧化鋅"], "ans": 2, "exp": "只有單質活性大於氧化物中元素才會反應：C > Cu，故碳粉可還原氧化銅生成紅褐色銅與 CO₂。"}, {"q": "為什麼鋁製門窗比鐵製門窗更不容易鏽蝕爛掉？", "options": ["(A) 鋁對氧的活性比鐵小", "(B) 鋁完全不會與氧反應", "(C) 鋁表面形成的氧化鋁非常緻密，能保護內部不再氧化", "(D) 鋁的密度比鐵大"], "ans": 2, "exp": "鋁活性其實比鐵大，但鋁表層氧化生成的氧化鋁薄膜極緻密，可阻隔空氣與水分進入內部。"}, {"q": "將「氧化鎂」與「二氧化硫」分別溶於純水中，測得水溶液酸鹼性依序為？", "options": ["(A) 酸性、鹼性", "(B) 鹼性、酸性", "(C) 皆為酸性", "(D) 皆為鹼性"], "ans": 1, "exp": "金屬氧化物（MgO）溶水呈鹼性；非金屬氧化物（SO₂）溶水呈酸性。"}, {"q": "高爐煉鐵過程中，加入「灰石（CaCO₃）」的主要目的是？", "options": ["(A) 直接當作燃料燃燒", "(B) 形成熔渣覆蓋在鐵水上，去除泥砂並防止鐵水再度氧化", "(C) 直接還原氧化鐵", "(D) 降低高爐溫度"], "ans": 1, "exp": "灰石分解生成的氧化鈣與泥砂結合形成密度較小的熔渣，浮在鐵水表面保護鐵水不被熱空氣再氧化。"}, {"q": "高爐煉出的「生鐵」與「熟鐵」、「鋼」比較，含碳量由高到低的順序為？", "options": ["(A) 生鐵 > 鋼 > 熟鐵", "(B) 熟鐵 > 鋼 > 生鐵", "(C) 鋼 > 生鐵 > 熟鐵", "(D) 三者含碳量相同"], "ans": 0, "exp": "生鐵含碳量最高（硬而脆，適合鑄造）、鋼居中（富彈性與韌性）、熟鐵含碳量最低（軟而易鍛造）。"}, {"q": "市售月餅或肉乾包裝內常放有一小包「脫氧劑（內含鐵粉）」，其防變質原理是利用鐵粉作為？", "options": ["(A) 氧化劑", "(B) 還原劑（搶先與氧氣結合）", "(C) 催化劑", "(D) 酸鹼中和劑"], "ans": 1, "exp": "鐵粉容易與包裝內的氧氣發生氧化反應，扮演還原劑（抗氧化劑）消耗氧氣以防止食品氧化變質。"}, {"q": "家庭清潔時，為什麼絕對不可將「次氯酸鈉漂白水」與「鹽酸浴廁清潔劑」混合使用？", "options": ["(A) 會失去清潔力而已", "(B) 會劇烈反應釋放出劇毒的氯氣（Cl₂）", "(C) 會結成固體堵塞水管", "(D) 會產生大量氫氣"], "ans": 1, "exp": "含氯漂白水遇強酸（鹽酸）會反應產生黃綠色劇毒氯氣，吸入可能致命。"}, {"q": "已知三種金屬 X、Y、Z 與其氧化物加熱結果：X 可還原 YO，但無法還原 ZO，則三者對氧活性由大到小為？", "options": ["(A) X > Y > Z", "(B) Z > X > Y", "(C) Y > X > Z", "(D) Z > Y > X"], "ans": 1, "exp": "X 能搶走 Y 的氧代表 X > Y；X 搶不走 Z 的氧代表 Z > X；合併得 Z > X > Y。"}];
+    initQuiz(pageQuiz);
+
+    const actRank = { Mg: 5, C: 4, Zn: 3, Fe: 2, Cu: 1 };
+    const elMeta = {
+      Mg: { name:'鎂 (Mg)', ox:'氧化鎂 (MgO)' },
+      C:  { name:'碳 (C)', ox:'二氧化碳 (CO₂)' },
+      Zn: { name:'鋅 (Zn)', ox:'氧化鋅 (ZnO)' },
+      Fe: { name:'鐵 (Fe)', ox:'氧化鐵 (Fe₂O₃)' },
+      Cu: { name:'銅 (Cu)', ox:'氧化銅 (CuO)' }
+    };
+    function testRedox() {
+      const a = document.getElementById('elPick').value;
+      const b = document.getElementById('oxPick').value;
+      const rA = actRank[a], rB = actRank[b];
+      const box = document.getElementById('redoxResult');
+      if (a === b) {
+        box.innerHTML = `⚪ <strong>相同元素（${elMeta[a].name} ＋ ${elMeta[b].ox}）：</strong>活性相等，不會發生淨置換反應。`;
+      } else if (rA > rB) {
+        box.innerHTML =
+          `✅ <strong style="color:var(--ok-color);">可以發生氧化還原反應！</strong>（因對氧活性 <strong>${a} &gt; ${b}</strong>）<br>`
+          + `反應方向：<strong>${elMeta[a].name} ＋ ${elMeta[b].ox} ➔ ${elMeta[a].ox} ＋ ${elMeta[b].name}</strong><br>`
+          + `• <span class="highlight">${elMeta[a].name}</span> 搶到氧發生「氧化反應」，是 <strong>還原劑</strong>。<br>`
+          + `• <span class="highlight-green">${elMeta[b].ox}</span> 失去氧發生「還原反應」，是 <strong>氧化劑</strong>。`;
+      } else {
+        box.innerHTML =
+          `❌ <strong style="color:var(--err-color);">無法發生反應！</strong>（因對氧活性 <strong>${a} &lt; ${b}</strong>）<br>`
+          + `${elMeta[a].name} 的搶氧能力不如 ${elMeta[b].name}，無法把氧從安定的 ${elMeta[b].ox} 中奪走！`;
+      }
+    }
+    testRedox();
+  
+  </script>
+</body>
+</html>

@@ -1,0 +1,525 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>自然三下 Ch2 電與磁｜自然與資訊教學資源網</title>
+  <style>
+    :root {
+      --bg-top: #ffe4ec;
+      --bg-bottom: #ffffff;
+      --text-main: #4a2a35;
+      --text-muted: #7a4b5c;
+      --primary: #e86a8a;
+      --secondary: #d65c7a;
+      --card-bg: rgba(255, 255, 255, 0.95);
+      --card-border: #f7c6d4;
+      --soft-bg: #fff9fb;
+      --highlight-yellow: #fef08a;
+      --highlight-green: #bbf7d0;
+      --pos-color: #ef4444;
+      --neg-color: #2563eb;
+      --ok-color: #15803d;
+      --ok-bg: #dcfce7;
+      --err-color: #b91c1c;
+      --err-bg: #fee2e2;
+      --radius-lg: 20px;
+      --radius-md: 14px;
+    }
+    body.theme-yellow {
+      --bg-top: #fff9db;
+      --text-main: #5c4a1d;
+      --text-muted: #7d6731;
+      --primary: #c9a227;
+      --secondary: #a88b1f;
+      --card-border: #f0df9c;
+      --soft-bg: #fffdf2;
+    }
+    body.theme-orange {
+      --bg-top: #fff0e0;
+      --text-main: #5a3520;
+      --text-muted: #825338;
+      --primary: #f28c38;
+      --secondary: #d8732f;
+      --card-border: #f5cba7;
+      --soft-bg: #fff9f2;
+    }
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      font-family: "Microsoft JhengHei", "Noto Sans TC", sans-serif;
+      background: linear-gradient(180deg, var(--bg-top) 0%, var(--bg-bottom) 100%);
+      color: var(--text-main);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: flex-start;
+      padding: 20px 20px 100px 20px;
+      overflow-y: auto;
+      position: relative;
+      transition: background 0.3s ease, color 0.3s ease;
+    }
+    .falling-container {
+      position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+      pointer-events: none; z-index: 0; overflow: hidden;
+    }
+    body.no-falling .falling-container { display: none; }
+    .leaf, .flower { position: absolute; display: inline-block; animation: fall linear infinite; }
+    @keyframes fall {
+      0% { transform: translateY(-20px) translateX(0) rotate(0deg); opacity: 0.72; }
+      100% { transform: translateY(105vh) translateX(70px) rotate(360deg); opacity: 0.32; }
+    }
+    .container { width: 100%; max-width: 1120px; z-index: 1; }
+    .top-controls {
+      display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center;
+      gap: 10px; background: var(--card-bg); border: 1px solid var(--card-border);
+      border-radius: 16px; padding: 10px 18px; margin-bottom: 18px;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+    }
+    .control-group { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; font-size: 0.95rem; font-weight: bold; }
+    .home-link {
+      display: inline-flex; align-items: center; gap: 6px; text-decoration: none;
+      background: var(--primary); color: #ffffff; padding: 7px 15px; border-radius: 999px;
+      font-size: 0.92rem; font-weight: bold; transition: background 0.2s;
+    }
+    .home-link:hover { background: var(--secondary); }
+    .ctrl-btn {
+      border: 1px solid var(--card-border); background: #fff; color: var(--text-main);
+      padding: 5px 12px; border-radius: 999px; cursor: pointer; font-size: 0.9rem;
+      font-weight: bold; font-family: inherit; transition: all 0.2s;
+    }
+    .ctrl-btn:hover, .ctrl-btn.active { background: var(--primary); color: #fff; border-color: var(--primary); }
+    header {
+      text-align: center; padding: 32px 24px 26px; background: var(--card-bg);
+      border: 1px solid var(--card-border); border-radius: var(--radius-lg);
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.06); margin-bottom: 22px;
+    }
+    .chapter-badge, .badge {
+      display: inline-block; background: var(--bg-top); color: var(--secondary);
+      font-weight: bold; padding: 4px 14px; border-radius: 999px; font-size: 0.88rem;
+      margin-bottom: 10px; width: fit-content;
+    }
+    h1 { color: var(--primary); margin: 0 0 10px; font-size: clamp(1.75rem, 3.2vw, 2.4rem); }
+    header p { font-size: clamp(1.02rem, 1.8vw, 1.18rem); margin: 0 auto; max-width: 800px; line-height: 1.75; }
+    nav {
+      display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; margin-bottom: 26px;
+      position: sticky; top: 10px; z-index: 10; padding: 8px 12px;
+      background: rgba(255, 255, 255, 0.88); backdrop-filter: blur(8px);
+      border-radius: 999px; border: 1px solid var(--card-border);
+      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.05);
+    }
+    nav a {
+      text-decoration: none; background: #ffffff; color: var(--secondary);
+      border: 2px solid var(--primary); padding: 7px 16px; border-radius: 999px;
+      font-weight: bold; font-size: 0.96rem; transition: all 0.2s ease;
+    }
+    nav a:hover { background: var(--primary); color: #ffffff; }
+    .section-card {
+      background: var(--card-bg); border: 1px solid var(--card-border);
+      border-radius: var(--radius-lg); padding: 26px 28px; margin-bottom: 26px;
+      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.05); scroll-margin-top: 84px;
+    }
+    h2 {
+      color: var(--secondary); margin: 0 0 14px; border-left: 6px solid var(--primary);
+      padding-left: 12px; font-size: clamp(1.3rem, 2.2vw, 1.65rem);
+    }
+    h3 { color: var(--secondary); margin: 16px 0 8px; font-size: 1.2rem; }
+    p, li { font-size: 1.05rem; line-height: 1.8; }
+    ul, ol { padding-left: 22px; margin: 8px 0 14px; }
+    .highlight { background-color: var(--highlight-yellow); padding: 2px 7px; border-radius: 6px; font-weight: bold; }
+    .highlight-green { background-color: var(--highlight-green); padding: 2px 7px; border-radius: 6px; font-weight: bold; }
+    .pos-text { color: var(--pos-color); font-weight: bold; }
+    .neg-text { color: var(--neg-color); font-weight: bold; }
+    .arrow-anim { display: inline-block; color: #10b981; animation: pushArrow 1.5s infinite ease-in-out; font-weight: bold; }
+    @keyframes pushArrow {
+      0% { transform: translateX(0); opacity: 0.5; }
+      50% { transform: translateX(6px); opacity: 1; }
+      100% { transform: translateX(0); opacity: 0.5; }
+    }
+    .key-box {
+      background: var(--soft-bg); border: 1px solid var(--card-border);
+      border-left: 5px solid var(--primary); border-radius: var(--radius-md);
+      padding: 16px 20px; margin: 14px 0;
+    }
+    .formula-box {
+      text-align: center; background: var(--soft-bg); border: 2px solid var(--card-border);
+      border-radius: 14px; padding: 16px 18px; margin: 14px 0;
+      font-size: 1.32rem; font-weight: bold; color: var(--secondary);
+    }
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 16px; margin: 14px 0; }
+    .two-col { display: grid; grid-template-columns: repeat(auto-fit, minmax(290px, 1fr)); gap: 16px; margin: 14px 0; }
+    .mini-card, .topic-card {
+      background: #ffffff; border: 1px solid var(--card-border); border-radius: var(--radius-md); padding: 18px 20px;
+    }
+    .table-wrap { width: 100%; overflow-x: auto; margin: 16px 0; border-radius: var(--radius-md); border: 1px solid var(--card-border); }
+    table { width: 100%; border-collapse: collapse; min-width: 540px; background: #ffffff; }
+    th, td { padding: 12px 14px; border-bottom: 1px solid var(--card-border); text-align: left; font-size: 1rem; line-height: 1.65; }
+    th { background: var(--bg-top); color: var(--secondary); font-weight: bold; }
+    tr:last-child td { border-bottom: none; }
+    .sim-box { background: #ffffff; border: 2px dashed var(--primary); border-radius: var(--radius-md); padding: 20px; margin-top: 18px; }
+    .sim-title { font-weight: bold; color: var(--primary); font-size: 1.12rem; margin: 0 0 12px; display: flex; align-items: center; gap: 8px; }
+    .sim-controls { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 14px; align-items: center; }
+    .input-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px; margin-bottom: 14px; }
+    .input-group { background: var(--soft-bg); border: 1px solid var(--card-border); border-radius: 12px; padding: 10px 14px; }
+    .input-group label { display: flex; justify-content: space-between; font-weight: bold; font-size: 0.94rem; margin-bottom: 6px; color: var(--secondary); }
+    .input-group input, .input-group select {
+      width: 100%; padding: 8px 10px; border-radius: 8px; border: 1.5px solid var(--card-border);
+      font-size: 1rem; font-family: inherit; color: var(--text-main); background: #fff;
+    }
+    .input-group input[type="range"] { padding: 0; border: none; accent-color: var(--primary); }
+    .sim-stage { background: #fafafa; border: 1px solid #e5e7eb; border-radius: 12px; padding: 16px; text-align: center; }
+    .sim-stage svg { max-width: 100%; height: auto; }
+    .sim-result, .sim-status {
+      margin-top: 12px; padding: 14px 16px; border-radius: 12px; background: var(--soft-bg);
+      border: 1px solid var(--card-border); font-size: 1.02rem; line-height: 1.7; text-align: left;
+    }
+    .action-btn {
+      background: var(--primary); color: #ffffff; border: none; padding: 9px 18px; border-radius: 10px;
+      font-size: 0.98rem; font-weight: bold; cursor: pointer; font-family: inherit; transition: background 0.2s, transform 0.1s;
+    }
+    .action-btn:hover { background: var(--secondary); }
+    .action-btn:active { transform: scale(0.98); }
+    .action-btn.outline { background: #ffffff; color: var(--secondary); border: 2px solid var(--primary); }
+    .action-btn.outline:hover, .action-btn.outline.active { background: var(--primary); color: #ffffff; }
+    .quiz-header {
+      display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px;
+      background: var(--soft-bg); border: 1px solid var(--card-border); border-radius: 14px;
+      padding: 14px 18px; margin-bottom: 18px;
+    }
+    .score-pill { font-size: 1.08rem; font-weight: bold; color: var(--secondary); }
+    .quiz-item { background: #ffffff; border: 1px solid var(--card-border); border-radius: 14px; padding: 18px 20px; margin-bottom: 14px; }
+    .quiz-q { font-weight: bold; margin: 0 0 12px; font-size: 1.08rem; line-height: 1.65; }
+    .quiz-options { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 10px; }
+    .opt-btn {
+      text-align: left; padding: 11px 14px; border-radius: 10px; border: 1.5px solid var(--card-border);
+      background: #ffffff; color: var(--text-main); font-size: 1rem; cursor: pointer;
+      font-family: inherit; transition: all 0.18s;
+    }
+    .opt-btn:hover:not(:disabled) { border-color: var(--primary); background: var(--soft-bg); }
+    .opt-btn.correct { background: var(--ok-bg); border-color: var(--ok-color); color: var(--ok-color); font-weight: bold; }
+    .opt-btn.wrong { background: var(--err-bg); border-color: var(--err-color); color: var(--err-color); font-weight: bold; }
+    .quiz-feedback { margin-top: 10px; padding: 10px 14px; border-radius: 10px; font-size: 0.96rem; line-height: 1.6; display: none; }
+    .quiz-feedback.show { display: block; }
+    .quiz-feedback.ok { background: var(--ok-bg); color: var(--ok-color); }
+    .quiz-feedback.err { background: var(--err-bg); color: var(--err-color); }
+    .chapter-nav { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 12px; margin: 12px 0 20px; }
+    .chapter-nav a {
+      text-decoration: none; background: var(--card-bg); color: var(--secondary);
+      border: 2px solid var(--primary); padding: 10px 18px; border-radius: 12px; font-weight: bold; transition: all 0.2s;
+    }
+    .chapter-nav a:hover { background: var(--primary); color: #fff; }
+    .bar-track { background: #e5e7eb; height: 22px; border-radius: 999px; overflow: hidden; margin-top: 4px; }
+    .bar-fill { height: 100%; transition: width 0.25s ease; border-radius: 999px; }
+    body.large-text p, body.large-text li, body.large-text .sim-result, body.large-text .sim-status,
+    body.large-text .quiz-q, body.large-text .opt-btn, body.large-text .quiz-feedback { font-size: 1.38rem; line-height: 1.75; }
+    body.large-text th, body.large-text td { font-size: 1.28rem; }
+    body.large-text h2 { font-size: 1.85rem; }
+    body.large-text h3 { font-size: 1.48rem; }
+    footer { text-align: center; color: var(--text-muted); font-size: 0.95rem; margin-top: 16px; }
+    @media (max-width: 640px) {
+      nav { position: static; border-radius: 16px; }
+      .section-card { padding: 20px 16px; }
+    }
+</style>
+</head>
+<body>
+  <div class="falling-container" id="fallingContainer"></div>
+  <div class="container">
+    <div class="top-controls">
+      <div class="control-group"><a class="home-link" href="../index.html">⬅ 返回首頁</a></div>
+      <div class="control-group">
+        <span>🎨 主題：</span>
+        <button class="ctrl-btn active" data-theme="pink" onclick="setTheme('pink')">粉紅</button>
+        <button class="ctrl-btn" data-theme="yellow" onclick="setTheme('yellow')">淡黃</button>
+        <button class="ctrl-btn" data-theme="orange" onclick="setTheme('orange')">淡橘</button>
+      </div>
+      <div class="control-group">
+        <button class="ctrl-btn" id="fontToggleBtn" onclick="toggleLargeText()">🔍 切換投影大字模式</button>
+        <button class="ctrl-btn active" id="fallingToggleBtn" onclick="toggleFalling()">🌸 關閉飄落特效</button>
+      </div>
+    </div>
+
+    <header>
+      <span class="chapter-badge">國中自然（三下）理化 Ch2</span>
+      <h1>🧲 磁場、電流磁效應、馬達與電磁感應</h1>
+      <p>熟悉 <span class="highlight">磁力線與地磁</span>，透過 <span class="highlight-green">安培右手定則（螺線管電磁鐵）SVG 互動模擬器</span> 一次搞懂磁極判斷、電動機與法拉第電磁感應！</p>
+    </header>
+
+    <nav>
+      <a href="#magnet">1. 磁場與地磁</a>
+      <a href="#ampere">2. 安培右手定則模擬器</a>
+      <a href="#motor">3. 電流受磁力與馬達</a>
+      <a href="#induction">4. 法拉第電磁感應</a>
+      <a href="#quiz">5. 隨堂測驗 (10題)</a>
+    </nav>
+
+    
+    <section class="section-card" id="magnet">
+      <h2>一、磁鐵性質、磁力線與地球磁場</h2>
+      <ul>
+        <li><strong>磁極不可單獨存在：</strong>把條形磁鐵折成兩半，每一半都會重新形成一對 N、S 極。磁性物質僅限<strong>鐵、鈷、鎳</strong>及其合金（銅、鋁不會被磁鐵吸引）。</li>
+        <li><strong>磁力線規則：</strong>磁鐵外部由 <strong>N 極指向 S 極</strong>（內部由 S 指向 N，形成封閉曲線）；磁力線愈密磁場愈強，且<strong>絕不相交</strong>；磁針 N 極指向即為該點磁場方向。</li>
+        <li><strong>地球磁場（必考陷阱！）：</strong>指南針的 N 極指向地理北方，代表<span class="highlight">地理北極附近其實是「地磁南極（S 極）」</span>，地理南極附近則是地磁北極（N 極）！</li>
+      </ul>
+    </section>
+
+    <section class="section-card" id="ampere">
+      <h2>二、電流的磁效應與安培右手定則（互動模擬器）</h2>
+      <p>丹麥科學家 <strong>厄斯特（Oersted）</strong> 最早發現通有電流的導線周圍會產生磁場（建議使用<strong>直流電</strong>最容易觀察穩定磁針偏轉）。</p>
+      <ul>
+        <li><strong>長直導線：</strong>右手大拇指指向<strong>電流方向（I）</strong>，四指彎曲方向即為周圍同心圓<strong>磁場方向（B）</strong>（離導線愈近、電流愈大，磁場愈強）。</li>
+        <li><strong>螺線管電磁鐵：</strong>右手四指順著線圈<strong>電流方向</strong>握住，大拇指所指即為電磁鐵 <strong>N 極</strong>！增加<strong>電流大小</strong>、<strong>單位長度線圈匝數</strong>或內部插入<strong>軟鐵棒</strong>，皆可大幅增強磁場。</li>
+      </ul>
+
+      <div class="sim-box">
+        <div class="sim-title">🧭 互動模擬：螺線管電磁鐵（安培右手定則）與磁針偏轉實驗室</div>
+        <div class="sim-controls">
+          <button class="action-btn outline active" id="curRightBtn" onclick="setSolenoid('frontDown')">🔋 正接（線圈正面電流向下 ⬇）</button>
+          <button class="action-btn outline" id="curLeftBtn" onclick="setSolenoid('frontUp')">🔄 電池反接（線圈正面電流向上 ⬆）</button>
+          <button class="action-btn outline active" id="coreBtn" onclick="toggleCore()">🧲 軟鐵棒：已插入（強磁）</button>
+        </div>
+        <div class="sim-stage">
+          <svg id="magSvg" viewBox="0 0 640 190" width="640" height="190" aria-label="螺線管電磁鐵模擬圖"></svg>
+          <div class="sim-status" id="magStatus"></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section-card" id="motor">
+      <h2>三、載流導線受磁力與電動機（馬達）</h2>
+      <div class="key-box">
+        <strong>✋ 右手開掌定則（判斷載流導線所受磁力方向）：</strong><br>
+        • <strong>大拇指：</strong>電流方向（I）<br>
+        • <strong>四指併攏：</strong>磁場方向（B，N ➔ S）<br>
+        • <strong>掌心朝向：</strong>導線所受<strong>磁力方向（F）</strong>（注意：當電流與磁場<strong>平行</strong>時，不受磁力 F ＝ 0！）。
+      </div>
+      <ul>
+        <li><strong>直流電動機（馬達）：</strong>將<span class="highlight">電能 ➔ 動能</span>。線圈轉動每半圈時，靠<strong>集電半環（換向器）</strong>改變線圈內電流方向，讓線圈持續朝同一方向旋轉（應用：電風扇、耳機喇叭振膜、電動車馬達）。</li>
+      </ul>
+    </section>
+
+    <section class="section-card" id="induction">
+      <h2>四、法拉第電磁感應與發電機</h2>
+      <div class="two-col">
+        <div class="mini-card">
+          <h3>⚡ 電磁感應條件（法拉第發現）</h3>
+          <p>只要通過封閉線圈的<strong>磁場發生變化</strong>（磁鐵進出、線圈轉動），線圈就會產生<strong>感應電流</strong>（磁鐵靜止不動時，感應電流為 <strong>0</strong>！）。</p>
+        </div>
+        <div class="mini-card">
+          <h3>🔄 電動機 vs. 發電機</h3>
+          <p><strong>電動機（馬達）：</strong>通電轉動（電能 ➔ 動能，電流磁效應）。<br><strong>發電機：</strong>外力轉動產電（動能 ➔ 電能，電磁感應）。</p>
+        </div>
+      </div>
+      <ul>
+        <li><strong>冷次定律口訣（反抗變化）：</strong>磁鐵 N 極「靠近」線圈 ➔ 線圈近端產生 <strong>N 極排斥</strong>它；磁鐵 N 極「遠離」線圈 ➔ 線圈近端產生 <strong>S 極拉住</strong>它！</li>
+        <li><strong>生活應用：</strong>發電廠渦輪發電機、無線充電盤、電磁爐、悠遊卡／感應門禁（電磁感應與電磁波）。</li>
+      </ul>
+    </section>
+  
+
+    <section class="section-card" id="quiz">
+      <h2>📝 隨堂互動測驗（共 10 題）</h2>
+      <p>點選選項即可立即核對答案與觀念解析，並可篩選錯題反覆複習！</p>
+      <div class="quiz-header">
+        <div class="score-pill" id="quizScore">作答進度：0 / 10 題 ｜ 答對：0 題</div>
+        <div style="display:flex; gap:8px; flex-wrap:wrap;">
+          <button class="action-btn outline" onclick="filterWrongOnly()">只看答錯題目</button>
+          <button class="action-btn outline" onclick="showAllQuiz()">顯示全部題目</button>
+          <button class="action-btn" onclick="resetQuiz()">↺ 重新測驗</button>
+        </div>
+      </div>
+      <div id="quizContainer"></div>
+    </section>
+
+    <div class="chapter-nav"><a href="sci-3b-ch1.html">⬅ 上一單元：三下 Ch1 電的應用</a><a href="sci-3b-ch3.html">下一單元：三下 Ch3 千變萬化的天氣 ➡</a></div>
+
+    <footer>
+      <p>自然與資訊教學資源網 ｜ 自然三下 Ch2 電與磁（GitHub Pages 獨立網頁版）</p>
+    </footer>
+  </div>
+
+  <script>
+    (function initCommon() {
+      const container = document.getElementById('fallingContainer');
+      if (container) {
+        const items = ['🍁', '🍃', '🌸', '🌼', '🌿'];
+        for (let i = 0; i < 18; i++) {
+          const item = document.createElement('span');
+          item.className = Math.random() > 0.5 ? 'leaf' : 'flower';
+          item.innerText = items[Math.floor(Math.random() * items.length)];
+          item.style.left = Math.random() * 100 + 'vw';
+          item.style.top = Math.random() * -20 + 'px';
+          item.style.fontSize = Math.random() * 14 + 16 + 'px';
+          item.style.animationDuration = Math.random() * 6 + 7 + 's';
+          item.style.animationDelay = Math.random() * 5 + 's';
+          container.appendChild(item);
+        }
+      }
+      window.setTheme = function(theme) {
+        document.body.classList.remove('theme-yellow', 'theme-orange');
+        if (theme === 'yellow') document.body.classList.add('theme-yellow');
+        if (theme === 'orange') document.body.classList.add('theme-orange');
+        document.querySelectorAll('[data-theme]').forEach(btn => {
+          btn.classList.toggle('active', btn.dataset.theme === theme);
+        });
+        try { localStorage.setItem('sci_theme', theme); } catch (e) {}
+      };
+      window.toggleLargeText = function(force) {
+        const isLarge = typeof force === 'boolean'
+          ? document.body.classList.toggle('large-text', force)
+          : document.body.classList.toggle('large-text');
+        const btn = document.getElementById('fontToggleBtn');
+        if (btn) {
+          btn.classList.toggle('active', isLarge);
+          btn.innerText = isLarge ? '🔍 恢復標準字級' : '🔍 切換投影大字模式';
+        }
+        try { localStorage.setItem('sci_large_text', isLarge ? '1' : '0'); } catch (e) {}
+      };
+      window.toggleFalling = function(force) {
+        const isOff = typeof force === 'boolean'
+          ? document.body.classList.toggle('no-falling', force)
+          : document.body.classList.toggle('no-falling');
+        const btn = document.getElementById('fallingToggleBtn');
+        if (btn) {
+          btn.classList.toggle('active', !isOff);
+          btn.innerText = isOff ? '🌸 開啟飄落特效' : '🌸 關閉飄落特效';
+        }
+        try { localStorage.setItem('sci_no_falling', isOff ? '1' : '0'); } catch (e) {}
+      };
+      try {
+        const t = localStorage.getItem('sci_theme');
+        if (t) window.setTheme(t);
+        if (localStorage.getItem('sci_large_text') === '1') window.toggleLargeText(true);
+        if (localStorage.getItem('sci_no_falling') === '1') window.toggleFalling(true);
+      } catch (e) {}
+    })();
+
+    function initQuiz(quizData) {
+      const container = document.getElementById('quizContainer');
+      const scoreEl = document.getElementById('quizScore');
+      if (!container) return;
+      const answers = {};
+      function updateScore() {
+        const done = Object.keys(answers).length;
+        let ok = 0;
+        for (const k in answers) if (answers[k] === quizData[k].ans) ok++;
+        scoreEl.textContent = `作答進度：${done} / ${quizData.length} 題 ｜ 答對：${ok} 題`;
+      }
+      function render() {
+        container.innerHTML = '';
+        quizData.forEach((item, idx) => {
+          const div = document.createElement('div');
+          div.className = 'quiz-item';
+          div.id = `q-item-${idx}`;
+          const opts = item.options.map((o, oi) => `<button class="opt-btn" data-q="${idx}" data-o="${oi}">${o}</button>`).join('');
+          div.innerHTML = `<div class="quiz-q">${idx + 1}. ${item.q}</div><div class="quiz-options">${opts}</div><div class="quiz-feedback" id="q-fb-${idx}"></div>`;
+          container.appendChild(div);
+        });
+        container.querySelectorAll('.opt-btn').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const qi = Number(btn.dataset.q), oi = Number(btn.dataset.o);
+            if (answers[qi] !== undefined) return;
+            answers[qi] = oi;
+            const item = quizData[qi];
+            document.getElementById(`q-item-${qi}`).querySelectorAll('.opt-btn').forEach((b, i) => {
+              b.disabled = true;
+              if (i === item.ans) b.classList.add('correct');
+              else if (i === oi) b.classList.add('wrong');
+            });
+            const fb = document.getElementById(`q-fb-${qi}`);
+            const right = oi === item.ans;
+            fb.className = `quiz-feedback show ${right ? 'ok' : 'err'}`;
+            fb.innerHTML = `${right ? '✅ 答對了！' : '❌ 答錯了，正確答案為 ' + item.options[item.ans]}<br><strong>觀念解析：</strong>${item.exp}`;
+            updateScore();
+          });
+        });
+        updateScore();
+      }
+      window.filterWrongOnly = () => quizData.forEach((item, idx) => {
+        const el = document.getElementById(`q-item-${idx}`);
+        el.style.display = (answers[idx] !== undefined && answers[idx] !== item.ans) ? 'block' : 'none';
+      });
+      window.showAllQuiz = () => quizData.forEach((_, idx) => {
+        document.getElementById(`q-item-${idx}`).style.display = 'block';
+      });
+      window.resetQuiz = () => { for (const k in answers) delete answers[k]; render(); };
+      render();
+    }
+
+    const pageQuiz = [{"q": "歷史上最早透過實驗發現「電流周圍會產生磁場（電流磁效應）」的科學家是？", "options": ["(A) 伏特", "(B) 歐姆", "(C) 厄斯特", "(D) 牛頓"], "ans": 2, "exp": "1820 年丹麥物理學家厄斯特發現通電導線下方的小磁針發生偏轉，開啟電磁學研究。"}, {"q": "在實驗室欲觀察「電流的磁效應」使磁針明顯穩定偏轉，最好採用哪一種電源？", "options": ["(A) 直流電，磁場方向穩定較易觀察", "(B) 交流電，正負極每秒換 60 次較易觀察", "(C) 靜電棒", "(D) 不需通電"], "ans": 0, "exp": "交流電方向每秒反轉 60 次，磁針來不及穩定偏轉；直流電方向固定，最適合觀察電流磁效應。"}, {"q": "製作電磁鐵時，將一根「軟鐵棒」插入螺線管中心，其主要功用為何？", "options": ["(A) 增加螺線管硬度", "(B) 容易被磁化，大幅增強電磁鐵的磁場強度", "(C) 降低電流消耗", "(D) 讓線圈永遠保持磁性不斷磁"], "ans": 1, "exp": "軟鐵屬於暫時磁鐵，通電立即被強烈磁化大幅增強磁場，斷電後磁性立即消失方便控制。"}, {"q": "電磁鐵接上電池後，成功「吸引」了桌上的鐵塊；若此時將電池正負極「反接」，電磁鐵對該鐵塊會？", "options": ["(A) 變成互相排斥", "(B) 依然會吸引鐵塊", "(C) 完全沒有反應", "(D) 鐵塊會飛到天花板"], "ans": 1, "exp": "電池反接僅使電磁鐵 N、S 極對調，但無論 N 極或 S 極都會磁化鐵塊近端成異名極，故「依然會吸引」鐵塊！（只有面對另一顆永久磁鐵才會變排斥。）"}, {"q": "下列哪一種方法「無法」增強螺線管電磁鐵的磁場強度？", "options": ["(A) 串聯更多顆電池以加大電流", "(B) 增加單位長度的線圈纏繞匝數", "(C) 在線圈中心插入一根木棒或銅棒", "(D) 在線圈中心插入一根軟鐵棒"], "ans": 2, "exp": "木棒與銅棒皆非磁性物質，插入後無法被磁化增強磁場。"}, {"q": "日常使用的「耳機與喇叭」通入音訊電流後，線圈在磁場中受力振動推動振膜發聲，主要是利用哪一種原理？", "options": ["(A) 電流的熱效應", "(B) 電流的磁效應（載流導線受磁力）", "(C) 靜電感應", "(D) 光電效應"], "ans": 1, "exp": "喇叭與耳機透過通電線圈與永久磁鐵間的磁力作用振動發聲，屬於電流磁效應應用。"}, {"q": "將一條通有由南向北水平電流的長直導線，置於磁針正上方（導線與磁針平行），依安培右手定則，導線「正下方」的磁場方向朝向哪裡？", "options": ["(A) 東方", "(B) 西方", "(C) 南方", "(D) 北方"], "ans": 1, "exp": "右手大拇指指北（電流），四指在導線上方指向東、繞到導線「正下方」時指向西方！"}, {"q": "地球本身就像一顆巨大條形磁鐵，指南針的 N 極恆指向北方，請問「地理北極」附近實際上接近地球磁場的哪一極？", "options": ["(A) 地磁北極（N 極）", "(B) 地磁南極（S 極）", "(C) 沒有磁性", "(D) 隨季節對調"], "ans": 1, "exp": "異極相吸，磁針 N 極被吸引指向北方，代表地理北極附近實為地磁 S 極。"}, {"q": "根據法拉第電磁感應定律，將條形磁鐵「靜止」放在封閉線圈內部不動，檢流計指針會如何偏轉？", "options": ["(A) 持續向右偏轉", "(B) 持續向左偏轉", "(C) 停在零刻度不偏轉（無感應電流）", "(D) 劇烈來回擺動"], "ans": 2, "exp": "產生感應電流的必要條件是通過線圈的「磁場發生變化」，靜止不動時磁場無變化，故感應電流為 0。"}, {"q": "高雄港搬運重達數十噸貨櫃的「電磁起重機」，通電時吸起鋼鐵貨櫃、斷電時放下，其內部鐵芯應選用何種材料？", "options": ["(A) 永久磁鐵（鋼棒）", "(B) 暫時磁鐵（軟鐵棒）", "(C) 鋁棒", "(D) 塑膠棒"], "ans": 1, "exp": "軟鐵棒通電磁力強、斷電立刻消磁鬆開貨櫃，最適合作電磁起重機鐵芯。"}];
+    initQuiz(pageQuiz);
+
+    let solMode = 'frontDown';
+    let hasCore = true;
+
+    function setSolenoid(mode) {
+      solMode = mode;
+      document.getElementById('curRightBtn').classList.toggle('active', mode === 'frontDown');
+      document.getElementById('curLeftBtn').classList.toggle('active', mode === 'frontUp');
+      renderSolenoid();
+    }
+    function toggleCore() {
+      hasCore = !hasCore;
+      const btn = document.getElementById('coreBtn');
+      btn.classList.toggle('active', hasCore);
+      btn.textContent = hasCore ? '🧲 軟鐵棒：已插入（強磁）' : '⬜ 軟鐵棒：已拔除（弱磁）';
+      renderSolenoid();
+    }
+    function renderSolenoid() {
+      const svg = document.getElementById('magSvg');
+      const isLeftN = solMode === 'frontDown'; // 右手四指正面朝下 ➔ 大拇指朝左(N)
+      const leftPole = isLeftN ? 'N' : 'S';
+      const rightPole = isLeftN ? 'S' : 'N';
+      const leftCol = isLeftN ? '#ef4444' : '#2563eb';
+      const rightCol = isLeftN ? '#2563eb' : '#ef4444';
+
+      // Draw coils
+      let coils = '';
+      for (let i = 0; i < 7; i++) {
+        const x = 205 + i * 38;
+        coils += `<ellipse cx="${x}" cy="95" rx="12" ry="42" fill="none" stroke="#d97706" stroke-width="5"></ellipse>`;
+        // front arrow
+        const ay1 = isLeftN ? 76 : 114;
+        const ay2 = isLeftN ? 114 : 76;
+        coils += `<line x1="${x + 11}" y1="${ay1}" x2="${x + 11}" y2="${ay2}" stroke="#b91c1c" stroke-width="3"></line>`
+               + `<polygon points="${x + 11},${isLeftN ? 120 : 70} ${x + 6},${isLeftN ? 110 : 80} ${x + 16},${isLeftN ? 110 : 80}" fill="#b91c1c"></polygon>`;
+      }
+
+      // Compass on left & right (magnetic field goes out of N, into S)
+      // If left is N: left compass points LEFT; right is S: right compass points LEFT too!
+      const nDir = isLeftN ? 'left' : 'right';
+      const drawCompass = (cx, cy) => {
+        const redPts = nDir === 'left' ? `${cx-22},${cy} ${cx},${cy-7} ${cx},${cy+7}` : `${cx+22},${cy} ${cx},${cy-7} ${cx},${cy+7}`;
+        const bluePts = nDir === 'left' ? `${cx+22},${cy} ${cx},${cy-7} ${cx},${cy+7}` : `${cx-22},${cy} ${cx},${cy-7} ${cx},${cy+7}`;
+        return `<circle cx="${cx}" cy="${cy}" r="28" fill="#ffffff" stroke="#475569" stroke-width="2.5"></circle>`
+             + `<polygon points="${redPts}" fill="#ef4444"></polygon>`
+             + `<polygon points="${bluePts}" fill="#94a3b8"></polygon>`
+             + `<text x="${cx}" y="${cy + 44}" text-anchor="middle" font-size="13" font-weight="bold" fill="#334155">磁針 N 極朝${nDir === 'left' ? '左' : '右'}</text>`;
+      };
+
+      svg.innerHTML = `
+        ${hasCore ? '<rect x="175" y="65" width="290" height="60" rx="8" fill="#cbd5e1" stroke="#475569" stroke-width="3"></rect>' : '<rect x="180" y="68" width="280" height="54" rx="8" fill="none" stroke="#cbd5e1" stroke-width="2" stroke-dasharray="6 4"></rect>'}
+        ${coils}
+        <circle cx="175" cy="95" r="20" fill="${leftCol}"></circle>
+        <text x="175" y="102" text-anchor="middle" font-size="18" font-weight="bold" fill="#fff">${leftPole}</text>
+        <circle cx="465" cy="95" r="20" fill="${rightCol}"></circle>
+        <text x="465" y="102" text-anchor="middle" font-size="18" font-weight="bold" fill="#fff">${rightPole}</text>
+        ${drawCompass(78, 95)}
+        ${drawCompass(562, 95)}
+        <text x="320" y="28" text-anchor="middle" font-size="15" font-weight="bold" fill="#4a2a35">
+          ${hasCore ? '⚡ 軟鐵芯強力磁化模式' : '💨 空心線圈模式（磁場較弱）'}
+        </text>
+      `;
+
+      document.getElementById('magStatus').innerHTML =
+        `✋ <strong>安培右手定則判讀：</strong>四指順著線圈正面電流向<strong>${isLeftN ? '下 ⬇' : '上 ⬆'}</strong>握住 ➔ 大拇指指向<strong>${isLeftN ? '左端' : '右端'}（N 極）</strong>！<br>`
+        + `🧭 <strong>左右磁針方向：</strong>磁力線由 N 極出、S 極入，因此左右兩側小磁針的紅色 N 極皆指向<strong>${isLeftN ? '左方 ⬅' : '右方 ➡'}</strong>。`
+        + (hasCore ? '（目前已插入<strong>軟鐵棒</strong>，磁場強度大幅增強！）' : '（目前未插軟鐵棒，磁場較弱。）');
+    }
+    renderSolenoid();
+  
+  </script>
+</body>
+</html>

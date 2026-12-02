@@ -1,0 +1,483 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>自然二下 Ch4 反應速率與平衡｜自然與資訊教學資源網</title>
+  <style>
+    :root {
+      --bg-top: #ffe4ec;
+      --bg-bottom: #ffffff;
+      --text-main: #4a2a35;
+      --text-muted: #7a4b5c;
+      --primary: #e86a8a;
+      --secondary: #d65c7a;
+      --card-bg: rgba(255, 255, 255, 0.95);
+      --card-border: #f7c6d4;
+      --soft-bg: #fff9fb;
+      --highlight-yellow: #fef08a;
+      --highlight-green: #bbf7d0;
+      --pos-color: #ef4444;
+      --neg-color: #2563eb;
+      --ok-color: #15803d;
+      --ok-bg: #dcfce7;
+      --err-color: #b91c1c;
+      --err-bg: #fee2e2;
+      --radius-lg: 20px;
+      --radius-md: 14px;
+    }
+    body.theme-yellow {
+      --bg-top: #fff9db;
+      --text-main: #5c4a1d;
+      --text-muted: #7d6731;
+      --primary: #c9a227;
+      --secondary: #a88b1f;
+      --card-border: #f0df9c;
+      --soft-bg: #fffdf2;
+    }
+    body.theme-orange {
+      --bg-top: #fff0e0;
+      --text-main: #5a3520;
+      --text-muted: #825338;
+      --primary: #f28c38;
+      --secondary: #d8732f;
+      --card-border: #f5cba7;
+      --soft-bg: #fff9f2;
+    }
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      font-family: "Microsoft JhengHei", "Noto Sans TC", sans-serif;
+      background: linear-gradient(180deg, var(--bg-top) 0%, var(--bg-bottom) 100%);
+      color: var(--text-main);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: flex-start;
+      padding: 20px 20px 100px 20px;
+      overflow-y: auto;
+      position: relative;
+      transition: background 0.3s ease, color 0.3s ease;
+    }
+    .falling-container {
+      position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+      pointer-events: none; z-index: 0; overflow: hidden;
+    }
+    body.no-falling .falling-container { display: none; }
+    .leaf, .flower { position: absolute; display: inline-block; animation: fall linear infinite; }
+    @keyframes fall {
+      0% { transform: translateY(-20px) translateX(0) rotate(0deg); opacity: 0.72; }
+      100% { transform: translateY(105vh) translateX(70px) rotate(360deg); opacity: 0.32; }
+    }
+    .container { width: 100%; max-width: 1120px; z-index: 1; }
+    .top-controls {
+      display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center;
+      gap: 10px; background: var(--card-bg); border: 1px solid var(--card-border);
+      border-radius: 16px; padding: 10px 18px; margin-bottom: 18px;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+    }
+    .control-group { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; font-size: 0.95rem; font-weight: bold; }
+    .home-link {
+      display: inline-flex; align-items: center; gap: 6px; text-decoration: none;
+      background: var(--primary); color: #ffffff; padding: 7px 15px; border-radius: 999px;
+      font-size: 0.92rem; font-weight: bold; transition: background 0.2s;
+    }
+    .home-link:hover { background: var(--secondary); }
+    .ctrl-btn {
+      border: 1px solid var(--card-border); background: #fff; color: var(--text-main);
+      padding: 5px 12px; border-radius: 999px; cursor: pointer; font-size: 0.9rem;
+      font-weight: bold; font-family: inherit; transition: all 0.2s;
+    }
+    .ctrl-btn:hover, .ctrl-btn.active { background: var(--primary); color: #fff; border-color: var(--primary); }
+    header {
+      text-align: center; padding: 32px 24px 26px; background: var(--card-bg);
+      border: 1px solid var(--card-border); border-radius: var(--radius-lg);
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.06); margin-bottom: 22px;
+    }
+    .chapter-badge, .badge {
+      display: inline-block; background: var(--bg-top); color: var(--secondary);
+      font-weight: bold; padding: 4px 14px; border-radius: 999px; font-size: 0.88rem;
+      margin-bottom: 10px; width: fit-content;
+    }
+    h1 { color: var(--primary); margin: 0 0 10px; font-size: clamp(1.75rem, 3.2vw, 2.4rem); }
+    header p { font-size: clamp(1.02rem, 1.8vw, 1.18rem); margin: 0 auto; max-width: 800px; line-height: 1.75; }
+    nav {
+      display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; margin-bottom: 26px;
+      position: sticky; top: 10px; z-index: 10; padding: 8px 12px;
+      background: rgba(255, 255, 255, 0.88); backdrop-filter: blur(8px);
+      border-radius: 999px; border: 1px solid var(--card-border);
+      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.05);
+    }
+    nav a {
+      text-decoration: none; background: #ffffff; color: var(--secondary);
+      border: 2px solid var(--primary); padding: 7px 16px; border-radius: 999px;
+      font-weight: bold; font-size: 0.96rem; transition: all 0.2s ease;
+    }
+    nav a:hover { background: var(--primary); color: #ffffff; }
+    .section-card {
+      background: var(--card-bg); border: 1px solid var(--card-border);
+      border-radius: var(--radius-lg); padding: 26px 28px; margin-bottom: 26px;
+      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.05); scroll-margin-top: 84px;
+    }
+    h2 {
+      color: var(--secondary); margin: 0 0 14px; border-left: 6px solid var(--primary);
+      padding-left: 12px; font-size: clamp(1.3rem, 2.2vw, 1.65rem);
+    }
+    h3 { color: var(--secondary); margin: 16px 0 8px; font-size: 1.2rem; }
+    p, li { font-size: 1.05rem; line-height: 1.8; }
+    ul, ol { padding-left: 22px; margin: 8px 0 14px; }
+    .highlight { background-color: var(--highlight-yellow); padding: 2px 7px; border-radius: 6px; font-weight: bold; }
+    .highlight-green { background-color: var(--highlight-green); padding: 2px 7px; border-radius: 6px; font-weight: bold; }
+    .pos-text { color: var(--pos-color); font-weight: bold; }
+    .neg-text { color: var(--neg-color); font-weight: bold; }
+    .arrow-anim { display: inline-block; color: #10b981; animation: pushArrow 1.5s infinite ease-in-out; font-weight: bold; }
+    @keyframes pushArrow {
+      0% { transform: translateX(0); opacity: 0.5; }
+      50% { transform: translateX(6px); opacity: 1; }
+      100% { transform: translateX(0); opacity: 0.5; }
+    }
+    .key-box {
+      background: var(--soft-bg); border: 1px solid var(--card-border);
+      border-left: 5px solid var(--primary); border-radius: var(--radius-md);
+      padding: 16px 20px; margin: 14px 0;
+    }
+    .formula-box {
+      text-align: center; background: var(--soft-bg); border: 2px solid var(--card-border);
+      border-radius: 14px; padding: 16px 18px; margin: 14px 0;
+      font-size: 1.32rem; font-weight: bold; color: var(--secondary);
+    }
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 16px; margin: 14px 0; }
+    .two-col { display: grid; grid-template-columns: repeat(auto-fit, minmax(290px, 1fr)); gap: 16px; margin: 14px 0; }
+    .mini-card, .topic-card {
+      background: #ffffff; border: 1px solid var(--card-border); border-radius: var(--radius-md); padding: 18px 20px;
+    }
+    .table-wrap { width: 100%; overflow-x: auto; margin: 16px 0; border-radius: var(--radius-md); border: 1px solid var(--card-border); }
+    table { width: 100%; border-collapse: collapse; min-width: 540px; background: #ffffff; }
+    th, td { padding: 12px 14px; border-bottom: 1px solid var(--card-border); text-align: left; font-size: 1rem; line-height: 1.65; }
+    th { background: var(--bg-top); color: var(--secondary); font-weight: bold; }
+    tr:last-child td { border-bottom: none; }
+    .sim-box { background: #ffffff; border: 2px dashed var(--primary); border-radius: var(--radius-md); padding: 20px; margin-top: 18px; }
+    .sim-title { font-weight: bold; color: var(--primary); font-size: 1.12rem; margin: 0 0 12px; display: flex; align-items: center; gap: 8px; }
+    .sim-controls { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 14px; align-items: center; }
+    .input-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px; margin-bottom: 14px; }
+    .input-group { background: var(--soft-bg); border: 1px solid var(--card-border); border-radius: 12px; padding: 10px 14px; }
+    .input-group label { display: flex; justify-content: space-between; font-weight: bold; font-size: 0.94rem; margin-bottom: 6px; color: var(--secondary); }
+    .input-group input, .input-group select {
+      width: 100%; padding: 8px 10px; border-radius: 8px; border: 1.5px solid var(--card-border);
+      font-size: 1rem; font-family: inherit; color: var(--text-main); background: #fff;
+    }
+    .input-group input[type="range"] { padding: 0; border: none; accent-color: var(--primary); }
+    .sim-stage { background: #fafafa; border: 1px solid #e5e7eb; border-radius: 12px; padding: 16px; text-align: center; }
+    .sim-stage svg { max-width: 100%; height: auto; }
+    .sim-result, .sim-status {
+      margin-top: 12px; padding: 14px 16px; border-radius: 12px; background: var(--soft-bg);
+      border: 1px solid var(--card-border); font-size: 1.02rem; line-height: 1.7; text-align: left;
+    }
+    .action-btn {
+      background: var(--primary); color: #ffffff; border: none; padding: 9px 18px; border-radius: 10px;
+      font-size: 0.98rem; font-weight: bold; cursor: pointer; font-family: inherit; transition: background 0.2s, transform 0.1s;
+    }
+    .action-btn:hover { background: var(--secondary); }
+    .action-btn:active { transform: scale(0.98); }
+    .action-btn.outline { background: #ffffff; color: var(--secondary); border: 2px solid var(--primary); }
+    .action-btn.outline:hover, .action-btn.outline.active { background: var(--primary); color: #ffffff; }
+    .quiz-header {
+      display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px;
+      background: var(--soft-bg); border: 1px solid var(--card-border); border-radius: 14px;
+      padding: 14px 18px; margin-bottom: 18px;
+    }
+    .score-pill { font-size: 1.08rem; font-weight: bold; color: var(--secondary); }
+    .quiz-item { background: #ffffff; border: 1px solid var(--card-border); border-radius: 14px; padding: 18px 20px; margin-bottom: 14px; }
+    .quiz-q { font-weight: bold; margin: 0 0 12px; font-size: 1.08rem; line-height: 1.65; }
+    .quiz-options { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 10px; }
+    .opt-btn {
+      text-align: left; padding: 11px 14px; border-radius: 10px; border: 1.5px solid var(--card-border);
+      background: #ffffff; color: var(--text-main); font-size: 1rem; cursor: pointer;
+      font-family: inherit; transition: all 0.18s;
+    }
+    .opt-btn:hover:not(:disabled) { border-color: var(--primary); background: var(--soft-bg); }
+    .opt-btn.correct { background: var(--ok-bg); border-color: var(--ok-color); color: var(--ok-color); font-weight: bold; }
+    .opt-btn.wrong { background: var(--err-bg); border-color: var(--err-color); color: var(--err-color); font-weight: bold; }
+    .quiz-feedback { margin-top: 10px; padding: 10px 14px; border-radius: 10px; font-size: 0.96rem; line-height: 1.6; display: none; }
+    .quiz-feedback.show { display: block; }
+    .quiz-feedback.ok { background: var(--ok-bg); color: var(--ok-color); }
+    .quiz-feedback.err { background: var(--err-bg); color: var(--err-color); }
+    .chapter-nav { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 12px; margin: 12px 0 20px; }
+    .chapter-nav a {
+      text-decoration: none; background: var(--card-bg); color: var(--secondary);
+      border: 2px solid var(--primary); padding: 10px 18px; border-radius: 12px; font-weight: bold; transition: all 0.2s;
+    }
+    .chapter-nav a:hover { background: var(--primary); color: #fff; }
+    body.large-text p, body.large-text li, body.large-text .sim-result, body.large-text .sim-status,
+    body.large-text .quiz-q, body.large-text .opt-btn, body.large-text .quiz-feedback { font-size: 1.38rem; line-height: 1.75; }
+    body.large-text th, body.large-text td { font-size: 1.28rem; }
+    body.large-text h2 { font-size: 1.85rem; }
+    body.large-text h3 { font-size: 1.48rem; }
+    footer { text-align: center; color: var(--text-muted); font-size: 0.95rem; margin-top: 16px; }
+    @media (max-width: 640px) {
+      nav { position: static; border-radius: 16px; }
+      .section-card { padding: 20px 16px; }
+    }
+</style>
+</head>
+<body>
+  <div class="falling-container" id="fallingContainer"></div>
+  <div class="container">
+    <div class="top-controls">
+      <div class="control-group"><a class="home-link" href="../index.html">⬅ 返回首頁</a></div>
+      <div class="control-group">
+        <span>🎨 主題：</span>
+        <button class="ctrl-btn active" data-theme="pink" onclick="setTheme('pink')">粉紅</button>
+        <button class="ctrl-btn" data-theme="yellow" onclick="setTheme('yellow')">淡黃</button>
+        <button class="ctrl-btn" data-theme="orange" onclick="setTheme('orange')">淡橘</button>
+      </div>
+      <div class="control-group">
+        <button class="ctrl-btn" id="fontToggleBtn" onclick="toggleLargeText()">🔍 切換投影大字模式</button>
+        <button class="ctrl-btn active" id="fallingToggleBtn" onclick="toggleFalling()">🌸 關閉飄落特效</button>
+      </div>
+    </div>
+
+    <header>
+      <span class="chapter-badge">國中自然（二下）理化 Ch4</span>
+      <h1>⏱️ 反應速率與化學平衡</h1>
+      <p>用 <span class="highlight">碰撞學說</span> 理解五大速率影響因素，並用 <span class="highlight-green">化學平衡移動（勒沙特列）互動預測器</span> 搞懂鉻酸鉀變色與壓力溫度效應！</p>
+    </header>
+
+    <nav>
+      <a href="#rate">1. 反應速率五大因素</a>
+      <a href="#eq">2. 可逆反應與平衡</a>
+      <a href="#sim">3. 平衡移動互動實驗室</a>
+      <a href="#quiz">4. 隨堂測驗 (10題)</a>
+    </nav>
+
+    
+    <section class="section-card" id="rate">
+      <h2>一、碰撞學說與影響反應速率的五大因素</h2>
+      <div class="key-box">
+        <strong>💥 碰撞學說：</strong>反應物粒子必須以<strong>足夠能量</strong>與<strong>正確方向</strong>發生「有效碰撞」才能生成產物。凡是能增加<strong>碰撞頻率</strong>或<strong>有效碰撞比例</strong>的條件，就能加快反應速率！
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>影響因素</th><th>對速率的影響</th><th>經典實驗與生活實例</th></tr></thead>
+          <tbody>
+            <tr><td><strong>1. 物質本性</strong></td><td>活性越大速率越快</td><td>鈉遇水劇烈起火，鐵遇水只會慢慢生鏽</td></tr>
+            <tr><td><strong>2. 顆粒大小（表面積）</strong></td><td>顆粒越細、接觸面積越大 ➔ <strong>越快</strong></td><td>竹片比粗木柴易點燃、麵粉工廠防<strong>粉塵爆炸</strong>、磨碎大理石加鹽酸產氣快</td></tr>
+            <tr><td><strong>3. 濃度</strong></td><td>濃度越高、碰撞頻率越高 ➔ <strong>越快</strong></td><td>線香在純氧中燃燒比在空氣中更劇烈</td></tr>
+            <tr><td><strong>4. 溫度</strong></td><td>溫度越高、粒子動能越大 ➔ <strong>越快</strong></td><td><strong>硫代硫酸鈉 ＋ 鹽酸</strong>（遮蓋瓶底十字實驗，溫度越高黃色硫沉澱越快蓋住十字）；食物放冰箱減緩腐敗</td></tr>
+            <tr><td><strong>5. 催化劑</strong></td><td>改變反應途徑、降低能量門檻 ➔ <strong>加快</strong></td><td>雙氧水加二氧化錳、人體內的<strong>酵素</strong>（注意：<strong>不增加最終產物總量</strong>！）</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="section-card" id="eq">
+      <h2>二、可逆反應與動態化學平衡</h2>
+      <ul>
+        <li><strong>動態平衡條件：</strong>必須在<strong>密閉系統</strong>內進行可逆反應，當<span class="highlight">正反應速率 ＝ 逆反應速率 ≠ 0</span> 時即達平衡。</li>
+        <li><strong>平衡特徵：</strong>反應仍持續進行並未停止（微觀動態），但反應物與生成物的<strong>濃度／量維持定值不變</strong>（巨觀靜止；注意：是「維持不變」，<strong>不是</strong>反應物與生成物濃度相等！）。</li>
+        <li><strong>勒沙特列原理：</strong>當平衡系統受到外界條件（濃度、溫度、壓力）干擾時，反應會朝<strong>抵消該干擾</strong>的方向移動，建立新平衡（加入催化劑同時加快正逆反應，<strong>不會改變平衡位置</strong>）。</li>
+      </ul>
+    </section>
+
+    <section class="section-card" id="sim">
+      <h2>三、互動模擬：兩大必考化學平衡移動實驗室</h2>
+      <div class="sim-box">
+        <div class="sim-title">🧪 實驗 A：鉻酸鉀（黃）⇌ 二鉻酸鉀（橘紅）酸鹼平衡</div>
+        <div class="formula-box" style="font-size:1.1rem;">2 CrO₄²⁻（黃色）＋ 2 H⁺（酸） ⇌ Cr₂O₇²⁻（橘紅色）＋ H₂O</div>
+        <div class="sim-controls">
+          <button class="action-btn outline active" onclick="runEqA('init', this)">初始平衡狀態</button>
+          <button class="action-btn outline" onclick="runEqA('acid', this)">💧 滴入稀硫酸（增加 H⁺）</button>
+          <button class="action-btn outline" onclick="runEqA('base', this)">🧼 滴入氫氧化鈉（消耗 H⁺）</button>
+        </div>
+        <div class="sim-result" id="eqAResult"></div>
+      </div>
+
+      <div class="sim-box" style="margin-top:20px;">
+        <div class="sim-title">🌡️ 實驗 B：二氧化氮（紅棕色）⇌ 四氧化二氮（無色）溫度與壓力平衡</div>
+        <div class="formula-box" style="font-size:1.1rem;">2 NO₂（紅棕色，2分子） ⇌ N₂O₄（無色，1分子）＋ 熱量（正反應放熱）</div>
+        <div class="sim-controls">
+          <button class="action-btn outline active" onclick="runEqB('room', this)">室溫平衡</button>
+          <button class="action-btn outline" onclick="runEqB('hot', this)">🔥 泡入熱水（升溫）</button>
+          <button class="action-btn outline" onclick="runEqB('ice', this)">🧊 泡入冰水（降溫）</button>
+          <button class="action-btn outline" onclick="runEqB('press', this)">🗜️ 壓縮針筒（增大壓力）</button>
+        </div>
+        <div class="sim-result" id="eqBResult"></div>
+      </div>
+    </section>
+  
+
+    <section class="section-card" id="quiz">
+      <h2>📝 隨堂互動測驗（共 10 題）</h2>
+      <p>點選選項即可立即核對答案與觀念解析，並可篩選錯題反覆複習！</p>
+      <div class="quiz-header">
+        <div class="score-pill" id="quizScore">作答進度：0 / 10 題 ｜ 答對：0 題</div>
+        <div style="display:flex; gap:8px; flex-wrap:wrap;">
+          <button class="action-btn outline" onclick="filterWrongOnly()">只看答錯題目</button>
+          <button class="action-btn outline" onclick="showAllQuiz()">顯示全部題目</button>
+          <button class="action-btn" onclick="resetQuiz()">↺ 重新測驗</button>
+        </div>
+      </div>
+      <div id="quizContainer"></div>
+    </section>
+
+    <div class="chapter-nav"><a href="sci-2b-ch3.html">⬅ 上一單元：二下 Ch3 酸、鹼、鹽</a><a href="sci-2b-ch5.html">下一單元：二下 Ch5 有機化合物 ➡</a></div>
+
+    <footer>
+      <p>自然與資訊教學資源網 ｜ 自然二下 Ch4 反應速率與平衡（GitHub Pages 獨立網頁版）</p>
+    </footer>
+  </div>
+
+  <script>
+    (function initCommon() {
+      const container = document.getElementById('fallingContainer');
+      if (container) {
+        const items = ['🍁', '🍃', '🌸', '🌼', '🌿'];
+        for (let i = 0; i < 18; i++) {
+          const item = document.createElement('span');
+          item.className = Math.random() > 0.5 ? 'leaf' : 'flower';
+          item.innerText = items[Math.floor(Math.random() * items.length)];
+          item.style.left = Math.random() * 100 + 'vw';
+          item.style.top = Math.random() * -20 + 'px';
+          item.style.fontSize = Math.random() * 14 + 16 + 'px';
+          item.style.animationDuration = Math.random() * 6 + 7 + 's';
+          item.style.animationDelay = Math.random() * 5 + 's';
+          container.appendChild(item);
+        }
+      }
+      window.setTheme = function(theme) {
+        document.body.classList.remove('theme-yellow', 'theme-orange');
+        if (theme === 'yellow') document.body.classList.add('theme-yellow');
+        if (theme === 'orange') document.body.classList.add('theme-orange');
+        document.querySelectorAll('[data-theme]').forEach(btn => {
+          btn.classList.toggle('active', btn.dataset.theme === theme);
+        });
+        try { localStorage.setItem('sci_theme', theme); } catch (e) {}
+      };
+      window.toggleLargeText = function(force) {
+        const isLarge = typeof force === 'boolean'
+          ? document.body.classList.toggle('large-text', force)
+          : document.body.classList.toggle('large-text');
+        const btn = document.getElementById('fontToggleBtn');
+        if (btn) {
+          btn.classList.toggle('active', isLarge);
+          btn.innerText = isLarge ? '🔍 恢復標準字級' : '🔍 切換投影大字模式';
+        }
+        try { localStorage.setItem('sci_large_text', isLarge ? '1' : '0'); } catch (e) {}
+      };
+      window.toggleFalling = function(force) {
+        const isOff = typeof force === 'boolean'
+          ? document.body.classList.toggle('no-falling', force)
+          : document.body.classList.toggle('no-falling');
+        const btn = document.getElementById('fallingToggleBtn');
+        if (btn) {
+          btn.classList.toggle('active', !isOff);
+          btn.innerText = isOff ? '🌸 開啟飄落特效' : '🌸 關閉飄落特效';
+        }
+        try { localStorage.setItem('sci_no_falling', isOff ? '1' : '0'); } catch (e) {}
+      };
+      try {
+        const t = localStorage.getItem('sci_theme');
+        if (t) window.setTheme(t);
+        if (localStorage.getItem('sci_large_text') === '1') window.toggleLargeText(true);
+        if (localStorage.getItem('sci_no_falling') === '1') window.toggleFalling(true);
+      } catch (e) {}
+    })();
+
+    function initQuiz(quizData) {
+      const container = document.getElementById('quizContainer');
+      const scoreEl = document.getElementById('quizScore');
+      if (!container) return;
+      const answers = {};
+      function updateScore() {
+        const done = Object.keys(answers).length;
+        let ok = 0;
+        for (const k in answers) if (answers[k] === quizData[k].ans) ok++;
+        scoreEl.textContent = `作答進度：${done} / ${quizData.length} 題 ｜ 答對：${ok} 題`;
+      }
+      function render() {
+        container.innerHTML = '';
+        quizData.forEach((item, idx) => {
+          const div = document.createElement('div');
+          div.className = 'quiz-item';
+          div.id = `q-item-${idx}`;
+          const opts = item.options.map((o, oi) => `<button class="opt-btn" data-q="${idx}" data-o="${oi}">${o}</button>`).join('');
+          div.innerHTML = `<div class="quiz-q">${idx + 1}. ${item.q}</div><div class="quiz-options">${opts}</div><div class="quiz-feedback" id="q-fb-${idx}"></div>`;
+          container.appendChild(div);
+        });
+        container.querySelectorAll('.opt-btn').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const qi = Number(btn.dataset.q), oi = Number(btn.dataset.o);
+            if (answers[qi] !== undefined) return;
+            answers[qi] = oi;
+            const item = quizData[qi];
+            document.getElementById(`q-item-${qi}`).querySelectorAll('.opt-btn').forEach((b, i) => {
+              b.disabled = true;
+              if (i === item.ans) b.classList.add('correct');
+              else if (i === oi) b.classList.add('wrong');
+            });
+            const fb = document.getElementById(`q-fb-${qi}`);
+            const right = oi === item.ans;
+            fb.className = `quiz-feedback show ${right ? 'ok' : 'err'}`;
+            fb.innerHTML = `${right ? '✅ 答對了！' : '❌ 答錯了，正確答案為 ' + item.options[item.ans]}<br><strong>觀念解析：</strong>${item.exp}`;
+            updateScore();
+          });
+        });
+        updateScore();
+      }
+      window.filterWrongOnly = () => quizData.forEach((item, idx) => {
+        const el = document.getElementById(`q-item-${idx}`);
+        el.style.display = (answers[idx] !== undefined && answers[idx] !== item.ans) ? 'block' : 'none';
+      });
+      window.showAllQuiz = () => quizData.forEach((_, idx) => {
+        document.getElementById(`q-item-${idx}`).style.display = 'block';
+      });
+      window.resetQuiz = () => { for (const k in answers) delete answers[k]; render(); };
+      render();
+    }
+
+    const pageQuiz = [{"q": "進行「硫代硫酸鈉＋鹽酸」實驗觀察瓶底十字被遮蓋的時間，使十字被遮住的淡黃色沉澱物是？", "options": ["(A) 氯化鈉", "(B) 硫（S）", "(C) 二氧化硫", "(D) 碳酸鈣"], "ans": 1, "exp": "反應產生難溶於水的黃色硫沉澱（S），溫度越高沉澱出現越快，十字被遮住的時間越短。"}, {"q": "把木塊劈成細木片會比整塊木頭更容易點燃，這是利用改變哪一項因素來加快反應速率？", "options": ["(A) 溫度", "(B) 濃度", "(C) 接觸表面積", "(D) 催化劑"], "ans": 2, "exp": "劈成細木片大幅增加了與空氣中氧氣的接觸表面積，使碰撞機會增多、燃燒更快。"}, {"q": "關於「催化劑」的敘述，下列何者正確？", "options": ["(A) 會增加生成物的最終總產量", "(B) 會讓化學平衡向右移動", "(C) 可加快反應速率，且反應前後質量與化學性質不變", "(D) 反應後會被完全消耗掉"], "ans": 2, "exp": "催化劑提供較低能量門檻的新路徑來加快正逆反應速率，但不改變產物總量也不影響平衡位置。"}, {"q": "當一個密閉系統中的可逆反應達到「化學平衡」時，下列敘述何者一定正確？", "options": ["(A) 正、逆反應完全停止", "(B) 反應物與生成物的濃度必相等", "(C) 正反應速率等於逆反應速率，且各物質濃度維持定值", "(D) 反應物已完全消耗完畢"], "ans": 2, "exp": "化學平衡是動態平衡：正反應速率＝逆反應速率≠0，各物質量維持固定但不一定相等。"}, {"q": "在平衡反應 2CrO₄²⁻（黃）＋ 2H⁺ ⇌ Cr₂O₇²⁻（橘紅）＋ H₂O 中，若滴入數滴「氫氧化鈉（鹼）」，溶液顏色變化為？", "options": ["(A) 變深橘紅色", "(B) 變黃色", "(C) 變成無色", "(D) 產生藍色沉澱"], "ans": 1, "exp": "加入鹼（OH⁻）會中和消耗左邊的 H⁺，為抵消 H⁺ 減少，平衡向左移動，故黃色 CrO₄²⁻ 變多、溶液呈黃色。"}, {"q": "承上題，若改為滴入數滴「稀硫酸（酸）」，平衡移動方向與顏色變化為？", "options": ["(A) 向右移動，變橘紅色", "(B) 向左移動，變黃色", "(C) 不移動", "(D) 變綠色"], "ans": 0, "exp": "滴入酸使左邊 H⁺ 濃度大增，平衡向右移動以消耗多餘 H⁺，橘紅色的 Cr₂O₇²⁻ 變多。"}, {"q": "已知 2NO₂（紅棕色）⇌ N₂O₄（無色）＋ 熱，將裝有此平衡氣體的密閉玻璃管放入「熱水」中，顏色會？", "options": ["(A) 變深紅棕色", "(B) 變淡趨近無色", "(C) 顏色完全不變", "(D) 變成黃綠色"], "ans": 0, "exp": "加熱（增加右邊熱量）會促使平衡朝吸熱方向（向左）移動，產生更多紅棕色的 NO₂ 氣體，故顏色變深。"}, {"q": "承上題，若改為放入「冰水」中降溫，氣體顏色會如何變化？", "options": ["(A) 變深紅棕色", "(B) 變淡趨近無色", "(C) 變成藍色", "(D) 發生爆炸"], "ans": 1, "exp": "降溫（減少熱量）會促使平衡朝放熱方向（向右）移動補熱，無色 N₂O₄ 增多，顏色變淡。"}, {"q": "密閉裝有半瓶水的保特瓶，經過一段時間後水面高度不再下降，這是因為？", "options": ["(A) 水分子停止蒸發了", "(B) 蒸發速率等於凝結速率，達到動態平衡", "(C) 瓶內空氣壓力變成零", "(D) 水變成固體"], "ans": 1, "exp": "密閉容器中水的蒸發速率等於水蒸氣的凝結速率，屬於物理性的動態平衡。"}, {"q": "下列哪一種現象「不是」為了減緩反應速率？", "options": ["(A) 剩菜放進冰箱冷藏", "(B) 食品包裝充入氮氣", "(C) 燃燒木炭時拿扇子猛搧風", "(D) 藥品裝入深色瓶避光保存"], "ans": 2, "exp": "拿扇子搧風是增加氧氣供應（提高濃度），目的是「加快」燃燒速率！"}];
+    initQuiz(pageQuiz);
+
+    function runEqA(mode, btn) {
+      if (btn) {
+        btn.parentElement.querySelectorAll('.action-btn').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+      }
+      const box = document.getElementById('eqAResult');
+      if (mode === 'init') {
+        box.innerHTML = '⚖️ <strong>初始平衡：</strong>黃色 CrO₄²⁻ 與橘紅色 Cr₂O₇²⁻ 共存，正逆反應速率相等。';
+      } else if (mode === 'acid') {
+        box.innerHTML = '<div style="display:inline-block;padding:4px 12px;border-radius:8px;background:#fb923c;color:#fff;font-weight:bold;margin-bottom:6px;">溶液呈現：橘紅色</div><br>'
+          + '➡️ <strong>平衡向右移動！</strong>加入酸使左邊 <strong>H⁺ 濃度增加</strong>，反應向右消耗 H⁺，生成大量橘紅色 <strong>Cr₂O₇²⁻</strong>！';
+      } else {
+        box.innerHTML = '<div style="display:inline-block;padding:4px 12px;border-radius:8px;background:#fde047;color:#713f12;font-weight:bold;margin-bottom:6px;">溶液呈現：亮黃色</div><br>'
+          + '⬅️ <strong>平衡向左移動！</strong>加入鹼（OH⁻）中和掉左邊的 <strong>H⁺</strong>，反應向左補充 H⁺，生成大量黃色 <strong>CrO₄²⁻</strong>！';
+      }
+    }
+    function runEqB(mode, btn) {
+      if (btn) {
+        btn.parentElement.querySelectorAll('.action-btn').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+      }
+      const box = document.getElementById('eqBResult');
+      if (mode === 'room') {
+        box.innerHTML = '⚖️ <strong>室溫平衡：</strong>針筒內呈現淡紅棕色，2NO₂ 與 N₂O₄ 處於動態平衡。';
+      } else if (mode === 'hot') {
+        box.innerHTML = '<div style="display:inline-block;padding:4px 12px;border-radius:8px;background:#9a3412;color:#fff;font-weight:bold;margin-bottom:6px;">氣體顏色：變深紅棕色</div><br>'
+          + '⬅️ <strong>平衡向左移動（吸熱方向）！</strong>升高溫度使系統朝吸收熱量的逆反應移動，產生更多紅棕色的 <strong>NO₂</strong>！';
+      } else if (mode === 'ice') {
+        box.innerHTML = '<div style="display:inline-block;padding:4px 12px;border-radius:8px;background:#fef3c7;color:#78350f;font-weight:bold;margin-bottom:6px;">氣體顏色：變淡趨近無色</div><br>'
+          + '➡️ <strong>平衡向右移動（放熱方向）！</strong>降低溫度使系統朝放出熱量的正反應移動，生成無色 <strong>N₂O₄</strong>！';
+      } else {
+        box.innerHTML = '<div style="display:inline-block;padding:4px 12px;border-radius:8px;background:#fed7aa;color:#7c2d12;font-weight:bold;margin-bottom:6px;">先瞬間變深 ➔ 再逐漸變淡！</div><br>'
+          + '➡️ <strong>平衡向右移動（氣體分子數少的一邊）！</strong>增大壓力時系統朝分子數減少方向（2分子 ➔ 1分子）移動，生成更多無色 <strong>N₂O₄</strong>！';
+      }
+    }
+    runEqA('init');
+    runEqB('room');
+  
+  </script>
+</body>
+</html>

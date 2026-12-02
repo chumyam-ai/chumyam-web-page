@@ -1,0 +1,519 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>自然三上 Ch1 直線運動｜自然與資訊教學資源網</title>
+  <style>
+    :root {
+      --bg-top: #ffe4ec;
+      --bg-bottom: #ffffff;
+      --text-main: #4a2a35;
+      --text-muted: #7a4b5c;
+      --primary: #e86a8a;
+      --secondary: #d65c7a;
+      --card-bg: rgba(255, 255, 255, 0.95);
+      --card-border: #f7c6d4;
+      --soft-bg: #fff9fb;
+      --highlight-yellow: #fef08a;
+      --highlight-green: #bbf7d0;
+      --pos-color: #ef4444;
+      --neg-color: #2563eb;
+      --ok-color: #15803d;
+      --ok-bg: #dcfce7;
+      --err-color: #b91c1c;
+      --err-bg: #fee2e2;
+      --radius-lg: 20px;
+      --radius-md: 14px;
+    }
+    body.theme-yellow {
+      --bg-top: #fff9db;
+      --text-main: #5c4a1d;
+      --text-muted: #7d6731;
+      --primary: #c9a227;
+      --secondary: #a88b1f;
+      --card-border: #f0df9c;
+      --soft-bg: #fffdf2;
+    }
+    body.theme-orange {
+      --bg-top: #fff0e0;
+      --text-main: #5a3520;
+      --text-muted: #825338;
+      --primary: #f28c38;
+      --secondary: #d8732f;
+      --card-border: #f5cba7;
+      --soft-bg: #fff9f2;
+    }
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      font-family: "Microsoft JhengHei", "Noto Sans TC", sans-serif;
+      background: linear-gradient(180deg, var(--bg-top) 0%, var(--bg-bottom) 100%);
+      color: var(--text-main);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: flex-start;
+      padding: 20px 20px 100px 20px;
+      overflow-y: auto;
+      position: relative;
+      transition: background 0.3s ease, color 0.3s ease;
+    }
+    .falling-container {
+      position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+      pointer-events: none; z-index: 0; overflow: hidden;
+    }
+    body.no-falling .falling-container { display: none; }
+    .leaf, .flower { position: absolute; display: inline-block; animation: fall linear infinite; }
+    @keyframes fall {
+      0% { transform: translateY(-20px) translateX(0) rotate(0deg); opacity: 0.72; }
+      100% { transform: translateY(105vh) translateX(70px) rotate(360deg); opacity: 0.32; }
+    }
+    .container { width: 100%; max-width: 1120px; z-index: 1; }
+    .top-controls {
+      display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center;
+      gap: 10px; background: var(--card-bg); border: 1px solid var(--card-border);
+      border-radius: 16px; padding: 10px 18px; margin-bottom: 18px;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+    }
+    .control-group { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; font-size: 0.95rem; font-weight: bold; }
+    .home-link {
+      display: inline-flex; align-items: center; gap: 6px; text-decoration: none;
+      background: var(--primary); color: #ffffff; padding: 7px 15px; border-radius: 999px;
+      font-size: 0.92rem; font-weight: bold; transition: background 0.2s;
+    }
+    .home-link:hover { background: var(--secondary); }
+    .ctrl-btn {
+      border: 1px solid var(--card-border); background: #fff; color: var(--text-main);
+      padding: 5px 12px; border-radius: 999px; cursor: pointer; font-size: 0.9rem;
+      font-weight: bold; font-family: inherit; transition: all 0.2s;
+    }
+    .ctrl-btn:hover, .ctrl-btn.active { background: var(--primary); color: #fff; border-color: var(--primary); }
+    header {
+      text-align: center; padding: 32px 24px 26px; background: var(--card-bg);
+      border: 1px solid var(--card-border); border-radius: var(--radius-lg);
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.06); margin-bottom: 22px;
+    }
+    .chapter-badge, .badge {
+      display: inline-block; background: var(--bg-top); color: var(--secondary);
+      font-weight: bold; padding: 4px 14px; border-radius: 999px; font-size: 0.88rem;
+      margin-bottom: 10px; width: fit-content;
+    }
+    h1 { color: var(--primary); margin: 0 0 10px; font-size: clamp(1.75rem, 3.2vw, 2.4rem); }
+    header p { font-size: clamp(1.02rem, 1.8vw, 1.18rem); margin: 0 auto; max-width: 800px; line-height: 1.75; }
+    nav {
+      display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; margin-bottom: 26px;
+      position: sticky; top: 10px; z-index: 10; padding: 8px 12px;
+      background: rgba(255, 255, 255, 0.88); backdrop-filter: blur(8px);
+      border-radius: 999px; border: 1px solid var(--card-border);
+      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.05);
+    }
+    nav a {
+      text-decoration: none; background: #ffffff; color: var(--secondary);
+      border: 2px solid var(--primary); padding: 7px 16px; border-radius: 999px;
+      font-weight: bold; font-size: 0.96rem; transition: all 0.2s ease;
+    }
+    nav a:hover { background: var(--primary); color: #ffffff; }
+    .section-card {
+      background: var(--card-bg); border: 1px solid var(--card-border);
+      border-radius: var(--radius-lg); padding: 26px 28px; margin-bottom: 26px;
+      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.05); scroll-margin-top: 84px;
+    }
+    h2 {
+      color: var(--secondary); margin: 0 0 14px; border-left: 6px solid var(--primary);
+      padding-left: 12px; font-size: clamp(1.3rem, 2.2vw, 1.65rem);
+    }
+    h3 { color: var(--secondary); margin: 16px 0 8px; font-size: 1.2rem; }
+    p, li { font-size: 1.05rem; line-height: 1.8; }
+    ul, ol { padding-left: 22px; margin: 8px 0 14px; }
+    .highlight { background-color: var(--highlight-yellow); padding: 2px 7px; border-radius: 6px; font-weight: bold; }
+    .highlight-green { background-color: var(--highlight-green); padding: 2px 7px; border-radius: 6px; font-weight: bold; }
+    .pos-text { color: var(--pos-color); font-weight: bold; }
+    .neg-text { color: var(--neg-color); font-weight: bold; }
+    .arrow-anim { display: inline-block; color: #10b981; animation: pushArrow 1.5s infinite ease-in-out; font-weight: bold; }
+    @keyframes pushArrow {
+      0% { transform: translateX(0); opacity: 0.5; }
+      50% { transform: translateX(6px); opacity: 1; }
+      100% { transform: translateX(0); opacity: 0.5; }
+    }
+    .key-box {
+      background: var(--soft-bg); border: 1px solid var(--card-border);
+      border-left: 5px solid var(--primary); border-radius: var(--radius-md);
+      padding: 16px 20px; margin: 14px 0;
+    }
+    .formula-box {
+      text-align: center; background: var(--soft-bg); border: 2px solid var(--card-border);
+      border-radius: 14px; padding: 16px 18px; margin: 14px 0;
+      font-size: 1.32rem; font-weight: bold; color: var(--secondary);
+    }
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 16px; margin: 14px 0; }
+    .two-col { display: grid; grid-template-columns: repeat(auto-fit, minmax(290px, 1fr)); gap: 16px; margin: 14px 0; }
+    .mini-card, .topic-card {
+      background: #ffffff; border: 1px solid var(--card-border); border-radius: var(--radius-md); padding: 18px 20px;
+    }
+    .table-wrap { width: 100%; overflow-x: auto; margin: 16px 0; border-radius: var(--radius-md); border: 1px solid var(--card-border); }
+    table { width: 100%; border-collapse: collapse; min-width: 540px; background: #ffffff; }
+    th, td { padding: 12px 14px; border-bottom: 1px solid var(--card-border); text-align: left; font-size: 1rem; line-height: 1.65; }
+    th { background: var(--bg-top); color: var(--secondary); font-weight: bold; }
+    tr:last-child td { border-bottom: none; }
+    .sim-box { background: #ffffff; border: 2px dashed var(--primary); border-radius: var(--radius-md); padding: 20px; margin-top: 18px; }
+    .sim-title { font-weight: bold; color: var(--primary); font-size: 1.12rem; margin: 0 0 12px; display: flex; align-items: center; gap: 8px; }
+    .sim-controls { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 14px; align-items: center; }
+    .input-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px; margin-bottom: 14px; }
+    .input-group { background: var(--soft-bg); border: 1px solid var(--card-border); border-radius: 12px; padding: 10px 14px; }
+    .input-group label { display: flex; justify-content: space-between; font-weight: bold; font-size: 0.94rem; margin-bottom: 6px; color: var(--secondary); }
+    .input-group input, .input-group select {
+      width: 100%; padding: 8px 10px; border-radius: 8px; border: 1.5px solid var(--card-border);
+      font-size: 1rem; font-family: inherit; color: var(--text-main); background: #fff;
+    }
+    .input-group input[type="range"] { padding: 0; border: none; accent-color: var(--primary); }
+    .sim-stage { background: #fafafa; border: 1px solid #e5e7eb; border-radius: 12px; padding: 16px; text-align: center; }
+    .sim-stage svg { max-width: 100%; height: auto; }
+    .sim-result, .sim-status {
+      margin-top: 12px; padding: 14px 16px; border-radius: 12px; background: var(--soft-bg);
+      border: 1px solid var(--card-border); font-size: 1.02rem; line-height: 1.7; text-align: left;
+    }
+    .action-btn {
+      background: var(--primary); color: #ffffff; border: none; padding: 9px 18px; border-radius: 10px;
+      font-size: 0.98rem; font-weight: bold; cursor: pointer; font-family: inherit; transition: background 0.2s, transform 0.1s;
+    }
+    .action-btn:hover { background: var(--secondary); }
+    .action-btn:active { transform: scale(0.98); }
+    .action-btn.outline { background: #ffffff; color: var(--secondary); border: 2px solid var(--primary); }
+    .action-btn.outline:hover, .action-btn.outline.active { background: var(--primary); color: #ffffff; }
+    .quiz-header {
+      display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px;
+      background: var(--soft-bg); border: 1px solid var(--card-border); border-radius: 14px;
+      padding: 14px 18px; margin-bottom: 18px;
+    }
+    .score-pill { font-size: 1.08rem; font-weight: bold; color: var(--secondary); }
+    .quiz-item { background: #ffffff; border: 1px solid var(--card-border); border-radius: 14px; padding: 18px 20px; margin-bottom: 14px; }
+    .quiz-q { font-weight: bold; margin: 0 0 12px; font-size: 1.08rem; line-height: 1.65; }
+    .quiz-options { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 10px; }
+    .opt-btn {
+      text-align: left; padding: 11px 14px; border-radius: 10px; border: 1.5px solid var(--card-border);
+      background: #ffffff; color: var(--text-main); font-size: 1rem; cursor: pointer;
+      font-family: inherit; transition: all 0.18s;
+    }
+    .opt-btn:hover:not(:disabled) { border-color: var(--primary); background: var(--soft-bg); }
+    .opt-btn.correct { background: var(--ok-bg); border-color: var(--ok-color); color: var(--ok-color); font-weight: bold; }
+    .opt-btn.wrong { background: var(--err-bg); border-color: var(--err-color); color: var(--err-color); font-weight: bold; }
+    .quiz-feedback { margin-top: 10px; padding: 10px 14px; border-radius: 10px; font-size: 0.96rem; line-height: 1.6; display: none; }
+    .quiz-feedback.show { display: block; }
+    .quiz-feedback.ok { background: var(--ok-bg); color: var(--ok-color); }
+    .quiz-feedback.err { background: var(--err-bg); color: var(--err-color); }
+    .chapter-nav { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 12px; margin: 12px 0 20px; }
+    .chapter-nav a {
+      text-decoration: none; background: var(--card-bg); color: var(--secondary);
+      border: 2px solid var(--primary); padding: 10px 18px; border-radius: 12px; font-weight: bold; transition: all 0.2s;
+    }
+    .chapter-nav a:hover { background: var(--primary); color: #fff; }
+    .bar-track { background: #e5e7eb; height: 22px; border-radius: 999px; overflow: hidden; margin-top: 4px; }
+    .bar-fill { height: 100%; transition: width 0.25s ease; border-radius: 999px; }
+    body.large-text p, body.large-text li, body.large-text .sim-result, body.large-text .sim-status,
+    body.large-text .quiz-q, body.large-text .opt-btn, body.large-text .quiz-feedback { font-size: 1.38rem; line-height: 1.75; }
+    body.large-text th, body.large-text td { font-size: 1.28rem; }
+    body.large-text h2 { font-size: 1.85rem; }
+    body.large-text h3 { font-size: 1.48rem; }
+    footer { text-align: center; color: var(--text-muted); font-size: 0.95rem; margin-top: 16px; }
+    @media (max-width: 640px) {
+      nav { position: static; border-radius: 16px; }
+      .section-card { padding: 20px 16px; }
+    }
+</style>
+</head>
+<body>
+  <div class="falling-container" id="fallingContainer"></div>
+  <div class="container">
+    <div class="top-controls">
+      <div class="control-group"><a class="home-link" href="../index.html">⬅ 返回首頁</a></div>
+      <div class="control-group">
+        <span>🎨 主題：</span>
+        <button class="ctrl-btn active" data-theme="pink" onclick="setTheme('pink')">粉紅</button>
+        <button class="ctrl-btn" data-theme="yellow" onclick="setTheme('yellow')">淡黃</button>
+        <button class="ctrl-btn" data-theme="orange" onclick="setTheme('orange')">淡橘</button>
+      </div>
+      <div class="control-group">
+        <button class="ctrl-btn" id="fontToggleBtn" onclick="toggleLargeText()">🔍 切換投影大字模式</button>
+        <button class="ctrl-btn active" id="fallingToggleBtn" onclick="toggleFalling()">🌸 關閉飄落特效</button>
+      </div>
+    </div>
+
+    <header>
+      <span class="chapter-badge">國中自然（三上）理化 Ch1</span>
+      <h1>🏃 直線運動、圖形判讀與自由落體</h1>
+      <p>掌握 <span class="highlight">路徑長與位移</span>、速度與加速度方向判別，並用 <span class="highlight-green">v-t 圖形與等加速度即時模擬器</span> 一次看懂面積算位移！</p>
+    </header>
+
+    <nav>
+      <a href="#pos">1. 位置、路徑長與位移</a>
+      <a href="#graphs">2. x-t 與 v-t 圖判讀</a>
+      <a href="#vtSim">3. v-t 圖與等加速模擬器</a>
+      <a href="#freefall">4. 自由落體</a>
+      <a href="#quiz">5. 隨堂測驗 (10題)</a>
+    </nav>
+
+    
+    <section class="section-card" id="pos">
+      <h2>一、路徑長 vs. 位移、速率 vs. 速度</h2>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>物理量比較</th><th>方向性</th><th>計算定義</th><th>關鍵重點</th></tr></thead>
+          <tbody>
+            <tr><td><strong>路徑長（距離）</strong></td><td>無方向（純量）</td><td>實際走過的總軌跡長度</td><td>永遠 ≥ 0；有移動就會累積增加</td></tr>
+            <tr><td><strong>位移（Δx）</strong></td><td><strong>有方向（向量）</strong></td><td><strong>末位置 － 初位置（x₂ － x₁）</strong></td><td>只看起點與終點；回到出發點時<strong>位移 ＝ 0</strong>！</td></tr>
+            <tr><td><strong>平均速率</strong></td><td>無方向</td><td>路徑長 ÷ 經過時間</td><td>汽車儀表板指針顯示的是<strong>瞬時速率</strong></td></tr>
+            <tr><td><strong>平均速度（v）</strong></td><td><strong>有方向</strong></td><td>位移 ÷ 經過時間</td><td>僅當物體<strong>不折返直線運動</strong>時，平均速率 ＝ 平均速度量值</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="section-card" id="graphs">
+      <h2>二、x-t 圖、v-t 圖與加速度判讀心法</h2>
+      <div class="two-col">
+        <div class="mini-card">
+          <h3>📈 x-t 圖（位置－時間圖）</h3>
+          <ul>
+            <li><strong>水平線：</strong>位置不變 ➔ <strong>靜止</strong>。</li>
+            <li><strong>斜直線：</strong>斜率固定 ➔ <strong>等速度運動</strong>（斜率愈陡速度愈快；斜率為負表反方向）。</li>
+            <li><strong>折點（波峰／波谷）：</strong>代表運動<strong>折返</strong>！</li>
+          </ul>
+        </div>
+        <div class="mini-card">
+          <h3>📉 v-t 圖（速度－時間圖）</h3>
+          <ul>
+            <li><strong>水平線：</strong>速度不變 ➔ <strong>等速度運動</strong>（加速度 a ＝ 0）。</li>
+            <li><strong>斜直線：</strong>斜率固定 ➔ <strong>等加速度運動</strong>（斜率即為加速度 a）。</li>
+            <li><strong>圖形與時間軸圍成的面積：</strong><span class="highlight">即為位移！</span>（時間軸上方為正、下方為負）</li>
+          </ul>
+        </div>
+      </div>
+      <div class="key-box">
+        <strong>⚡ 速度與加速度方向口訣（會考最常考陷阱！）：</strong><br>
+        • 速度 v 與加速度 a <strong>同向</strong>（同正或同負）➔ 物體<strong>越來越快</strong>！<br>
+        • 速度 v 與加速度 a <strong>反向</strong>（一正一負）➔ 物體<strong>越來越慢</strong>（煞車減速）！<br>
+        • <strong>注意：</strong>加速度為負值「不一定」變慢（例如原本速度 -5 m/s、加速度 -2 m/s²，會向負方向越跑越快！）。
+      </div>
+    </section>
+
+    <section class="section-card" id="vtSim">
+      <h2>三、v-t 圖面積與等加速度運動互動模擬器</h2>
+      <div class="formula-box">v ＝ v₀ ＋ a t ｜ S ＝ v₀ t ＋ ½ a t² ＝ (v₀ ＋ v) × t ÷ 2</div>
+      <div class="sim-box">
+        <div class="sim-title">📊 互動模擬：調整初速度 v₀、加速度 a 與時間 t，即時繪製 v-t 圖並計算位移</div>
+        <div class="input-grid">
+          <div class="input-group"><label for="v0Range"><span>初速度 v₀</span><span id="v0Val">4 m/s</span></label><input type="range" id="v0Range" min="0" max="15" value="4" oninput="updateVtSim()"></div>
+          <div class="input-group"><label for="aRange"><span>加速度 a</span><span id="aVal">+2 m/s²</span></label><input type="range" id="aRange" min="-4" max="5" step="0.5" value="2" oninput="updateVtSim()"></div>
+          <div class="input-group"><label for="tRange"><span>經過時間 t</span><span id="tVal">6 秒</span></label><input type="range" id="tRange" min="1" max="10" value="6" oninput="updateVtSim()"></div>
+        </div>
+        <div class="sim-stage">
+          <svg id="vtSvg" viewBox="0 0 640 220" width="640" height="220" aria-label="v-t 圖互動模擬"></svg>
+          <div class="sim-status" id="vtResult"></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section-card" id="freefall">
+      <h2>四、自由落體與打點計時器</h2>
+      <ul>
+        <li><strong>自由落體：</strong>初速度 v₀ ＝ 0、只受重力作用的<strong>等加速度運動</strong>（地表重力加速度 <strong>g ≈ 9.8 m/s²</strong>，常取 10 m/s²）。</li>
+        <li><strong>伽利略落體結論：</strong>在無空氣阻力（真空）下，<strong>所有物體不論輕重皆以相同加速度同時著地</strong>！</li>
+        <li><strong>打點計時器紙帶判讀：</strong>點距均勻 ➔ 等速；點距越拉越寬 ➔ 加速；點距越來越密 ➔ 減速；相鄰等時距的點距差值固定（Δx ＝ a · Δt²）➔ 等加速度運動。</li>
+      </ul>
+    </section>
+  
+
+    <section class="section-card" id="quiz">
+      <h2>📝 隨堂互動測驗（共 10 題）</h2>
+      <p>點選選項即可立即核對答案與觀念解析，並可篩選錯題反覆複習！</p>
+      <div class="quiz-header">
+        <div class="score-pill" id="quizScore">作答進度：0 / 10 題 ｜ 答對：0 題</div>
+        <div style="display:flex; gap:8px; flex-wrap:wrap;">
+          <button class="action-btn outline" onclick="filterWrongOnly()">只看答錯題目</button>
+          <button class="action-btn outline" onclick="showAllQuiz()">顯示全部題目</button>
+          <button class="action-btn" onclick="resetQuiz()">↺ 重新測驗</button>
+        </div>
+      </div>
+      <div id="quizContainer"></div>
+    </section>
+
+    <div class="chapter-nav"><a href="sci-2b-ch6.html">⬅ 上一單元：二下 Ch6 力與壓力</a><a href="sci-3a-ch2.html">下一單元：三上 Ch2 力與運動（牛頓定律） ➡</a></div>
+
+    <footer>
+      <p>自然與資訊教學資源網 ｜ 自然三上 Ch1 直線運動（GitHub Pages 獨立網頁版）</p>
+    </footer>
+  </div>
+
+  <script>
+    (function initCommon() {
+      const container = document.getElementById('fallingContainer');
+      if (container) {
+        const items = ['🍁', '🍃', '🌸', '🌼', '🌿'];
+        for (let i = 0; i < 18; i++) {
+          const item = document.createElement('span');
+          item.className = Math.random() > 0.5 ? 'leaf' : 'flower';
+          item.innerText = items[Math.floor(Math.random() * items.length)];
+          item.style.left = Math.random() * 100 + 'vw';
+          item.style.top = Math.random() * -20 + 'px';
+          item.style.fontSize = Math.random() * 14 + 16 + 'px';
+          item.style.animationDuration = Math.random() * 6 + 7 + 's';
+          item.style.animationDelay = Math.random() * 5 + 's';
+          container.appendChild(item);
+        }
+      }
+      window.setTheme = function(theme) {
+        document.body.classList.remove('theme-yellow', 'theme-orange');
+        if (theme === 'yellow') document.body.classList.add('theme-yellow');
+        if (theme === 'orange') document.body.classList.add('theme-orange');
+        document.querySelectorAll('[data-theme]').forEach(btn => {
+          btn.classList.toggle('active', btn.dataset.theme === theme);
+        });
+        try { localStorage.setItem('sci_theme', theme); } catch (e) {}
+      };
+      window.toggleLargeText = function(force) {
+        const isLarge = typeof force === 'boolean'
+          ? document.body.classList.toggle('large-text', force)
+          : document.body.classList.toggle('large-text');
+        const btn = document.getElementById('fontToggleBtn');
+        if (btn) {
+          btn.classList.toggle('active', isLarge);
+          btn.innerText = isLarge ? '🔍 恢復標準字級' : '🔍 切換投影大字模式';
+        }
+        try { localStorage.setItem('sci_large_text', isLarge ? '1' : '0'); } catch (e) {}
+      };
+      window.toggleFalling = function(force) {
+        const isOff = typeof force === 'boolean'
+          ? document.body.classList.toggle('no-falling', force)
+          : document.body.classList.toggle('no-falling');
+        const btn = document.getElementById('fallingToggleBtn');
+        if (btn) {
+          btn.classList.toggle('active', !isOff);
+          btn.innerText = isOff ? '🌸 開啟飄落特效' : '🌸 關閉飄落特效';
+        }
+        try { localStorage.setItem('sci_no_falling', isOff ? '1' : '0'); } catch (e) {}
+      };
+      try {
+        const t = localStorage.getItem('sci_theme');
+        if (t) window.setTheme(t);
+        if (localStorage.getItem('sci_large_text') === '1') window.toggleLargeText(true);
+        if (localStorage.getItem('sci_no_falling') === '1') window.toggleFalling(true);
+      } catch (e) {}
+    })();
+
+    function initQuiz(quizData) {
+      const container = document.getElementById('quizContainer');
+      const scoreEl = document.getElementById('quizScore');
+      if (!container) return;
+      const answers = {};
+      function updateScore() {
+        const done = Object.keys(answers).length;
+        let ok = 0;
+        for (const k in answers) if (answers[k] === quizData[k].ans) ok++;
+        scoreEl.textContent = `作答進度：${done} / ${quizData.length} 題 ｜ 答對：${ok} 題`;
+      }
+      function render() {
+        container.innerHTML = '';
+        quizData.forEach((item, idx) => {
+          const div = document.createElement('div');
+          div.className = 'quiz-item';
+          div.id = `q-item-${idx}`;
+          const opts = item.options.map((o, oi) => `<button class="opt-btn" data-q="${idx}" data-o="${oi}">${o}</button>`).join('');
+          div.innerHTML = `<div class="quiz-q">${idx + 1}. ${item.q}</div><div class="quiz-options">${opts}</div><div class="quiz-feedback" id="q-fb-${idx}"></div>`;
+          container.appendChild(div);
+        });
+        container.querySelectorAll('.opt-btn').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const qi = Number(btn.dataset.q), oi = Number(btn.dataset.o);
+            if (answers[qi] !== undefined) return;
+            answers[qi] = oi;
+            const item = quizData[qi];
+            document.getElementById(`q-item-${qi}`).querySelectorAll('.opt-btn').forEach((b, i) => {
+              b.disabled = true;
+              if (i === item.ans) b.classList.add('correct');
+              else if (i === oi) b.classList.add('wrong');
+            });
+            const fb = document.getElementById(`q-fb-${qi}`);
+            const right = oi === item.ans;
+            fb.className = `quiz-feedback show ${right ? 'ok' : 'err'}`;
+            fb.innerHTML = `${right ? '✅ 答對了！' : '❌ 答錯了，正確答案為 ' + item.options[item.ans]}<br><strong>觀念解析：</strong>${item.exp}`;
+            updateScore();
+          });
+        });
+        updateScore();
+      }
+      window.filterWrongOnly = () => quizData.forEach((item, idx) => {
+        const el = document.getElementById(`q-item-${idx}`);
+        el.style.display = (answers[idx] !== undefined && answers[idx] !== item.ans) ? 'block' : 'none';
+      });
+      window.showAllQuiz = () => quizData.forEach((_, idx) => {
+        document.getElementById(`q-item-${idx}`).style.display = 'block';
+      });
+      window.resetQuiz = () => { for (const k in answers) delete answers[k]; render(); };
+      render();
+    }
+
+    const pageQuiz = [{"q": "小明繞著一圈 400 公尺的操場跑道跑完「剛好 1 圈」回到起點，費時 80 秒，則他的「平均速率」與「平均速度」分別為？", "options": ["(A) 5 m/s、5 m/s", "(B) 5 m/s、0 m/s", "(C) 0 m/s、5 m/s", "(D) 0 m/s、0 m/s"], "ans": 1, "exp": "路徑長＝400 m，平均速率＝400÷80＝5 m/s；回到起點位移＝0，故平均速度＝0÷80＝0 m/s。"}, {"q": "汽車駕駛座儀表板上的時速指針，在行駛瞬間所指示的物理量為？", "options": ["(A) 平均速度", "(B) 平均速率", "(C) 瞬時速度", "(D) 瞬時速率"], "ans": 3, "exp": "儀表板只顯示當下快慢的數值大小、沒有標示行進方向，故為「瞬時速率」。"}, {"q": "下列哪一種速率換成 m/s 後「最快」？（比較：20 m/s、54 km/h、900 m/min）", "options": ["(A) 20 m/s", "(B) 54 km/h", "(C) 900 m/min", "(D) 三者一樣快"], "ans": 0, "exp": "54 km/h ＝ 54÷3.6 ＝ 15 m/s；900 m/min ＝ 900÷60 ＝ 15 m/s；故 20 m/s 最快。"}, {"q": "在「v-t 圖（速度－時間圖）」中，圖線與時間軸之間所圍成的「面積」代表什麼物理量？", "options": ["(A) 加速度", "(B) 瞬時速度", "(C) 位移", "(D) 作用力"], "ans": 2, "exp": "v-t 圖中，斜率代表加速度，而圖線與時間軸圍成的面積則代表位移。"}, {"q": "若物體的「加速度為負值（a < 0）」，則該物體的速度大小會如何變化？", "options": ["(A) 一定變慢", "(B) 一定變快", "(C) 保持不變", "(D) 不一定，須看當時速度的方向"], "ans": 3, "exp": "若原速度為正，負加速度使其減速；若原速度本就為負，負加速度與速度同向，反而會向負方向越跑越快！"}, {"q": "一輛車由靜止開始做等加速度直線運動，加速度為 3 m/s²，經過 4 秒後的末速度與總位移各為？", "options": ["(A) 12 m/s、24 m", "(B) 12 m/s、48 m", "(C) 7 m/s、24 m", "(D) 12 m/s、12 m"], "ans": 0, "exp": "末速度 v ＝ 0 ＋ 3×4 ＝ 12 m/s；位移 S ＝ (0 ＋ 12)×4 ÷ 2 ＝ 24 m。"}, {"q": "在真空長管中，將一根羽毛與一顆鉛球從同一高度同時由靜止釋放，何者先落地？", "options": ["(A) 鉛球先落地", "(B) 羽毛先落地", "(C) 兩者同時落地", "(D) 羽毛會往上飄"], "ans": 2, "exp": "無空氣阻力時，自由落體加速度皆為 g，與物體質量無關，因此兩者同時落地。"}, {"q": "從大樓樓頂由靜止釋放一顆小石子（不計空氣阻力，取 g ＝ 10 m/s²），經過 3 秒著地，大樓高度約為？", "options": ["(A) 15 公尺", "(B) 30 公尺", "(C) 45 公尺", "(D) 90 公尺"], "ans": 2, "exp": "自由落體位移 h ＝ ½ g t² ＝ 0.5 × 10 × 3² ＝ 45 公尺。"}, {"q": "在「x-t 圖（位置－時間圖）」中，一條「水平直線」代表該物體的運動狀態為？", "options": ["(A) 等速度運動", "(B) 等加速度運動", "(C) 靜止不動", "(D) 折返運動"], "ans": 2, "exp": "x-t 圖水平直線代表隨時間經過，位置 x 始終保持不變，即物體靜止不動（注意不要和 v-t 圖搞混！）。"}, {"q": "小紅帽先向東走 30 公尺，再向北走 40 公尺抵達奶奶家，全程路徑長與位移大小各為多少？", "options": ["(A) 70 公尺、70 公尺", "(B) 70 公尺、50 公尺", "(C) 50 公尺、70 公尺", "(D) 50 公尺、50 公尺"], "ans": 1, "exp": "路徑長 ＝ 30 ＋ 40 ＝ 70 m；位移由畢氏定理求起終點直線距離 ＝ √(30² + 40²) ＝ 50 m。"}];
+    initQuiz(pageQuiz);
+
+    function updateVtSim() {
+      const v0 = Number(document.getElementById('v0Range').value);
+      const a = Number(document.getElementById('aRange').value);
+      const t = Number(document.getElementById('tRange').value);
+      document.getElementById('v0Val').textContent = v0 + ' m/s';
+      document.getElementById('aVal').textContent = (a > 0 ? '+' : '') + a + ' m/s²';
+      document.getElementById('tVal').textContent = t + ' 秒';
+
+      const vEnd = v0 + a * t;
+      const disp = (v0 + vEnd) * t / 2;
+      const avgV = disp / t;
+
+      // Draw SVG v-t graph
+      const svg = document.getElementById('vtSvg');
+      const ox = 65, oy = 135, maxT = 10, scaleX = 52;
+      const maxVAbs = Math.max(16, Math.abs(v0), Math.abs(vEnd), 20);
+      const scaleY = 95 / maxVAbs;
+
+      const x0 = ox, y0 = oy - v0 * scaleY;
+      const x1 = ox + t * scaleX, y1 = oy - vEnd * scaleY;
+
+      let polyHtml = '';
+      if ((v0 >= 0 && vEnd >= 0) || (v0 <= 0 && vEnd <= 0)) {
+        const fill = (v0 + vEnd) >= 0 ? 'rgba(232,106,138,0.28)' : 'rgba(37,99,235,0.25)';
+        polyHtml = `<polygon points="${x0},${oy} ${x0},${y0.toFixed(1)} ${x1},${y1.toFixed(1)} ${x1},${oy}" fill="${fill}"></polygon>`;
+      } else {
+        const tZero = -v0 / a;
+        const xz = ox + tZero * scaleX;
+        polyHtml = `<polygon points="${x0},${oy} ${x0},${y0.toFixed(1)} ${xz.toFixed(1)},${oy}" fill="rgba(232,106,138,0.28)"></polygon>`
+                 + `<polygon points="${xz.toFixed(1)},${oy} ${x1},${y1.toFixed(1)} ${x1},${oy}" fill="rgba(37,99,235,0.25)"></polygon>`
+                 + `<circle cx="${xz.toFixed(1)}" cy="${oy}" r="5" fill="#dc2626"></circle>`
+                 + `<text x="${xz.toFixed(1)}" y="${oy - 10}" text-anchor="middle" font-size="12" font-weight="bold" fill="#dc2626">折返 t=${tZero.toFixed(1)}s</text>`;
+      }
+
+      svg.innerHTML = `
+        <line x1="${ox}" y1="18" x2="${ox}" y2="205" stroke="#475569" stroke-width="2.5"></line>
+        <line x1="40" y1="${oy}" x2="610" y2="${oy}" stroke="#475569" stroke-width="2.5"></line>
+        <text x="${ox - 10}" y="22" text-anchor="end" font-size="13" font-weight="bold" fill="#475569">v (m/s)</text>
+        <text x="615" y="${oy + 5}" font-size="13" font-weight="bold" fill="#475569">t (s)</text>
+        ${polyHtml}
+        <line x1="${x0}" y1="${y0.toFixed(1)}" x2="${x1}" y2="${y1.toFixed(1)}" stroke="#e86a8a" stroke-width="4"></line>
+        <circle cx="${x0}" cy="${y0.toFixed(1)}" r="5" fill="#d65c7a"></circle>
+        <circle cx="${x1}" cy="${y1.toFixed(1)}" r="5" fill="#d65c7a"></circle>
+        <text x="${x0 - 8}" y="${y0.toFixed(1)}" text-anchor="end" font-size="13" font-weight="bold" fill="#be185d">v₀=${v0}</text>
+        <text x="${x1 + 8}" y="${y1.toFixed(1)}" font-size="13" font-weight="bold" fill="#be185d">v=${vEnd.toFixed(1)}</text>
+        <text x="${x1}" y="${oy + 18}" text-anchor="middle" font-size="13" font-weight="bold" fill="#334155">t=${t}s</text>
+      `;
+
+      let motionDesc = a === 0 ? '等速度運動（斜率為 0）' : (v0 * a >= 0 ? '正向加速運動' : (vEnd < 0 ? '先減速至 0 後<strong>折返反向加速</strong>！' : '減速運動（v 與 a 反向）'));
+      document.getElementById('vtResult').innerHTML =
+        `🏃 <strong>運動類型：</strong>${motionDesc}<br>`
+        + `• <strong>末速度 v</strong> ＝ ${v0} ＋ (${a}) × ${t} ＝ <strong>${vEnd.toFixed(1)} m/s</strong><br>`
+        + `• <strong>總位移 S（v-t 圖面積）</strong>＝ (${v0} ＋ ${vEnd.toFixed(1)}) × ${t} ÷ 2 ＝ <span class="highlight">${disp.toFixed(1)} 公尺</span> ｜ 平均速度：<strong>${avgV.toFixed(1)} m/s</strong>`;
+    }
+    updateVtSim();
+  
+  </script>
+</body>
+</html>

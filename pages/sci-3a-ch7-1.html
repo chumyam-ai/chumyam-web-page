@@ -1,0 +1,602 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>自然三上 7-1 宇宙與太陽系｜自然與資訊教學資源網</title>
+  <style>
+    :root {
+      --bg-top: #ffe4ec;
+      --bg-bottom: #ffffff;
+      --text-main: #4a2a35;
+      --text-muted: #7a4b5c;
+      --primary: #e86a8a;
+      --secondary: #d65c7a;
+      --card-bg: rgba(255, 255, 255, 0.95);
+      --card-border: #f7c6d4;
+      --soft-bg: #fff9fb;
+      --highlight-yellow: #fef08a;
+      --highlight-green: #bbf7d0;
+      --pos-color: #ef4444;
+      --neg-color: #2563eb;
+      --ok-color: #15803d;
+      --ok-bg: #dcfce7;
+      --err-color: #b91c1c;
+      --err-bg: #fee2e2;
+      --radius-lg: 20px;
+      --radius-md: 14px;
+    }
+    body.theme-yellow {
+      --bg-top: #fff9db;
+      --text-main: #5c4a1d;
+      --text-muted: #7d6731;
+      --primary: #c9a227;
+      --secondary: #a88b1f;
+      --card-border: #f0df9c;
+      --soft-bg: #fffdf2;
+    }
+    body.theme-orange {
+      --bg-top: #fff0e0;
+      --text-main: #5a3520;
+      --text-muted: #825338;
+      --primary: #f28c38;
+      --secondary: #d8732f;
+      --card-border: #f5cba7;
+      --soft-bg: #fff9f2;
+    }
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      font-family: "Microsoft JhengHei", "Noto Sans TC", sans-serif;
+      background: linear-gradient(180deg, var(--bg-top) 0%, var(--bg-bottom) 100%);
+      color: var(--text-main);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: flex-start;
+      padding: 20px 20px 100px 20px;
+      overflow-y: auto;
+      position: relative;
+      transition: background 0.3s ease, color 0.3s ease;
+    }
+    .falling-container {
+      position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+      pointer-events: none; z-index: 0; overflow: hidden;
+    }
+    body.no-falling .falling-container { display: none; }
+    .leaf, .flower { position: absolute; display: inline-block; animation: fall linear infinite; }
+    @keyframes fall {
+      0% { transform: translateY(-20px) translateX(0) rotate(0deg); opacity: 0.72; }
+      100% { transform: translateY(105vh) translateX(70px) rotate(360deg); opacity: 0.32; }
+    }
+    .container { width: 100%; max-width: 1120px; z-index: 1; }
+    .top-controls {
+      display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center;
+      gap: 10px; background: var(--card-bg); border: 1px solid var(--card-border);
+      border-radius: 16px; padding: 10px 18px; margin-bottom: 14px;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+    }
+    .control-group { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; font-size: 0.95rem; font-weight: bold; }
+    .home-link {
+      display: inline-flex; align-items: center; gap: 6px; text-decoration: none;
+      background: var(--primary); color: #ffffff; padding: 7px 14px; border-radius: 999px;
+      font-size: 0.92rem; font-weight: bold; transition: background 0.2s;
+    }
+    .home-link:hover { background: var(--secondary); }
+    .sub-tabs {
+      display: flex; flex-wrap: wrap; justify-content: center; gap: 8px;
+      margin-bottom: 18px;
+    }
+    .sub-tab {
+      text-decoration: none; padding: 8px 16px; border-radius: 999px;
+      font-weight: bold; font-size: 0.95rem; border: 2px solid var(--primary);
+      background: rgba(255,255,255,0.9); color: var(--secondary); transition: all 0.2s;
+    }
+    .sub-tab:hover, .sub-tab.current { background: var(--primary); color: #ffffff; }
+    .ctrl-btn {
+      border: 1px solid var(--card-border); background: #fff; color: var(--text-main);
+      padding: 5px 12px; border-radius: 999px; cursor: pointer; font-size: 0.9rem;
+      font-weight: bold; font-family: inherit; transition: all 0.2s;
+    }
+    .ctrl-btn:hover, .ctrl-btn.active { background: var(--primary); color: #fff; border-color: var(--primary); }
+    header {
+      text-align: center; padding: 32px 24px 26px; background: var(--card-bg);
+      border: 1px solid var(--card-border); border-radius: var(--radius-lg);
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.06); margin-bottom: 22px;
+    }
+    .chapter-badge, .badge {
+      display: inline-block; background: var(--bg-top); color: var(--secondary);
+      font-weight: bold; padding: 4px 14px; border-radius: 999px; font-size: 0.88rem;
+      margin-bottom: 10px; width: fit-content;
+    }
+    h1 { color: var(--primary); margin: 0 0 10px; font-size: clamp(1.75rem, 3.2vw, 2.4rem); }
+    header p { font-size: clamp(1.02rem, 1.8vw, 1.18rem); margin: 0 auto; max-width: 820px; line-height: 1.75; }
+    nav {
+      display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; margin-bottom: 26px;
+      position: sticky; top: 10px; z-index: 10; padding: 8px 12px;
+      background: rgba(255, 255, 255, 0.88); backdrop-filter: blur(8px);
+      border-radius: 999px; border: 1px solid var(--card-border);
+      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.05);
+    }
+    nav a {
+      text-decoration: none; background: #ffffff; color: var(--secondary);
+      border: 2px solid var(--primary); padding: 7px 16px; border-radius: 999px;
+      font-weight: bold; font-size: 0.96rem; transition: all 0.2s ease;
+    }
+    nav a:hover { background: var(--primary); color: #ffffff; }
+    .section-card {
+      background: var(--card-bg); border: 1px solid var(--card-border);
+      border-radius: var(--radius-lg); padding: 26px 28px; margin-bottom: 26px;
+      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.05); scroll-margin-top: 84px;
+    }
+    h2 {
+      color: var(--secondary); margin: 0 0 14px; border-left: 6px solid var(--primary);
+      padding-left: 12px; font-size: clamp(1.3rem, 2.2vw, 1.65rem);
+    }
+    h3 { color: var(--secondary); margin: 16px 0 8px; font-size: 1.2rem; }
+    p, li { font-size: 1.05rem; line-height: 1.8; }
+    ul, ol { padding-left: 22px; margin: 8px 0 14px; }
+    .highlight { background-color: var(--highlight-yellow); padding: 2px 7px; border-radius: 6px; font-weight: bold; }
+    .highlight-green { background-color: var(--highlight-green); padding: 2px 7px; border-radius: 6px; font-weight: bold; }
+    .pos-text { color: var(--pos-color); font-weight: bold; }
+    .neg-text { color: var(--neg-color); font-weight: bold; }
+    .arrow-anim { display: inline-block; color: #10b981; animation: pushArrow 1.5s infinite ease-in-out; font-weight: bold; }
+    @keyframes pushArrow {
+      0% { transform: translateX(0); opacity: 0.5; }
+      50% { transform: translateX(6px); opacity: 1; }
+      100% { transform: translateX(0); opacity: 0.5; }
+    }
+    .key-box {
+      background: var(--soft-bg); border: 1px solid var(--card-border);
+      border-left: 5px solid var(--primary); border-radius: var(--radius-md);
+      padding: 16px 20px; margin: 14px 0;
+    }
+    .formula-box {
+      text-align: center; background: var(--soft-bg); border: 2px solid var(--card-border);
+      border-radius: 14px; padding: 16px 18px; margin: 14px 0;
+      font-size: 1.25rem; font-weight: bold; color: var(--secondary);
+    }
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 16px; margin: 14px 0; }
+    .two-col { display: grid; grid-template-columns: repeat(auto-fit, minmax(290px, 1fr)); gap: 16px; margin: 14px 0; }
+    .mini-card, .topic-card {
+      background: #ffffff; border: 1px solid var(--card-border); border-radius: var(--radius-md); padding: 18px 20px;
+    }
+    .topic-card { display: flex; flex-direction: column; justify-content: space-between; transition: transform 0.2s, box-shadow 0.2s; }
+    .topic-card:hover { transform: translateY(-3px); box-shadow: 0 8px 18px rgba(0, 0, 0, 0.08); }
+    .card-link { display: inline-flex; align-items: center; gap: 6px; text-decoration: none; color: var(--primary); font-weight: bold; margin-top: 8px; }
+    .table-wrap { width: 100%; overflow-x: auto; margin: 16px 0; border-radius: var(--radius-md); border: 1px solid var(--card-border); }
+    table { width: 100%; border-collapse: collapse; min-width: 540px; background: #ffffff; }
+    th, td { padding: 12px 14px; border-bottom: 1px solid var(--card-border); text-align: left; font-size: 1rem; line-height: 1.65; }
+    th { background: var(--bg-top); color: var(--secondary); font-weight: bold; }
+    tr:last-child td { border-bottom: none; }
+    .sim-box { background: #ffffff; border: 2px dashed var(--primary); border-radius: var(--radius-md); padding: 20px; margin-top: 18px; }
+    .sim-title { font-weight: bold; color: var(--primary); font-size: 1.12rem; margin: 0 0 12px; display: flex; align-items: center; gap: 8px; }
+    .sim-controls { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 14px; align-items: center; }
+    .input-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px; margin-bottom: 14px; }
+    .input-group { background: var(--soft-bg); border: 1px solid var(--card-border); border-radius: 12px; padding: 10px 14px; }
+    .input-group label { display: flex; justify-content: space-between; font-weight: bold; font-size: 0.94rem; margin-bottom: 6px; color: var(--secondary); }
+    .input-group input, .input-group select {
+      width: 100%; padding: 8px 10px; border-radius: 8px; border: 1.5px solid var(--card-border);
+      font-size: 1rem; font-family: inherit; color: var(--text-main); background: #fff;
+    }
+    .input-group input[type="range"] { padding: 0; border: none; accent-color: var(--primary); }
+    .sim-stage { background: #fafafa; border: 1px solid #e5e7eb; border-radius: 12px; padding: 16px; text-align: center; }
+    .sim-stage svg { max-width: 100%; height: auto; }
+    .sim-result, .sim-status {
+      margin-top: 12px; padding: 14px 16px; border-radius: 12px; background: var(--soft-bg);
+      border: 1px solid var(--card-border); font-size: 1.02rem; line-height: 1.7; text-align: left;
+    }
+    .action-btn {
+      background: var(--primary); color: #ffffff; border: none; padding: 9px 18px; border-radius: 10px;
+      font-size: 0.98rem; font-weight: bold; cursor: pointer; font-family: inherit; transition: background 0.2s, transform 0.1s;
+    }
+    .action-btn:hover { background: var(--secondary); }
+    .action-btn:active { transform: scale(0.98); }
+    .action-btn.outline { background: #ffffff; color: var(--secondary); border: 2px solid var(--primary); }
+    .action-btn.outline:hover, .action-btn.outline.active { background: var(--primary); color: #ffffff; }
+    .quiz-header {
+      display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px;
+      background: var(--soft-bg); border: 1px solid var(--card-border); border-radius: 14px;
+      padding: 14px 18px; margin-bottom: 18px;
+    }
+    .score-pill { font-size: 1.08rem; font-weight: bold; color: var(--secondary); }
+    .quiz-item { background: #ffffff; border: 1px solid var(--card-border); border-radius: 14px; padding: 18px 20px; margin-bottom: 14px; }
+    .quiz-q { font-weight: bold; margin: 0 0 12px; font-size: 1.08rem; line-height: 1.65; }
+    .quiz-options { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 10px; }
+    .opt-btn {
+      text-align: left; padding: 11px 14px; border-radius: 10px; border: 1.5px solid var(--card-border);
+      background: #ffffff; color: var(--text-main); font-size: 1rem; cursor: pointer;
+      font-family: inherit; transition: all 0.18s;
+    }
+    .opt-btn:hover:not(:disabled) { border-color: var(--primary); background: var(--soft-bg); }
+    .opt-btn.correct { background: var(--ok-bg); border-color: var(--ok-color); color: var(--ok-color); font-weight: bold; }
+    .opt-btn.wrong { background: var(--err-bg); border-color: var(--err-color); color: var(--err-color); font-weight: bold; }
+    .quiz-feedback { margin-top: 10px; padding: 10px 14px; border-radius: 10px; font-size: 0.96rem; line-height: 1.6; display: none; }
+    .quiz-feedback.show { display: block; }
+    .quiz-feedback.ok { background: var(--ok-bg); color: var(--ok-color); }
+    .quiz-feedback.err { background: var(--err-bg); color: var(--err-color); }
+    .chapter-nav { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 12px; margin: 12px 0 20px; }
+    .chapter-nav a {
+      text-decoration: none; background: var(--card-bg); color: var(--secondary);
+      border: 2px solid var(--primary); padding: 10px 18px; border-radius: 12px; font-weight: bold; transition: all 0.2s;
+    }
+    .chapter-nav a:hover { background: var(--primary); color: #fff; }
+    .bar-track { background: #e5e7eb; height: 22px; border-radius: 999px; overflow: hidden; margin-top: 4px; display:flex; }
+    body.large-text p, body.large-text li, body.large-text .sim-result, body.large-text .sim-status,
+    body.large-text .quiz-q, body.large-text .opt-btn, body.large-text .quiz-feedback { font-size: 1.38rem; line-height: 1.75; }
+    body.large-text th, body.large-text td { font-size: 1.28rem; }
+    body.large-text h2 { font-size: 1.85rem; }
+    body.large-text h3 { font-size: 1.48rem; }
+    footer { text-align: center; color: var(--text-muted); font-size: 0.95rem; margin-top: 16px; }
+    @media (max-width: 640px) {
+      nav { position: static; border-radius: 16px; }
+      .section-card { padding: 20px 16px; }
+    }
+</style>
+</head>
+<body>
+  <div class="falling-container" id="fallingContainer"></div>
+  <div class="container">
+    <div class="top-controls">
+      <div class="control-group"><a class="home-link" href="../index.html">⬅ 返回首頁</a></div>
+      <div class="control-group">
+        <span>🎨 主題：</span>
+        <button class="ctrl-btn active" data-theme="pink" onclick="setTheme('pink')">粉紅</button>
+        <button class="ctrl-btn" data-theme="yellow" onclick="setTheme('yellow')">淡黃</button>
+        <button class="ctrl-btn" data-theme="orange" onclick="setTheme('orange')">淡橘</button>
+      </div>
+      <div class="control-group">
+        <button class="ctrl-btn" id="fontToggleBtn" onclick="toggleLargeText()">🔍 切換投影大字模式</button>
+        <button class="ctrl-btn active" id="fallingToggleBtn" onclick="toggleFalling()">🌸 關閉飄落特效</button>
+      </div>
+    </div>
+
+    <div class="sub-tabs"><a class="sub-tab" href="sci-3a-ch7.html">🌌 Ch7 總導覽</a><a class="sub-tab current" href="sci-3a-ch7-1.html">🪐 7-1 宇宙與太陽系</a><a class="sub-tab" href="sci-3a-ch7-2.html">☀️ 7-2 晝夜與四季</a><a class="sub-tab" href="sci-3a-ch7-3.html">🌙 7-3 日地月的相對運動</a></div>
+
+    <header>
+      <span class="chapter-badge">國中自然（三上）第 7 章・7-1</span>
+      <h1>🪐 7-1 宇宙與太陽系</h1>
+      <p>認識 <span class="highlight">宇宙尺度與天文單位／光年</span>、用 <span class="highlight-green">八大行星 SVG 互動探索器</span> 比較類地與類木行星，並延伸探索黑洞與系外行星！</p>
+    </header>
+
+    <nav><a href="#scale">1. 宇宙尺度與單位</a>
+      <a href="#planets">2. 八大行星互動探索器</a>
+      <a href="#smallbody">3. 太陽與小天體</a>
+      <a href="#deep">4. 探索黑洞與適居帶</a>
+      <a href="#quiz">5. 隨堂測驗 (10題)</a></nav>
+
+    
+    <section class="section-card" id="scale">
+      <h2>一、宇宙的結構層次與天文距離單位</h2>
+      <div class="key-box">
+        <strong>🌌 宇宙尺度由小到大（必背順序）：</strong><br>
+        <strong>月球</strong> &lt; <strong>地球</strong> &lt; <strong>地月系</strong> &lt; <strong>太陽系</strong> &lt; <strong>銀河系</strong>（直徑約 10 萬光年，含數千億顆恆星）&lt; <strong>宇宙</strong>（包含數千億個星系）。<br>
+        • 太陽系位於銀河系的一條旋臂上（距離銀河中心約 2.6 萬光年），並不是銀河系的中心！
+      </div>
+
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>天文距離單位</th><th>定義與數值</th><th>適用測量範圍</th></tr></thead>
+          <tbody>
+            <tr><td><strong>天文單位（AU）</strong></td><td>地球到太陽的<strong>平均距離</strong>（約 <strong>1.5 × 10<sup>8</sup> 公里</strong>；光走 1 AU 約需 <strong>8 分 20 秒</strong>）</td><td>太陽系內部（如地球 1 AU、木星 5.2 AU、海王星 30 AU）</td></tr>
+            <tr><td><strong>光年（ly）</strong></td><td>光在真空中行進一年所走的<span class="highlight">距離</span>（光速每秒 30 萬公里，1 光年 ≈ <strong>9.46 × 10<sup>12</sup> 公里</strong> ≈ 63,240 AU）</td><td>恆星與星系之間（如太陽以外最近恆星比鄰星約 4.2 光年、仙女座星系約 250 萬光年）</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="sim-box">
+        <div class="sim-title">📏 互動模擬 1：天文距離與「光旅行時間」換算器</div>
+        <div class="input-grid">
+          <div class="input-group">
+            <label for="astroTarget">選擇常見天文目標</label>
+            <select id="astroTarget" onchange="calcAstroDist()">
+              <option value="moon">地球 ➔ 月球（約 38 萬公里）</option>
+              <option value="sun" selected>太陽 ➔ 地球（1 AU）</option>
+              <option value="mars">太陽 ➔ 火星（1.52 AU）</option>
+              <option value="jupiter">太陽 ➔ 木星（5.2 AU）</option>
+              <option value="neptune">太陽 ➔ 海王星（30 AU）</option>
+              <option value="proxima">太陽 ➔ 比鄰星（4.2 光年）</option>
+              <option value="sirius">地球 ➔ 天狼星（8.6 光年）</option>
+              <option value="andromeda">銀河系 ➔ 仙女座星系（250 萬光年）</option>
+            </select>
+          </div>
+        </div>
+        <div class="sim-result" id="astroResult"></div>
+      </div>
+    </section>
+
+    <section class="section-card" id="planets">
+      <h2>二、太陽系八大行星：類地行星 vs. 類木行星</h2>
+      <p>太陽系八大行星由內而外依序為：<span class="highlight">水星、金星、地球、火星</span>（類地行星）｜小行星帶｜<span class="highlight-green">木星、土星、天王星、海王星</span>（類木行星）。</p>
+
+      <div class="sim-box">
+        <div class="sim-title">🪐 互動模擬 2：點選八大行星，即時查看分類、距離、大氣與必考特色</div>
+        <div class="sim-controls" id="planetBtns">
+          <button class="action-btn outline" onclick="showPlanet('mercury', this)">水星</button>
+          <button class="action-btn outline" onclick="showPlanet('venus', this)">金星</button>
+          <button class="action-btn outline active" onclick="showPlanet('earth', this)">🌍 地球</button>
+          <button class="action-btn outline" onclick="showPlanet('mars', this)">火星</button>
+          <button class="action-btn outline" onclick="showPlanet('jupiter', this)">木星</button>
+          <button class="action-btn outline" onclick="showPlanet('saturn', this)">🪐 土星</button>
+          <button class="action-btn outline" onclick="showPlanet('uranus', this)">天王星</button>
+          <button class="action-btn outline" onclick="showPlanet('neptune', this)">海王星</button>
+        </div>
+        <div class="sim-stage">
+          <svg id="solarSvg" viewBox="0 0 660 175" width="660" height="175" aria-label="太陽系八大行星示意圖"></svg>
+          <div class="sim-status" id="planetInfo"></div>
+        </div>
+      </div>
+
+      <div class="table-wrap" style="margin-top:18px;">
+        <table>
+          <thead><tr><th>比較項目</th><th>類地行星（水、金、地、火）</th><th>類木行星（木、土、天、海）</th></tr></thead>
+          <tbody>
+            <tr><td><strong>主要成分</strong></td><td>岩石與金屬（具<strong>固態表面</strong>）</td><td>氫、氦氣體與冰質（無固態表面）</td></tr>
+            <tr><td><strong>體積與質量</strong></td><td>較小</td><td>龐大（木星體積與質量皆居第一）</td></tr>
+            <tr><td><strong>平均密度</strong></td><td><span class="highlight">較大</span>（約 3.9 ～ 5.5 g/cm³）</td><td><span class="highlight-green">較小</span>（約 0.7 ～ 1.6 g/cm³；土星密度比水還小！）</td></tr>
+            <tr><td><strong>衛星數量與行星環</strong></td><td>衛星少（0～2 顆）、<strong>無行星環</strong></td><td>衛星眾多、<strong>四顆皆有行星環</strong>（土星最明顯）</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="section-card" id="smallbody">
+      <h2>三、太陽、矮行星、小行星、彗星與流星</h2>
+      <div class="grid">
+        <div class="mini-card">
+          <h3>☀️ 太陽（恆星）</h3>
+          <p>占太陽系總質量 <strong>99.8%</strong> 以上！內部透過<strong>氫核融合反應</strong>釋放龐大光和熱（本身會發光發熱）。</p>
+        </div>
+        <div class="mini-card">
+          <h3>🪨 小行星帶 &amp; 矮行星</h3>
+          <p>小行星多分布於<strong>火星與木星之間</strong>；冥王星因未能清除軌道鄰近小天體，於 2006 年改歸類為<strong>矮行星</strong>。</p>
+        </div>
+        <div class="mini-card">
+          <h3>☄️ 彗星（髒雪球）</h3>
+          <p>由冰與塵埃組成，繞日軌道呈極扁橢圓；靠近太陽受熱昇華與太陽風吹拂產生彗尾，<strong>彗尾永遠背向太陽</strong>！</p>
+        </div>
+        <div class="mini-card">
+          <h3>🌠 流星 vs. 隕石</h3>
+          <p>太空碎屑闖入地球大氣摩擦燃燒發光稱為<strong>流星</strong>；未燒盡而掉落到地表的殘骸稱為<strong>隕石</strong>。</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="section-card" id="deep">
+      <h2>四、🚀 延伸探索：黑洞、系外行星與適居帶</h2>
+      <div class="two-col">
+        <div class="mini-card">
+          <h3>🕳️ 宇宙的超級怪獸——黑洞</h3>
+          <ul>
+            <li>黑洞不是真的「洞」，而是密度極大、質量極高的天體，其<strong>萬有引力</strong>強大到連每秒 30 萬公里的<strong>光</strong>都無法逃脫。</li>
+            <li><strong>事件視界：</strong>黑洞的邊界，任何物質越過此界線便再也無法回頭。</li>
+            <li><strong>麵條化效應：</strong>掉入黑洞時，因萬有引力與距離平方成反比，腳底承受的引力遠大於頭部，物體會被拉得像義大利麵般細長！</li>
+            <li><strong>如何發現黑洞：</strong>觀察黑洞周圍恆星異常高速繞行軌道，或物質被吸入時摩擦發出的強烈 X 射線。</li>
+          </ul>
+        </div>
+        <div class="mini-card">
+          <h3>🌍 奇特系外行星與「適居帶」</h3>
+          <ul>
+            <li><strong>適居帶（Goldilocks Zone）：</strong>距離恆星「不遠不近、溫度剛剛好」的區域，使行星表面能存在<strong>液態水</strong>（生命三要素：陽光、空氣、水）。</li>
+            <li><strong>巨蟹座 55e：</strong>富含碳元素、表面可能覆蓋厚層鑽石，高溫達 2000°C。</li>
+            <li><strong>HD 189733b（恐怖藍星）：</strong>大氣狂風夾帶橫飛的融化玻璃雨。</li>
+            <li><strong>J1407b（星環之王）：</strong>擁有比土星大 200 倍的超級行星環。</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+  
+    
+    <section class="section-card" id="quiz">
+      <h2>📝 隨堂互動測驗（共 10 題）</h2>
+      <p>點選選項即可立即核對解答與觀念解析，支援只看錯題與重新測驗！</p>
+      <div class="quiz-header">
+        <div class="score-pill" id="quizScore">作答進度：0 / 10 題 ｜ 答對：0 題</div>
+        <div style="display:flex; gap:8px; flex-wrap:wrap;">
+          <button class="action-btn outline" onclick="filterWrongOnly()">只看答錯題目</button>
+          <button class="action-btn outline" onclick="showAllQuiz()">顯示全部題目</button>
+          <button class="action-btn" onclick="resetQuiz()">↺ 重新測驗</button>
+        </div>
+      </div>
+      <div id="quizContainer"></div>
+    </section>
+    <div class="chapter-nav"><a href="sci-3a-ch7.html">⬅ 上一節：Ch7 總導覽</a><a href="sci-3a-ch7-2.html">下一節：7-2 晝夜與四季 ➡</a></div>
+
+    <footer>
+      <p>自然與資訊教學資源網 ｜ 自然三上 7-1 宇宙與太陽系（GitHub Pages 獨立網頁版）</p>
+    </footer>
+  </div>
+
+  <script>
+    (function initCommon() {
+      const container = document.getElementById('fallingContainer');
+      if (container) {
+        const items = ['🍁', '🍃', '🌸', '🌼', '🌿'];
+        for (let i = 0; i < 18; i++) {
+          const item = document.createElement('span');
+          item.className = Math.random() > 0.5 ? 'leaf' : 'flower';
+          item.innerText = items[Math.floor(Math.random() * items.length)];
+          item.style.left = Math.random() * 100 + 'vw';
+          item.style.top = Math.random() * -20 + 'px';
+          item.style.fontSize = Math.random() * 14 + 16 + 'px';
+          item.style.animationDuration = Math.random() * 6 + 7 + 's';
+          item.style.animationDelay = Math.random() * 5 + 's';
+          container.appendChild(item);
+        }
+      }
+      window.setTheme = function(theme) {
+        document.body.classList.remove('theme-yellow', 'theme-orange');
+        if (theme === 'yellow') document.body.classList.add('theme-yellow');
+        if (theme === 'orange') document.body.classList.add('theme-orange');
+        document.querySelectorAll('[data-theme]').forEach(btn => {
+          btn.classList.toggle('active', btn.dataset.theme === theme);
+        });
+        try { localStorage.setItem('sci_theme', theme); } catch (e) {}
+      };
+      window.toggleLargeText = function(force) {
+        const isLarge = typeof force === 'boolean'
+          ? document.body.classList.toggle('large-text', force)
+          : document.body.classList.toggle('large-text');
+        const btn = document.getElementById('fontToggleBtn');
+        if (btn) {
+          btn.classList.toggle('active', isLarge);
+          btn.innerText = isLarge ? '🔍 恢復標準字級' : '🔍 切換投影大字模式';
+        }
+        try { localStorage.setItem('sci_large_text', isLarge ? '1' : '0'); } catch (e) {}
+      };
+      window.toggleFalling = function(force) {
+        const isOff = typeof force === 'boolean'
+          ? document.body.classList.toggle('no-falling', force)
+          : document.body.classList.toggle('no-falling');
+        const btn = document.getElementById('fallingToggleBtn');
+        if (btn) {
+          btn.classList.toggle('active', !isOff);
+          btn.innerText = isOff ? '🌸 開啟飄落特效' : '🌸 關閉飄落特效';
+        }
+        try { localStorage.setItem('sci_no_falling', isOff ? '1' : '0'); } catch (e) {}
+      };
+      try {
+        const t = localStorage.getItem('sci_theme');
+        if (t) window.setTheme(t);
+        if (localStorage.getItem('sci_large_text') === '1') window.toggleLargeText(true);
+        if (localStorage.getItem('sci_no_falling') === '1') window.toggleFalling(true);
+      } catch (e) {}
+    })();
+
+    function initQuiz(quizData) {
+      const container = document.getElementById('quizContainer');
+      const scoreEl = document.getElementById('quizScore');
+      if (!container) return;
+      const answers = {};
+      function updateScore() {
+        const done = Object.keys(answers).length;
+        let ok = 0;
+        for (const k in answers) if (answers[k] === quizData[k].ans) ok++;
+        scoreEl.textContent = `作答進度：${done} / ${quizData.length} 題 ｜ 答對：${ok} 題`;
+      }
+      function render() {
+        container.innerHTML = '';
+        quizData.forEach((item, idx) => {
+          const div = document.createElement('div');
+          div.className = 'quiz-item';
+          div.id = `q-item-${idx}`;
+          const opts = item.options.map((o, oi) => `<button class="opt-btn" data-q="${idx}" data-o="${oi}">${o}</button>`).join('');
+          div.innerHTML = `<div class="quiz-q">${idx + 1}. ${item.q}</div><div class="quiz-options">${opts}</div><div class="quiz-feedback" id="q-fb-${idx}"></div>`;
+          container.appendChild(div);
+        });
+        container.querySelectorAll('.opt-btn').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const qi = Number(btn.dataset.q), oi = Number(btn.dataset.o);
+            if (answers[qi] !== undefined) return;
+            answers[qi] = oi;
+            const item = quizData[qi];
+            document.getElementById(`q-item-${qi}`).querySelectorAll('.opt-btn').forEach((b, i) => {
+              b.disabled = true;
+              if (i === item.ans) b.classList.add('correct');
+              else if (i === oi) b.classList.add('wrong');
+            });
+            const fb = document.getElementById(`q-fb-${qi}`);
+            const right = oi === item.ans;
+            fb.className = `quiz-feedback show ${right ? 'ok' : 'err'}`;
+            fb.innerHTML = `${right ? '✅ 答對了！' : '❌ 答錯了，正確答案為 ' + item.options[item.ans]}<br><strong>觀念解析：</strong>${item.exp}`;
+            updateScore();
+          });
+        });
+        updateScore();
+      }
+      window.filterWrongOnly = () => quizData.forEach((item, idx) => {
+        const el = document.getElementById(`q-item-${idx}`);
+        el.style.display = (answers[idx] !== undefined && answers[idx] !== item.ans) ? 'block' : 'none';
+      });
+      window.showAllQuiz = () => quizData.forEach((_, idx) => {
+        document.getElementById(`q-item-${idx}`).style.display = 'block';
+      });
+      window.resetQuiz = () => { for (const k in answers) delete answers[k]; render(); };
+      render();
+    }
+
+    const pageQuiz = [{"q": "將下列天文結構依照尺度「由小到大」正確排列：甲、太陽系；乙、銀河系；丙、地月系；丁、宇宙", "options": ["(A) 丙 < 甲 < 乙 < 丁", "(B) 甲 < 丙 < 乙 < 丁", "(C) 丙 < 乙 < 甲 < 丁", "(D) 丁 < 乙 < 甲 < 丙"], "ans": 0, "exp": "尺度由小到大為：地月系（丙）< 太陽系（甲）< 銀河系（乙）< 宇宙（丁）。"}, {"q": "天文學上「1 光年」與「1 天文單位（AU）」分別代表什麼物理量？", "options": ["(A) 1 光年是時間，1 AU 是距離", "(B) 兩者皆為「距離」單位，且 1 光年遠大於 1 AU", "(C) 兩者皆為「時間」單位", "(D) 1 AU 大於 1 光年"], "ans": 1, "exp": "光年（光走一年距離）與 AU（日地平均距離）皆為距離單位，且 1 光年約等於 63,240 AU。"}, {"q": "已知織女星距離地球約 25 光年，若我們今晚在夜空看見織女星的星光，這道星光是何時發出的？", "options": ["(A) 今晚剛發出", "(B) 25 分鐘前", "(C) 25 年前", "(D) 2500 年前"], "ans": 2, "exp": "星光以光速走完 25 光年距離需要 25 年，因此我們看到的是織女星 25 年前的模樣。"}, {"q": "太陽系八大行星中，「小行星帶」主要分布在哪兩顆行星的軌道之間？", "options": ["(A) 水星與金星之間", "(B) 地球與火星之間", "(C) 火星與木星之間", "(D) 土星與天王星之間"], "ans": 2, "exp": "小行星帶位於最外側的類地行星「火星」與最內側的類木行星「木星」之間。"}, {"q": "比較「類地行星」與「類木行星」的物理性質，下列敘述何者正確？", "options": ["(A) 類地行星體積較大、密度較小", "(B) 類地行星多由岩石金屬構成、平均密度較大、無行星環", "(C) 類木行星皆沒有衛星", "(D) 只有土星具有行星環，木星與海王星沒有"], "ans": 1, "exp": "類地行星（水金地火）固態岩石構成、密度大無光環；類木行星（木土天海）氣態體積大密度小，四顆皆有光環。"}, {"q": "八大行星中，因為擁有極濃厚的二氧化碳大氣造成劇烈溫室效應，使表面溫度高達 460°C（全太陽系最熱行星）的是？", "options": ["(A) 水星", "(B) 金星", "(C) 火星", "(D) 木星"], "ans": 1, "exp": "水星雖離太陽最近但幾乎無大氣保溫（日夜溫差極大）；金星因極厚 CO₂ 溫室效應成為最炙熱的行星！"}, {"q": "太陽能持續數十億年放出龐大光與熱，其核心的能量來源為何？", "options": ["(A) 煤炭燃燒", "(B) 氫氣的核融合反應", "(C) 太陽表面火山噴發", "(D) 靜電放電"], "ans": 1, "exp": "太陽核心高溫高壓下，氫原子核不斷進行「核融合」轉變為氦原子核並釋放巨大能量。"}, {"q": "當彗星沿著橢圓軌道接近太陽並繞過太陽時，其明亮的「彗尾」永遠指向哪一個方向？", "options": ["(A) 永遠指向太陽", "(B) 永遠背向太陽", "(C) 永遠與運動方向相反", "(D) 永遠指向地球"], "ans": 1, "exp": "太陽風與太陽輻射壓將彗星昇華的氣體與塵埃吹離太陽，因此彗尾永遠「背向太陽」（遠離太陽時甚至會跑在彗核前面！）。"}, {"q": "地球之所以能孕育豐富生命，在太陽系中的位置正好位於「適居帶（Goldilocks Zone）」，此區域最核心的條件為？", "options": ["(A) 距離太陽夠遠使水全部結冰", "(B) 距離恆星適中，表面溫度允許「液態水」穩定存在", "(C) 沒有任何大氣層", "(D) 具有強大黑洞引力"], "ans": 1, "exp": "適居帶指距離恆星不冷不熱，能讓行星表面穩定存在液態水的區間。"}, {"q": "關於「黑洞」的敘述，下列何者「錯誤」？", "options": ["(A) 黑洞引力極大，連光都無法從事件視界內逃脫", "(B) 物體掉入黑洞時會因頭腳引力差產生麵條化效應", "(C) 科學家無法用任何方法偵測黑洞的存在", "(D) 可藉由觀察黑洞周圍恆星軌道或吸積盤 X 射線間接發現黑洞"], "ans": 2, "exp": "雖然黑洞本身不發光，但科學家可透過周圍天體的軌道運動、重力透鏡與事件視界外氣體發出的 X 射線偵測黑洞。"}];
+    initQuiz(pageQuiz);
+
+    const astroDB = {
+      moon:      { dist:'約 384,000 公里（0.0026 AU）', time:'約 1.28 秒', note:'與登月太空人無線電通話會有約 2.6 秒來回延遲。' },
+      sun:       { dist:'1 AU（約 1.5 億公里）', time:'約 8 分 20 秒（500 秒）', note:'你現在看到的陽光，其實是 8 分多鐘前從太陽表面出發的！' },
+      mars:      { dist:'約 1.52 AU（約 2.28 億公里）', time:'約 12 分 40 秒', note:'地球與火星距離隨公轉變化，火星探測車傳訊須等數分鐘至二十多分鐘。' },
+      jupiter:   { dist:'約 5.2 AU（約 7.8 億公里）', time:'約 43 分鐘', note:'跨越小行星帶後第一顆巨大氣態行星。' },
+      neptune:   { dist:'約 30 AU（約 45 億公里）', time:'約 4 小時 10 分鐘', note:'太陽系最外側的八大行星，陽光到達海王星要花超過 4 小時！' },
+      proxima:   { dist:'約 4.2 光年（約 26.5 萬 AU）', time:'4.2 年', note:'距離太陽系最近的恆星，以光速飛行也要 4.2 年！' },
+      sirius:    { dist:'約 8.6 光年', time:'8.6 年', note:'夜空中最亮的恆星（天狼星），位於大犬座。' },
+      andromeda: { dist:'約 250 萬光年', time:'250 萬年', note:'離銀河系最近的大型螺旋星系，肉眼在無光害夜空隱約可見！' }
+    };
+    function calcAstroDist() {
+      const k = document.getElementById('astroTarget').value;
+      const d = astroDB[k];
+      document.getElementById('astroResult').innerHTML =
+        `📏 <strong>距離尺度：</strong><span class="highlight">${d.dist}</span><br>`
+        + `⚡ <strong>光線傳遞所需時間（光速 30 萬 km/s）：</strong><span class="highlight-green">${d.time}</span><br>`
+        + `💡 <strong>天文小知識：</strong>${d.note}`;
+    }
+
+    const planetOrder = ['mercury','venus','earth','mars','jupiter','saturn','uranus','neptune'];
+    const planetDB = {
+      mercury: { name:'水星 (Mercury)', type:'類地行星', au:'0.39 AU', r:8, col:'#94a3b8', x:125, ring:false,
+        desc:'離太陽最近、體積最小！因幾乎<strong>沒有大氣層</strong>，表面布滿隕石坑且<strong>日夜溫差極大</strong>（白天 430°C、夜晚 -180°C）。' },
+      venus:   { name:'金星 (Venus)', type:'類地行星', au:'0.72 AU', r:13, col:'#fbbf24', x:172, ring:false,
+        desc:'擁有極濃厚 CO₂ 大氣與強大<strong>溫室效應</strong>，表面均溫高達 460°C（<strong>太陽系最熱行星</strong>！）；少數「由東向西」自轉的行星，在地球看非常明亮（啟明星／長庚星）。' },
+      earth:   { name:'地球 (Earth)', type:'類地行星', au:'1.00 AU', r:14, col:'#38bdf8', x:222, ring:false,
+        desc:'位於太陽系<strong>適居帶</strong>，擁有液態水、適度大氣層（氮氧為主）與保護磁場，平均密度 <strong>5.5 g/cm³</strong> 為八大行星最高！' },
+      mars:    { name:'火星 (Mars)', type:'類地行星', au:'1.52 AU', r:11, col:'#ef4444', x:270, ring:false,
+        desc:'地表富含<strong>氧化鐵（鐵鏽）</strong>呈橘紅色！大氣稀薄（CO₂ 為主），有太陽系最高火山（奧林帕斯山）與兩極冰帽，有 2 顆小衛星。' },
+      jupiter: { name:'木星 (Jupiter)', type:'類木行星', au:'5.20 AU', r:30, col:'#fdba74', x:368, ring:true,
+        desc:'太陽系<strong>體積與質量最大</strong>的氣態巨行星（主要成分氫、氦）！表面有持續數百年的巨大氣旋風暴「<strong>大紅斑</strong>」，衛星數極多（含伽利略四大衛星）。' },
+      saturn:  { name:'土星 (Saturn)', type:'類木行星', au:'9.54 AU', r:25, col:'#fde047', x:465, ring:true,
+        desc:'擁有最壯觀明亮的冰晶碎石<strong>行星環</strong>！平均密度僅 <strong>0.69 g/cm³（比水還輕！）</strong>，是八大行星中密度最小者。' },
+      uranus:  { name:'天王星 (Uranus)', type:'類木行星', au:'19.2 AU', r:18, col:'#67e8f9', x:550, ring:true,
+        desc:'大氣含甲烷呈現淡青藍色；最大特色是自轉軸傾斜高達 <strong>98°</strong>，幾乎是「<strong>躺著自轉</strong>」繞太陽公轉！' },
+      neptune: { name:'海王星 (Neptune)', type:'類木行星', au:'30.1 AU', r:17, col:'#3b82f6', x:615, ring:true,
+        desc:'太陽系最外側的八大行星，呈深蔚藍色，表面吹著太陽系最狂暴的超音速強風（超過時速 2000 公里）！' }
+    };
+
+    function showPlanet(key, btn) {
+      if (btn) {
+        document.querySelectorAll('#planetBtns .action-btn').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+      }
+      let svg = `<rect x="0" y="0" width="660" height="175" rx="14" fill="#0f172a"></rect>`;
+      // Sun edge on left
+      svg += `<circle cx="-18" cy="88" r="88" fill="#f59e0b"></circle><circle cx="-26" cy="88" r="82" fill="#fef08a"></circle>`;
+      svg += `<text x="28" y="93" font-size="14" font-weight="bold" fill="#78350f">太陽</text>`;
+      // Asteroid belt divider
+      svg += `<line x1="306" y1="22" x2="306" y2="152" stroke="#94a3b8" stroke-width="2" stroke-dasharray="4 5"></line>`;
+      svg += `<text x="306" y="167" text-anchor="middle" font-size="11" fill="#94a3b8">小行星帶</text>`;
+      svg += `<text x="195" y="22" text-anchor="middle" font-size="12" font-weight="bold" fill="#fef08a">◀ 類地行星（岩石・高密度）</text>`;
+      svg += `<text x="485" y="22" text-anchor="middle" font-size="12" font-weight="bold" fill="#bbf7d0">類木行星（氣態・低密度） ▶</text>`;
+
+      planetOrder.forEach(k => {
+        const p = planetDB[k];
+        const isSel = k === key;
+        if (isSel) {
+          svg += `<circle cx="${p.x}" cy="88" r="${p.r + 10}" fill="none" stroke="#fef08a" stroke-width="2.5" stroke-dasharray="4 3"></circle>`;
+        }
+        if (p.ring && k === 'saturn') {
+          svg += `<ellipse cx="${p.x}" cy="88" rx="${p.r + 17}" ry="8" fill="none" stroke="#fde68a" stroke-width="4" opacity="0.85"></ellipse>`;
+        }
+        svg += `<circle cx="${p.x}" cy="88" r="${p.r}" fill="${p.col}" stroke="${isSel ? '#ffffff' : 'none'}" stroke-width="2" style="cursor:pointer" onclick="showPlanet('${k}')"></circle>`;
+        svg += `<text x="${p.x}" y="${88 + p.r + 18}" text-anchor="middle" font-size="12" font-weight="bold" fill="${isSel ? '#fef08a' : '#cbd5e1'}">${p.name.split(' ')[0]}</text>`;
+      });
+      document.getElementById('solarSvg').innerHTML = svg;
+
+      const cur = planetDB[key];
+      document.getElementById('planetInfo').innerHTML =
+        `🪐 <strong>${cur.name}</strong> ｜ 分類：<span class="highlight">${cur.type}</span> ｜ 距太陽平均距離：<strong>${cur.au}</strong><br>`
+        + `📌 <strong>核心特徵：</strong>${cur.desc}`;
+    }
+
+    calcAstroDist();
+    showPlanet('earth');
+  
+  </script>
+</body>
+</html>

@@ -1,0 +1,508 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>物理題庫練習｜自然與資訊教學資源網</title>
+  <style>
+    :root {
+      --bg-top: #ffe4ec;
+      --bg-bottom: #ffffff;
+      --text-main: #4a2a35;
+      --text-muted: #7a4b5c;
+      --primary: #e86a8a;
+      --secondary: #d65c7a;
+      --card-bg: rgba(255, 255, 255, 0.95);
+      --card-border: #f7c6d4;
+      --soft-bg: #fff9fb;
+      --highlight-yellow: #fef08a;
+      --highlight-green: #bbf7d0;
+      --pos-color: #ef4444;
+      --neg-color: #2563eb;
+      --ok-color: #15803d;
+      --ok-bg: #dcfce7;
+      --err-color: #b91c1c;
+      --err-bg: #fee2e2;
+      --radius-lg: 20px;
+      --radius-md: 14px;
+    }
+    body.theme-yellow {
+      --bg-top: #fff9db;
+      --text-main: #5c4a1d;
+      --text-muted: #7d6731;
+      --primary: #c9a227;
+      --secondary: #a88b1f;
+      --card-border: #f0df9c;
+      --soft-bg: #fffdf2;
+    }
+    body.theme-orange {
+      --bg-top: #fff0e0;
+      --text-main: #5a3520;
+      --text-muted: #825338;
+      --primary: #f28c38;
+      --secondary: #d8732f;
+      --card-border: #f5cba7;
+      --soft-bg: #fff9f2;
+    }
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      font-family: "Microsoft JhengHei", "Noto Sans TC", sans-serif;
+      background: linear-gradient(180deg, var(--bg-top) 0%, var(--bg-bottom) 100%);
+      color: var(--text-main);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: flex-start;
+      padding: 20px 20px 100px 20px;
+      overflow-y: auto;
+      position: relative;
+      transition: background 0.3s ease, color 0.3s ease;
+    }
+    .falling-container {
+      position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+      pointer-events: none; z-index: 0; overflow: hidden;
+    }
+    body.no-falling .falling-container { display: none; }
+    .leaf, .flower { position: absolute; display: inline-block; animation: fall linear infinite; }
+    @keyframes fall {
+      0% { transform: translateY(-20px) translateX(0) rotate(0deg); opacity: 0.72; }
+      100% { transform: translateY(105vh) translateX(70px) rotate(360deg); opacity: 0.32; }
+    }
+    .container { width: 100%; max-width: 1120px; z-index: 1; }
+    .top-controls {
+      display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center;
+      gap: 10px; background: var(--card-bg); border: 1px solid var(--card-border);
+      border-radius: 16px; padding: 10px 18px; margin-bottom: 18px;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+    }
+    .control-group { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; font-size: 0.95rem; font-weight: bold; }
+    .home-link {
+      display: inline-flex; align-items: center; gap: 6px; text-decoration: none;
+      background: var(--primary); color: #ffffff; padding: 7px 15px; border-radius: 999px;
+      font-size: 0.92rem; font-weight: bold; transition: background 0.2s;
+    }
+    .home-link:hover { background: var(--secondary); }
+    .ctrl-btn {
+      border: 1px solid var(--card-border); background: #fff; color: var(--text-main);
+      padding: 5px 12px; border-radius: 999px; cursor: pointer; font-size: 0.9rem;
+      font-weight: bold; font-family: inherit; transition: all 0.2s;
+    }
+    .ctrl-btn:hover, .ctrl-btn.active { background: var(--primary); color: #fff; border-color: var(--primary); }
+    header {
+      text-align: center; padding: 32px 24px 26px; background: var(--card-bg);
+      border: 1px solid var(--card-border); border-radius: var(--radius-lg);
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.06); margin-bottom: 22px;
+    }
+    .chapter-badge, .badge {
+      display: inline-block; background: var(--bg-top); color: var(--secondary);
+      font-weight: bold; padding: 4px 14px; border-radius: 999px; font-size: 0.88rem;
+      margin-bottom: 10px; width: fit-content;
+    }
+    h1 { color: var(--primary); margin: 0 0 10px; font-size: clamp(1.75rem, 3.2vw, 2.4rem); }
+    header p { font-size: clamp(1.02rem, 1.8vw, 1.18rem); margin: 0 auto; max-width: 820px; line-height: 1.75; }
+    nav {
+      display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; margin-bottom: 26px;
+      position: sticky; top: 10px; z-index: 10; padding: 8px 12px;
+      background: rgba(255, 255, 255, 0.88); backdrop-filter: blur(8px);
+      border-radius: 999px; border: 1px solid var(--card-border);
+      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.05);
+    }
+    nav a {
+      text-decoration: none; background: #ffffff; color: var(--secondary);
+      border: 2px solid var(--primary); padding: 7px 16px; border-radius: 999px;
+      font-weight: bold; font-size: 0.96rem; transition: all 0.2s ease;
+    }
+    nav a:hover { background: var(--primary); color: #ffffff; }
+    .section-card {
+      background: var(--card-bg); border: 1px solid var(--card-border);
+      border-radius: var(--radius-lg); padding: 26px 28px; margin-bottom: 26px;
+      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.05); scroll-margin-top: 84px;
+    }
+    h2 {
+      color: var(--secondary); margin: 0 0 14px; border-left: 6px solid var(--primary);
+      padding-left: 12px; font-size: clamp(1.3rem, 2.2vw, 1.65rem);
+    }
+    h3 { color: var(--secondary); margin: 14px 0 8px; font-size: 1.2rem; }
+    p, li { font-size: 1.05rem; line-height: 1.8; }
+    ul, ol { padding-left: 22px; margin: 8px 0 14px; }
+    .highlight { background-color: var(--highlight-yellow); padding: 2px 7px; border-radius: 6px; font-weight: bold; }
+    .highlight-green { background-color: var(--highlight-green); padding: 2px 7px; border-radius: 6px; font-weight: bold; }
+    .pos-text { color: var(--pos-color); font-weight: bold; }
+    .neg-text { color: var(--neg-color); font-weight: bold; }
+    .arrow-anim { display: inline-block; color: #10b981; animation: pushArrow 1.5s infinite ease-in-out; font-weight: bold; }
+    @keyframes pushArrow {
+      0% { transform: translateX(0); opacity: 0.5; }
+      50% { transform: translateX(6px); opacity: 1; }
+      100% { transform: translateX(0); opacity: 0.5; }
+    }
+    .key-box {
+      background: var(--soft-bg); border: 1px solid var(--card-border);
+      border-left: 5px solid var(--primary); border-radius: var(--radius-md);
+      padding: 16px 20px; margin: 14px 0;
+    }
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 16px; margin: 14px 0; }
+    .two-col { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 16px; margin: 14px 0; }
+    .mini-card, .topic-card {
+      background: #ffffff; border: 1px solid var(--card-border); border-radius: var(--radius-md); padding: 18px 20px;
+    }
+    .table-wrap { width: 100%; overflow-x: auto; margin: 16px 0; border-radius: var(--radius-md); border: 1px solid var(--card-border); }
+    table { width: 100%; border-collapse: collapse; min-width: 520px; background: #ffffff; }
+    th, td { padding: 12px 14px; border-bottom: 1px solid var(--card-border); text-align: left; font-size: 1rem; line-height: 1.65; }
+    th { background: var(--bg-top); color: var(--secondary); font-weight: bold; }
+    tr:last-child td { border-bottom: none; }
+    code { background: #f1f5f9; padding: 2px 6px; border-radius: 6px; font-family: Consolas, monospace; font-size: 0.94em; color: #be185d; }
+    .sim-box { background: #ffffff; border: 2px dashed var(--primary); border-radius: var(--radius-md); padding: 20px; margin-top: 16px; }
+    .sim-title { font-weight: bold; color: var(--primary); font-size: 1.12rem; margin: 0 0 12px; display: flex; align-items: center; gap: 8px; }
+    .sim-controls { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 14px; align-items: center; }
+    .input-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px; margin-bottom: 14px; }
+    .input-group { background: var(--soft-bg); border: 1px solid var(--card-border); border-radius: 12px; padding: 10px 14px; }
+    .input-group label { display: flex; justify-content: space-between; font-weight: bold; font-size: 0.94rem; margin-bottom: 6px; color: var(--secondary); }
+    .input-group input, .input-group select, .input-group textarea {
+      width: 100%; padding: 8px 10px; border-radius: 8px; border: 1.5px solid var(--card-border);
+      font-size: 1rem; font-family: inherit; color: var(--text-main); background: #fff;
+    }
+    .input-group input[type="range"] { padding: 0; border: none; accent-color: var(--primary); }
+    .sim-stage { background: #fafafa; border: 1px solid #e5e7eb; border-radius: 12px; padding: 16px; text-align: center; }
+    .sim-stage svg { max-width: 100%; height: auto; }
+    .sim-result, .sim-status {
+      margin-top: 12px; padding: 14px 16px; border-radius: 12px; background: var(--soft-bg);
+      border: 1px solid var(--card-border); font-size: 1.02rem; line-height: 1.7; text-align: left;
+    }
+    .action-btn {
+      background: var(--primary); color: #ffffff; border: none; padding: 9px 18px; border-radius: 10px;
+      font-size: 0.98rem; font-weight: bold; cursor: pointer; font-family: inherit; transition: background 0.2s, transform 0.1s;
+    }
+    .action-btn:hover { background: var(--secondary); }
+    .action-btn:active { transform: scale(0.98); }
+    .action-btn.outline { background: #ffffff; color: var(--secondary); border: 2px solid var(--primary); }
+    .action-btn.outline:hover, .action-btn.outline.active { background: var(--primary); color: #ffffff; }
+    .quiz-header {
+      display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px;
+      background: var(--soft-bg); border: 1px solid var(--card-border); border-radius: 14px;
+      padding: 14px 18px; margin-bottom: 18px;
+    }
+    .score-pill { font-size: 1.08rem; font-weight: bold; color: var(--secondary); }
+    .quiz-item { background: #ffffff; border: 1px solid var(--card-border); border-radius: 14px; padding: 18px 20px; margin-bottom: 14px; }
+    .quiz-q { font-weight: bold; margin: 0 0 12px; font-size: 1.08rem; line-height: 1.65; }
+    .quiz-options { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 10px; }
+    .opt-btn {
+      text-align: left; padding: 11px 14px; border-radius: 10px; border: 1.5px solid var(--card-border);
+      background: #ffffff; color: var(--text-main); font-size: 1rem; cursor: pointer;
+      font-family: inherit; transition: all 0.18s;
+    }
+    .opt-btn:hover:not(:disabled) { border-color: var(--primary); background: var(--soft-bg); }
+    .opt-btn.correct { background: var(--ok-bg); border-color: var(--ok-color); color: var(--ok-color); font-weight: bold; }
+    .opt-btn.wrong { background: var(--err-bg); border-color: var(--err-color); color: var(--err-color); font-weight: bold; }
+    .quiz-feedback { margin-top: 10px; padding: 10px 14px; border-radius: 10px; font-size: 0.96rem; line-height: 1.6; display: none; }
+    .quiz-feedback.show { display: block; }
+    .quiz-feedback.ok { background: var(--ok-bg); color: var(--ok-color); }
+    .quiz-feedback.err { background: var(--err-bg); color: var(--err-color); }
+    .chapter-nav { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 12px; margin: 12px 0 20px; }
+    .chapter-nav a {
+      text-decoration: none; background: var(--card-bg); color: var(--secondary);
+      border: 2px solid var(--primary); padding: 10px 18px; border-radius: 12px; font-weight: bold; transition: all 0.2s;
+    }
+    .chapter-nav a:hover { background: var(--primary); color: #fff; }
+    .bar-track { background: #e5e7eb; height: 22px; border-radius: 999px; overflow: hidden; margin-top: 4px; }
+    .bar-fill { height: 100%; transition: width 0.25s ease; border-radius: 999px; }
+    /* Memory game cards */
+    .mem-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; max-width: 560px; margin: 14px auto; }
+    .mem-card {
+      height: 86px; border-radius: 14px; border: 2px solid var(--primary); background: var(--bg-top);
+      color: var(--secondary); font-size: 1.3rem; font-weight: bold; cursor: pointer;
+      display: flex; align-items: center; justify-content: center; transition: all 0.2s; user-select: none;
+    }
+    .mem-card.open { background: #ffffff; color: var(--text-main); border-color: #3b82f6; }
+    .mem-card.matched { background: var(--ok-bg); color: var(--ok-color); border-color: var(--ok-color); cursor: default; }
+    /* Big display for classroom tools */
+    .big-display {
+      font-size: clamp(2.8rem, 7vw, 4.8rem); font-weight: 800; color: var(--primary);
+      text-align: center; padding: 18px; background: #ffffff; border: 2px solid var(--card-border);
+      border-radius: 18px; margin: 12px 0; letter-spacing: 2px;
+    }
+    .team-card {
+      background: #ffffff; border: 2px solid var(--card-border); border-radius: 16px;
+      padding: 16px; text-align: center; transition: border-color 0.2s, transform 0.2s;
+    }
+    .team-card.leader { border-color: #f59e0b; box-shadow: 0 6px 18px rgba(245, 158, 11, 0.22); }
+    .team-score { font-size: 2.4rem; font-weight: 800; color: var(--primary); margin: 8px 0; }
+    body.large-text p, body.large-text li, body.large-text .sim-result, body.large-text .sim-status,
+    body.large-text .quiz-q, body.large-text .opt-btn, body.large-text .quiz-feedback { font-size: 1.38rem; line-height: 1.75; }
+    body.large-text th, body.large-text td { font-size: 1.28rem; }
+    body.large-text h2 { font-size: 1.85rem; }
+    body.large-text h3 { font-size: 1.48rem; }
+    footer { text-align: center; color: var(--text-muted); font-size: 0.95rem; margin-top: 16px; }
+    @media (max-width: 640px) {
+      nav { position: static; border-radius: 16px; }
+      .section-card { padding: 20px 16px; }
+      .mem-grid { grid-template-columns: repeat(4, 1fr); gap: 8px; }
+      .mem-card { height: 70px; font-size: 1.05rem; }
+    }
+</style>
+</head>
+<body>
+  <div class="falling-container" id="fallingContainer"></div>
+  <div class="container">
+    <div class="top-controls">
+      <div class="control-group"><a class="home-link" href="../index.html">⬅ 返回首頁</a></div>
+      <div class="control-group">
+        <span>🎨 主題：</span>
+        <button class="ctrl-btn active" data-theme="pink" onclick="setTheme('pink')">粉紅</button>
+        <button class="ctrl-btn" data-theme="yellow" onclick="setTheme('yellow')">淡黃</button>
+        <button class="ctrl-btn" data-theme="orange" onclick="setTheme('orange')">淡橘</button>
+      </div>
+      <div class="control-group">
+        <button class="ctrl-btn" id="fontToggleBtn" onclick="toggleLargeText()">🔍 切換投影大字模式</button>
+        <button class="ctrl-btn active" id="fallingToggleBtn" onclick="toggleFalling()">🌸 關閉飄落特效</button>
+      </div>
+    </div>
+
+    <header>
+      <span class="chapter-badge">跨單元互動測驗系統・25 題精選</span>
+      <h1>📝 物理題庫互動練習館</h1>
+      <p>整合 <span class="highlight">物理發展與單位、力與運動、功與能、波動光學、電磁學</span> 五大主題共 25 題精選試題，支援 <span class="highlight-green">分類篩選、隨機抽 10 題模擬考與錯題複習</span>！</p>
+    </header>
+
+    <nav>
+      <a href="#controls">1. 模式與分類選擇</a>
+      <a href="#quizArea">2. 開始線上作答</a>
+    </nav>
+
+    
+    <section class="section-card" id="controls">
+      <h2>一、選擇練習主題或隨機模擬考</h2>
+      <div class="sim-controls" id="catBtns">
+        <button class="action-btn outline active" onclick="loadCategory('all', this)">📚 全部題庫（25 題）</button>
+        <button class="action-btn outline" onclick="loadCategory('history', this)">🔭 物理發展與單位（5 題）</button>
+        <button class="action-btn outline" onclick="loadCategory('mech', this)">🍎 力與運動（5 題）</button>
+        <button class="action-btn outline" onclick="loadCategory('energy', this)">⚡ 功與能・能源（5 題）</button>
+        <button class="action-btn outline" onclick="loadCategory('wave', this)">🌊 波動與光學（5 題）</button>
+        <button class="action-btn outline" onclick="loadCategory('elec', this)">🧲 電與磁・用電安全（5 題）</button>
+      </div>
+      <div class="sim-controls">
+        <button class="action-btn" onclick="startRandomTen()">🎲 隨機抽取 10 題模擬考（打亂題序）</button>
+        <button class="action-btn outline" onclick="filterWrongOnly()">❌ 只看答錯題目</button>
+        <button class="action-btn outline" onclick="showAllQuiz()">👁️ 顯示全部題目</button>
+        <button class="action-btn outline" onclick="resetCurrent()">↺ 重新作答本回</button>
+      </div>
+    </section>
+
+    <section class="section-card" id="quizArea">
+      <h2 id="quizTitle">二、題庫作答區（全部題庫・25 題）</h2>
+      <div class="quiz-header">
+        <div class="score-pill" id="quizScore">作答進度：0 / 25 題 ｜ 答對：0 題</div>
+        <div style="min-width:200px; flex:1; max-width:320px;">
+          <div style="font-size:0.88rem; font-weight:bold; color:var(--text-muted);" id="accText">目前正確率：--%</div>
+          <div class="bar-track"><div id="accBar" class="bar-fill" style="width:0%; background:#16a34a;"></div></div>
+        </div>
+      </div>
+      <div id="quizContainer"></div>
+    </section>
+  
+    <div class="chapter-nav"><a href="sci-3b-ch4.html">⬅ 上一頁：三下 Ch4 全球氣候變遷</a><a href="games.html">下一頁：教學互動遊戲區 ➡</a></div>
+
+    <footer>
+      <p>自然與資訊教學資源網 ｜ 物理題庫練習（GitHub Pages 獨立網頁版）</p>
+    </footer>
+  </div>
+
+  <script>
+    (function initCommon() {
+      const container = document.getElementById('fallingContainer');
+      if (container) {
+        const items = ['🍁', '🍃', '🌸', '🌼', '🌿'];
+        for (let i = 0; i < 18; i++) {
+          const item = document.createElement('span');
+          item.className = Math.random() > 0.5 ? 'leaf' : 'flower';
+          item.innerText = items[Math.floor(Math.random() * items.length)];
+          item.style.left = Math.random() * 100 + 'vw';
+          item.style.top = Math.random() * -20 + 'px';
+          item.style.fontSize = Math.random() * 14 + 16 + 'px';
+          item.style.animationDuration = Math.random() * 6 + 7 + 's';
+          item.style.animationDelay = Math.random() * 5 + 's';
+          container.appendChild(item);
+        }
+      }
+      window.setTheme = function(theme) {
+        document.body.classList.remove('theme-yellow', 'theme-orange');
+        if (theme === 'yellow') document.body.classList.add('theme-yellow');
+        if (theme === 'orange') document.body.classList.add('theme-orange');
+        document.querySelectorAll('[data-theme]').forEach(btn => {
+          btn.classList.toggle('active', btn.dataset.theme === theme);
+        });
+        try { localStorage.setItem('sci_theme', theme); } catch (e) {}
+      };
+      window.toggleLargeText = function(force) {
+        const isLarge = typeof force === 'boolean'
+          ? document.body.classList.toggle('large-text', force)
+          : document.body.classList.toggle('large-text');
+        const btn = document.getElementById('fontToggleBtn');
+        if (btn) {
+          btn.classList.toggle('active', isLarge);
+          btn.innerText = isLarge ? '🔍 恢復標準字級' : '🔍 切換投影大字模式';
+        }
+        try { localStorage.setItem('sci_large_text', isLarge ? '1' : '0'); } catch (e) {}
+      };
+      window.toggleFalling = function(force) {
+        const isOff = typeof force === 'boolean'
+          ? document.body.classList.toggle('no-falling', force)
+          : document.body.classList.toggle('no-falling');
+        const btn = document.getElementById('fallingToggleBtn');
+        if (btn) {
+          btn.classList.toggle('active', !isOff);
+          btn.innerText = isOff ? '🌸 開啟飄落特效' : '🌸 關閉飄落特效';
+        }
+        try { localStorage.setItem('sci_no_falling', isOff ? '1' : '0'); } catch (e) {}
+      };
+      try {
+        const t = localStorage.getItem('sci_theme');
+        if (t) window.setTheme(t);
+        if (localStorage.getItem('sci_large_text') === '1') window.toggleLargeText(true);
+        if (localStorage.getItem('sci_no_falling') === '1') window.toggleFalling(true);
+      } catch (e) {}
+    })();
+
+    function initQuiz(quizData) {
+      const container = document.getElementById('quizContainer');
+      const scoreEl = document.getElementById('quizScore');
+      if (!container) return;
+      const answers = {};
+      function updateScore() {
+        const done = Object.keys(answers).length;
+        let ok = 0;
+        for (const k in answers) if (answers[k] === quizData[k].ans) ok++;
+        scoreEl.textContent = `作答進度：${done} / ${quizData.length} 題 ｜ 答對：${ok} 題`;
+      }
+      function render() {
+        container.innerHTML = '';
+        quizData.forEach((item, idx) => {
+          const div = document.createElement('div');
+          div.className = 'quiz-item';
+          div.id = `q-item-${idx}`;
+          const opts = item.options.map((o, oi) => `<button class="opt-btn" data-q="${idx}" data-o="${oi}">${o}</button>`).join('');
+          div.innerHTML = `<div class="quiz-q">${idx + 1}. ${item.q}</div><div class="quiz-options">${opts}</div><div class="quiz-feedback" id="q-fb-${idx}"></div>`;
+          container.appendChild(div);
+        });
+        container.querySelectorAll('.opt-btn').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const qi = Number(btn.dataset.q), oi = Number(btn.dataset.o);
+            if (answers[qi] !== undefined) return;
+            answers[qi] = oi;
+            const item = quizData[qi];
+            document.getElementById(`q-item-${qi}`).querySelectorAll('.opt-btn').forEach((b, i) => {
+              b.disabled = true;
+              if (i === item.ans) b.classList.add('correct');
+              else if (i === oi) b.classList.add('wrong');
+            });
+            const fb = document.getElementById(`q-fb-${qi}`);
+            const right = oi === item.ans;
+            fb.className = `quiz-feedback show ${right ? 'ok' : 'err'}`;
+            fb.innerHTML = `${right ? '✅ 答對了！' : '❌ 答錯了，正確答案為 ' + item.options[item.ans]}<br><strong>觀念解析：</strong>${item.exp}`;
+            updateScore();
+          });
+        });
+        updateScore();
+      }
+      window.filterWrongOnly = () => quizData.forEach((item, idx) => {
+        const el = document.getElementById(`q-item-${idx}`);
+        el.style.display = (answers[idx] !== undefined && answers[idx] !== item.ans) ? 'block' : 'none';
+      });
+      window.showAllQuiz = () => quizData.forEach((_, idx) => {
+        document.getElementById(`q-item-${idx}`).style.display = 'block';
+      });
+      window.resetQuiz = () => { for (const k in answers) delete answers[k]; render(); };
+      render();
+    }
+
+
+    const FULL_BANK = [{"cat": "history", "q": "哥白尼提出「日心說」，對近代科學發展最重要的歷史影響是？", "options": ["(A) 證明太陽是全宇宙唯一中心", "(B) 使自然科學逐漸脫離神學權威的束縛", "(C) 證明地球是平的", "(D) 發明了無線電望遠鏡"], "ans": 1, "exp": "日心說挑戰傳統教會地心說權威，推動科學研究走向理性觀察與實證。"}, {"cat": "history", "q": "伽利略對近代物理學建立的最大貢獻是？", "options": ["(A) 提出能量不滅", "(B) 確立物理理論必須經過實驗觀察與數學驗證的科學方法", "(C) 發現電磁感應", "(D) 提出相對論"], "ans": 1, "exp": "伽利略以斜面與落體實驗推翻亞里斯多德舊說，被譽為近代實驗科學之父。"}, {"cat": "history", "q": "國際單位制（SI）共有 7 個基本物理量，下列哪一個單位「不是」基本物理量單位？", "options": ["(A) 公斤（kg）", "(B) 莫耳（mol）", "(C) 克耳文（K）", "(D) 庫侖（C）"], "ans": 3, "exp": "SI 基本單位為 m、kg、s、A（安培）、K、mol、cd；庫侖（C = A·s）屬於導出單位。"}, {"cat": "history", "q": "購買手機或隨身碟常看到 512 MB 或 128 GB，其中倍數詞頭「G（Giga）」代表 10 的幾次方？", "options": ["(A) 10³", "(B) 10⁶", "(C) 10⁹", "(D) 10¹²"], "ans": 2, "exp": "k = 10³、M = 10⁶、G = 10⁹、T = 10¹²。"}, {"cat": "history", "q": "在物理學發展史上，提出「量子論（能量是不連續的）」以解釋黑體輻射，開啟近代物理新紀元的科學家是？", "options": ["(A) 普朗克", "(B) 牛頓", "(C) 法拉第", "(D) 庫侖"], "ans": 0, "exp": "1900 年普朗克提出量子假說，隨後愛因斯坦提出光量子論成功解釋光電效應。"}, {"cat": "mech", "q": "短跑選手參加 100 公尺短跑，以 10 秒跑完全程，請問其平均速率為多少？", "options": ["(A) 10 m/s", "(B) 10 km/h", "(C) 100 m/s", "(D) 1 m/s"], "ans": 0, "exp": "平均速率 ＝ 100 公尺 ÷ 10 秒 ＝ 10 m/s（換算成時速為 36 km/h）。"}, {"cat": "mech", "q": "下列何者是日常生活中「牛頓第一運動定律（慣性）」的典型實例？", "options": ["(A) 用手拍打衣服抖去灰塵", "(B) 用力丟球球會飛較遠", "(C) 划船向後撥水船前進", "(D) 兩個磁鐵同極相斥"], "ans": 0, "exp": "拍打衣服時衣服迅速移動，灰塵因靜者恆靜的慣性留在原地而與衣服分離。"}, {"cat": "mech", "q": "質量 120 kg 的物體帶到月球上（月球重力加速度為地球的 1/6），該物體在月球上的「重量」為？", "options": ["(A) 120 kgw", "(B) 20 kgw", "(C) 240 kgw", "(D) 0 kgw"], "ans": 1, "exp": "質量不變仍為 120 kg，但重量與重力成正比，變為 120 × (1/6) ＝ 20 kgw。"}, {"cat": "mech", "q": "腳踏車加速向前騎行時，由鏈條帶動的「後輪（驅動輪）」與被推動的「前輪（從動輪）」所受地面摩擦力方向分別為？", "options": ["(A) 後輪向前、前輪向後", "(B) 後輪向後、前輪向前", "(C) 兩輪皆向前", "(D) 兩輪皆向後"], "ans": 0, "exp": "後輪往後蹬地，地面給後輪向前的靜摩擦力推動整車前進；前輪被推著向前滾動，地面給前輪向後的摩擦力使其轉動。"}, {"cat": "mech", "q": "漆彈從槍口以 100 m/s 射出，加速時間為 0.1 秒，若漆彈質量 0.8 kg，則射出過程的加速度與平均推力各為？", "options": ["(A) 100 m/s²、80 N", "(B) 1000 m/s²、800 N", "(C) 10 m/s²、8 N", "(D) 1000 m/s²、80 N"], "ans": 1, "exp": "a ＝ (100 - 0)/0.1 ＝ 1000 m/s²；F ＝ ma ＝ 0.8 × 1000 ＝ 800 N（約 80 kgw）。"}, {"cat": "energy", "q": "火力發電廠將煤炭送入鍋爐燃燒加熱水蒸氣，再推動渦輪發電機發電，其主要的能量轉換順序為？", "options": ["(A) 化學能 ➔ 熱能 ➔ 動能 ➔ 電能", "(B) 電能 ➔ 熱能 ➔ 動能", "(C) 核能 ➔ 光能 ➔ 電能", "(D) 位能 ➔ 化學能 ➔ 電能"], "ans": 0, "exp": "燃燒將煤的化學能轉為熱能，高壓蒸氣推動葉片轉為動能，發電機再轉為電能。"}, {"cat": "energy", "q": "水力發電廠常興建在山區高處並築起高聳水壩，主要是利用高處水庫儲存龐大的何種能量？", "options": ["(A) 化學能", "(B) 重力位能", "(C) 核能", "(D) 靜電能"], "ans": 1, "exp": "水壩抬高水位儲存重力位能（U = mgh），洩洪沖下時轉成動能推動水輪發電機。"}, {"cat": "energy", "q": "遊覽車行駛長下坡頻繁煞車時，有時會灑水在煞車鼓／輪胎上，其最主要目的是？", "options": ["(A) 增加輪胎摩擦力", "(B) 利用水的大比熱與蒸發吸熱幫煞車系統降溫，防止過熱失靈", "(C) 清洗輪胎泥巴", "(D) 減少車重"], "ans": 1, "exp": "下坡位能大量轉為煞車摩擦熱，灑水可快速吸熱降溫避免煞車失靈。"}, {"cat": "energy", "q": "關於「能量守恆」與「力學能守恆」在粗糙水平面滑行停下來的木塊上，何者正確？", "options": ["(A) 動能減少、總力學能減少，但包含摩擦熱能後的總能量守恆", "(B) 能量憑空消失", "(C) 動能與位能皆增加", "(D) 總力學能維持不變"], "ans": 0, "exp": "摩擦力使動能轉成熱能散失，故「力學能」減少，但宇宙總能量仍然守恆。"}, {"cat": "energy", "q": "關於再生能源與分散式發電，在自家屋頂裝設太陽能板發電並將多餘電力併網給別人使用，這屬於？", "options": ["(A) 集中式能源系統", "(B) 分散式能源系統", "(C) 化石燃料系統", "(D) 核融合系統"], "ans": 1, "exp": "分散式能源系統（如屋頂光電、微電網）可在用電端就近發電，減少長距離輸電損耗。"}, {"cat": "wave", "q": "地震發生時，同時產生屬於縱波的 P 波與橫波的 S 波，我們在震央附近通常會先感受到哪一個波？", "options": ["(A) 先感受到 P 波，因 P 波傳播速率最快", "(B) 先感受到 S 波，因 S 波振幅大", "(C) 兩者永遠同時到達", "(D) 無法判斷"], "ans": 0, "exp": "P 波波速最快最先抵達；地震測站至少需 3 個以上，利用 P、S 波時間差畫圓交會定位震央。"}, {"cat": "wave", "q": "在可見光的七種色光中，哪一種色光的「波長最長、頻率最低」？", "options": ["(A) 紫光", "(B) 藍光", "(C) 綠光", "(D) 紅光"], "ans": 3, "exp": "可見光波長由長到短：紅 > 橙 > 黃 > 綠 > 藍 > 靛 > 紫（紅外線比紅光波長更長）。"}, {"cat": "wave", "q": "家中電視遙控器按下按鈕控制電視頻道，主要是發射哪一個波段的電磁波？", "options": ["(A) 紫外線", "(B) 紅外線", "(C) X 射線", "(D) 伽瑪射線"], "ans": 1, "exp": "傳統電視與冷氣遙控器發射人眼看不見的「紅外線」來傳送控制訊號。"}, {"cat": "wave", "q": "光與電磁波兩者的物理關係為何？", "options": ["(A) 光是一種電磁波（可見光波段）", "(B) 電磁波是一種聲波", "(C) 兩者毫無關係", "(D) 光速大於電磁波速率"], "ans": 0, "exp": "馬克士威統整電磁學並預言電磁波，可見光正是電磁波譜中人眼能接收的狹窄波段。"}, {"cat": "wave", "q": "利用光的「雙狹縫干涉實驗」成功證實光具有波動性質的物理學家是？", "options": ["(A) 楊氏（Thomas Young）", "(B) 牛頓", "(C) 司乃耳", "(D) 阿基米德"], "ans": 0, "exp": "1801 年楊氏雙狹縫干涉實驗觀察到明暗相間干涉條紋，證實了光的波動性。"}, {"cat": "elec", "q": "在金屬導線連接電池形成通路時，導線內部實際定向流動的帶電粒子是？", "options": ["(A) 質子", "(B) 原子核", "(C) 中子", "(D) 自由電子"], "ans": 3, "exp": "金屬導體內原子核固定在晶格上，真正定向流動形成電流的是自由電子。"}, {"cat": "elec", "q": "下列哪一個因素「會直接影響」一段金屬導線的電阻量值大小？", "options": ["(A) 導線的材質、長度與截面積（粗細）", "(B) 電池的新舊品牌", "(C) 插座的顏色", "(D) 僅由電壓決定"], "ans": 0, "exp": "歐姆定律中，同溫度下導線電阻 R 與長度成正比、與截面積成反比，並取決於材質（與外加電壓、電流無關）。"}, {"cat": "elec", "q": "悠遊卡、感應門禁卡內的微型晶片靠近感應閘門時即可完成扣款與資料傳輸，主要是利用何種物理機制？", "options": ["(A) 靜電摩擦", "(B) 電磁感應與無線電波（電磁波）", "(C) 電流熱效應", "(D) 重力波"], "ans": 1, "exp": "RFID／NFC 感應卡片透過讀卡機發出的交變磁場與電磁波產生感應電流供電並交換訊號。"}, {"cat": "elec", "q": "關於「延長線」的家庭安全使用規範，下列敘述何者正確？", "options": ["(A) 只要有開關就能插滿電鍋、吹風機與電磁爐", "(B) 不可同時連接過多高功率電器以免總電流超載發熱起火", "(C) 可以串接多條延長線來增加插座", "(D) 延長線打結捆綁使用更整齊安全"], "ans": 1, "exp": "高功率電器並聯在同一延長線會使總電流疊加超載，且電線不可綑綁以免散熱不良熔化絕緣層。"}, {"cat": "elec", "q": "統整電磁學四大方程式並理論預測「電磁波」存在的偉大物理學家是？", "options": ["(A) 馬克士威（Maxwell）", "(B) 赫茲（證實電磁波）", "(C) 歐姆", "(D) 伏特"], "ans": 0, "exp": "馬克士威提出電磁波理論並推算出電磁波速等於光速；赫茲則於 1887 年以實驗證實電磁波存在。"}];
+    let currentList = [...FULL_BANK];
+    let currentAnswers = {};
+
+    function renderBank(list, titleText) {
+      currentList = list;
+      currentAnswers = {};
+      document.getElementById('quizTitle').textContent = titleText;
+      const container = document.getElementById('quizContainer');
+      container.innerHTML = '';
+      list.forEach((item, idx) => {
+        const div = document.createElement('div');
+        div.className = 'quiz-item';
+        div.id = `pq-item-${idx}`;
+        const opts = item.options.map((o, oi) => `<button class="opt-btn" data-q="${idx}" data-o="${oi}">${o}</button>`).join('');
+        div.innerHTML = `<div class="quiz-q">${idx + 1}. ${item.q}</div><div class="quiz-options">${opts}</div><div class="quiz-feedback" id="pq-fb-${idx}"></div>`;
+        container.appendChild(div);
+      });
+      container.querySelectorAll('.opt-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const qi = Number(btn.dataset.q), oi = Number(btn.dataset.o);
+          if (currentAnswers[qi] !== undefined) return;
+          currentAnswers[qi] = oi;
+          const item = currentList[qi];
+          document.getElementById(`pq-item-${qi}`).querySelectorAll('.opt-btn').forEach((b, i) => {
+            b.disabled = true;
+            if (i === item.ans) b.classList.add('correct');
+            else if (i === oi) b.classList.add('wrong');
+          });
+          const fb = document.getElementById(`pq-fb-${qi}`);
+          const ok = oi === item.ans;
+          fb.className = `quiz-feedback show ${ok ? 'ok' : 'err'}`;
+          fb.innerHTML = `${ok ? '✅ 答對了！' : '❌ 答錯了，正確答案為 ' + item.options[item.ans]}<br><strong>觀念解析：</strong>${item.exp}`;
+          updateBankScore();
+        });
+      });
+      updateBankScore();
+    }
+
+    function updateBankScore() {
+      const total = currentList.length;
+      const done = Object.keys(currentAnswers).length;
+      let ok = 0;
+      for (const k in currentAnswers) if (currentAnswers[k] === currentList[k].ans) ok++;
+      document.getElementById('quizScore').textContent = `作答進度：${done} / ${total} 題 ｜ 答對：${ok} 題`;
+      const pct = done ? Math.round((ok / done) * 100) : 0;
+      document.getElementById('accText').textContent = done ? `目前正確率：${pct}%（已答 ${done} 題）` : '目前正確率：--%';
+      const bar = document.getElementById('accBar');
+      bar.style.width = pct + '%';
+      bar.style.background = pct >= 80 ? '#16a34a' : (pct >= 60 ? '#eab308' : '#dc2626');
+    }
+
+    function loadCategory(cat, btn) {
+      if (btn) {
+        document.querySelectorAll('#catBtns .action-btn').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+      }
+      const names = { all:'全部題庫', history:'物理發展與單位', mech:'力與運動', energy:'功與能・能源', wave:'波動與光學', elec:'電與磁・用電安全' };
+      const filtered = cat === 'all' ? [...FULL_BANK] : FULL_BANK.filter(q => q.cat === cat);
+      renderBank(filtered, `二、題庫作答區（${names[cat]}・${filtered.length} 題）`);
+    }
+
+    function startRandomTen() {
+      document.querySelectorAll('#catBtns .action-btn').forEach(b => b.classList.remove('active'));
+      const copy = [...FULL_BANK];
+      for (let i = copy.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [copy[i], copy[j]] = [copy[j], copy[i]];
+      }
+      renderBank(copy.slice(0, 10), '二、🎲 隨機 10 題模擬考（即時對答）');
+    }
+
+    window.filterWrongOnly = () => currentList.forEach((item, idx) => {
+      const el = document.getElementById(`pq-item-${idx}`);
+      if (el) el.style.display = (currentAnswers[idx] !== undefined && currentAnswers[idx] !== item.ans) ? 'block' : 'none';
+    });
+    window.showAllQuiz = () => currentList.forEach((_, idx) => {
+      const el = document.getElementById(`pq-item-${idx}`);
+      if (el) el.style.display = 'block';
+    });
+    function resetCurrent() {
+      renderBank(currentList, document.getElementById('quizTitle').textContent);
+    }
+    renderBank([...FULL_BANK], '二、題庫作答區（全部題庫・25 題）');
+  
+  </script>
+</body>
+</html>

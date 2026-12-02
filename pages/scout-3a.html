@@ -1,0 +1,518 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>童軍三上｜自然與資訊教學資源網</title>
+  <style>
+    :root {
+      --bg-top: #ffe4ec;
+      --bg-bottom: #ffffff;
+      --text-main: #4a2a35;
+      --text-muted: #7a4b5c;
+      --primary: #e86a8a;
+      --secondary: #d65c7a;
+      --card-bg: rgba(255, 255, 255, 0.95);
+      --card-border: #f7c6d4;
+      --soft-bg: #fff9fb;
+      --highlight-yellow: #fef08a;
+      --highlight-green: #bbf7d0;
+      --pos-color: #ef4444;
+      --neg-color: #2563eb;
+      --ok-color: #15803d;
+      --ok-bg: #dcfce7;
+      --err-color: #b91c1c;
+      --err-bg: #fee2e2;
+      --radius-lg: 20px;
+      --radius-md: 14px;
+    }
+    body.theme-yellow {
+      --bg-top: #fff9db;
+      --text-main: #5c4a1d;
+      --text-muted: #7d6731;
+      --primary: #c9a227;
+      --secondary: #a88b1f;
+      --card-border: #f0df9c;
+      --soft-bg: #fffdf2;
+    }
+    body.theme-orange {
+      --bg-top: #fff0e0;
+      --text-main: #5a3520;
+      --text-muted: #825338;
+      --primary: #f28c38;
+      --secondary: #d8732f;
+      --card-border: #f5cba7;
+      --soft-bg: #fff9f2;
+    }
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      font-family: "Microsoft JhengHei", "Noto Sans TC", sans-serif;
+      background: linear-gradient(180deg, var(--bg-top) 0%, var(--bg-bottom) 100%);
+      color: var(--text-main);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: flex-start;
+      padding: 20px 20px 100px 20px;
+      overflow-y: auto;
+      position: relative;
+      transition: background 0.3s ease, color 0.3s ease;
+    }
+    .falling-container {
+      position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+      pointer-events: none; z-index: 0; overflow: hidden;
+    }
+    body.no-falling .falling-container { display: none; }
+    .leaf, .flower { position: absolute; display: inline-block; animation: fall linear infinite; }
+    @keyframes fall {
+      0% { transform: translateY(-20px) translateX(0) rotate(0deg); opacity: 0.72; }
+      100% { transform: translateY(105vh) translateX(70px) rotate(360deg); opacity: 0.32; }
+    }
+    .container { width: 100%; max-width: 1120px; z-index: 1; }
+    .top-controls {
+      display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center;
+      gap: 10px; background: var(--card-bg); border: 1px solid var(--card-border);
+      border-radius: 16px; padding: 10px 18px; margin-bottom: 18px;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+    }
+    .control-group { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; font-size: 0.95rem; font-weight: bold; }
+    .home-link {
+      display: inline-flex; align-items: center; gap: 6px; text-decoration: none;
+      background: var(--primary); color: #ffffff; padding: 7px 15px; border-radius: 999px;
+      font-size: 0.92rem; font-weight: bold; transition: background 0.2s;
+    }
+    .home-link:hover { background: var(--secondary); }
+    .ctrl-btn {
+      border: 1px solid var(--card-border); background: #fff; color: var(--text-main);
+      padding: 5px 12px; border-radius: 999px; cursor: pointer; font-size: 0.9rem;
+      font-weight: bold; font-family: inherit; transition: all 0.2s;
+    }
+    .ctrl-btn:hover, .ctrl-btn.active { background: var(--primary); color: #fff; border-color: var(--primary); }
+    header {
+      text-align: center; padding: 32px 24px 26px; background: var(--card-bg);
+      border: 1px solid var(--card-border); border-radius: var(--radius-lg);
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.06); margin-bottom: 22px;
+    }
+    .chapter-badge, .badge {
+      display: inline-block; background: var(--bg-top); color: var(--secondary);
+      font-weight: bold; padding: 4px 14px; border-radius: 999px; font-size: 0.88rem;
+      margin-bottom: 10px; width: fit-content;
+    }
+    h1 { color: var(--primary); margin: 0 0 10px; font-size: clamp(1.75rem, 3.2vw, 2.4rem); }
+    header p { font-size: clamp(1.02rem, 1.8vw, 1.18rem); margin: 0 auto; max-width: 820px; line-height: 1.75; }
+    nav {
+      display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; margin-bottom: 26px;
+      position: sticky; top: 10px; z-index: 10; padding: 8px 12px;
+      background: rgba(255, 255, 255, 0.88); backdrop-filter: blur(8px);
+      border-radius: 999px; border: 1px solid var(--card-border);
+      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.05);
+    }
+    nav a {
+      text-decoration: none; background: #ffffff; color: var(--secondary);
+      border: 2px solid var(--primary); padding: 7px 16px; border-radius: 999px;
+      font-weight: bold; font-size: 0.96rem; transition: all 0.2s ease;
+    }
+    nav a:hover { background: var(--primary); color: #ffffff; }
+    .section-card {
+      background: var(--card-bg); border: 1px solid var(--card-border);
+      border-radius: var(--radius-lg); padding: 26px 28px; margin-bottom: 26px;
+      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.05); scroll-margin-top: 84px;
+    }
+    h2 {
+      color: var(--secondary); margin: 0 0 14px; border-left: 6px solid var(--primary);
+      padding-left: 12px; font-size: clamp(1.3rem, 2.2vw, 1.65rem);
+    }
+    h3 { color: var(--secondary); margin: 14px 0 8px; font-size: 1.2rem; }
+    p, li { font-size: 1.05rem; line-height: 1.8; }
+    ul, ol { padding-left: 22px; margin: 8px 0 14px; }
+    .highlight { background-color: var(--highlight-yellow); padding: 2px 7px; border-radius: 6px; font-weight: bold; }
+    .highlight-green { background-color: var(--highlight-green); padding: 2px 7px; border-radius: 6px; font-weight: bold; }
+    .pos-text { color: var(--pos-color); font-weight: bold; }
+    .neg-text { color: var(--neg-color); font-weight: bold; }
+    .arrow-anim { display: inline-block; color: #10b981; animation: pushArrow 1.5s infinite ease-in-out; font-weight: bold; }
+    @keyframes pushArrow {
+      0% { transform: translateX(0); opacity: 0.5; }
+      50% { transform: translateX(6px); opacity: 1; }
+      100% { transform: translateX(0); opacity: 0.5; }
+    }
+    .key-box {
+      background: var(--soft-bg); border: 1px solid var(--card-border);
+      border-left: 5px solid var(--primary); border-radius: var(--radius-md);
+      padding: 16px 20px; margin: 14px 0;
+    }
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 16px; margin: 14px 0; }
+    .two-col { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 16px; margin: 14px 0; }
+    .mini-card, .topic-card {
+      background: #ffffff; border: 1px solid var(--card-border); border-radius: var(--radius-md); padding: 18px 20px;
+    }
+    .table-wrap { width: 100%; overflow-x: auto; margin: 16px 0; border-radius: var(--radius-md); border: 1px solid var(--card-border); }
+    table { width: 100%; border-collapse: collapse; min-width: 520px; background: #ffffff; }
+    th, td { padding: 12px 14px; border-bottom: 1px solid var(--card-border); text-align: left; font-size: 1rem; line-height: 1.65; }
+    th { background: var(--bg-top); color: var(--secondary); font-weight: bold; }
+    tr:last-child td { border-bottom: none; }
+    code { background: #f1f5f9; padding: 2px 6px; border-radius: 6px; font-family: Consolas, monospace; font-size: 0.94em; color: #be185d; }
+    .sim-box { background: #ffffff; border: 2px dashed var(--primary); border-radius: var(--radius-md); padding: 20px; margin-top: 16px; }
+    .sim-title { font-weight: bold; color: var(--primary); font-size: 1.12rem; margin: 0 0 12px; display: flex; align-items: center; gap: 8px; }
+    .sim-controls { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 14px; align-items: center; }
+    .input-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px; margin-bottom: 14px; }
+    .input-group { background: var(--soft-bg); border: 1px solid var(--card-border); border-radius: 12px; padding: 10px 14px; }
+    .input-group label { display: flex; justify-content: space-between; font-weight: bold; font-size: 0.94rem; margin-bottom: 6px; color: var(--secondary); }
+    .input-group input, .input-group select, .input-group textarea {
+      width: 100%; padding: 8px 10px; border-radius: 8px; border: 1.5px solid var(--card-border);
+      font-size: 1rem; font-family: inherit; color: var(--text-main); background: #fff;
+    }
+    .input-group input[type="range"] { padding: 0; border: none; accent-color: var(--primary); }
+    .sim-stage { background: #fafafa; border: 1px solid #e5e7eb; border-radius: 12px; padding: 16px; text-align: center; }
+    .sim-stage svg { max-width: 100%; height: auto; }
+    .sim-result, .sim-status {
+      margin-top: 12px; padding: 14px 16px; border-radius: 12px; background: var(--soft-bg);
+      border: 1px solid var(--card-border); font-size: 1.02rem; line-height: 1.7; text-align: left;
+    }
+    .action-btn {
+      background: var(--primary); color: #ffffff; border: none; padding: 9px 18px; border-radius: 10px;
+      font-size: 0.98rem; font-weight: bold; cursor: pointer; font-family: inherit; transition: background 0.2s, transform 0.1s;
+    }
+    .action-btn:hover { background: var(--secondary); }
+    .action-btn:active { transform: scale(0.98); }
+    .action-btn.outline { background: #ffffff; color: var(--secondary); border: 2px solid var(--primary); }
+    .action-btn.outline:hover, .action-btn.outline.active { background: var(--primary); color: #ffffff; }
+    .quiz-header {
+      display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px;
+      background: var(--soft-bg); border: 1px solid var(--card-border); border-radius: 14px;
+      padding: 14px 18px; margin-bottom: 18px;
+    }
+    .score-pill { font-size: 1.08rem; font-weight: bold; color: var(--secondary); }
+    .quiz-item { background: #ffffff; border: 1px solid var(--card-border); border-radius: 14px; padding: 18px 20px; margin-bottom: 14px; }
+    .quiz-q { font-weight: bold; margin: 0 0 12px; font-size: 1.08rem; line-height: 1.65; }
+    .quiz-options { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 10px; }
+    .opt-btn {
+      text-align: left; padding: 11px 14px; border-radius: 10px; border: 1.5px solid var(--card-border);
+      background: #ffffff; color: var(--text-main); font-size: 1rem; cursor: pointer;
+      font-family: inherit; transition: all 0.18s;
+    }
+    .opt-btn:hover:not(:disabled) { border-color: var(--primary); background: var(--soft-bg); }
+    .opt-btn.correct { background: var(--ok-bg); border-color: var(--ok-color); color: var(--ok-color); font-weight: bold; }
+    .opt-btn.wrong { background: var(--err-bg); border-color: var(--err-color); color: var(--err-color); font-weight: bold; }
+    .quiz-feedback { margin-top: 10px; padding: 10px 14px; border-radius: 10px; font-size: 0.96rem; line-height: 1.6; display: none; }
+    .quiz-feedback.show { display: block; }
+    .quiz-feedback.ok { background: var(--ok-bg); color: var(--ok-color); }
+    .quiz-feedback.err { background: var(--err-bg); color: var(--err-color); }
+    .chapter-nav { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 12px; margin: 12px 0 20px; }
+    .chapter-nav a {
+      text-decoration: none; background: var(--card-bg); color: var(--secondary);
+      border: 2px solid var(--primary); padding: 10px 18px; border-radius: 12px; font-weight: bold; transition: all 0.2s;
+    }
+    .chapter-nav a:hover { background: var(--primary); color: #fff; }
+    .bar-track { background: #e5e7eb; height: 22px; border-radius: 999px; overflow: hidden; margin-top: 4px; }
+    .bar-fill { height: 100%; transition: width 0.25s ease; border-radius: 999px; }
+    /* Memory game cards */
+    .mem-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; max-width: 560px; margin: 14px auto; }
+    .mem-card {
+      height: 86px; border-radius: 14px; border: 2px solid var(--primary); background: var(--bg-top);
+      color: var(--secondary); font-size: 1.3rem; font-weight: bold; cursor: pointer;
+      display: flex; align-items: center; justify-content: center; transition: all 0.2s; user-select: none;
+    }
+    .mem-card.open { background: #ffffff; color: var(--text-main); border-color: #3b82f6; }
+    .mem-card.matched { background: var(--ok-bg); color: var(--ok-color); border-color: var(--ok-color); cursor: default; }
+    /* Big display for classroom tools */
+    .big-display {
+      font-size: clamp(2.8rem, 7vw, 4.8rem); font-weight: 800; color: var(--primary);
+      text-align: center; padding: 18px; background: #ffffff; border: 2px solid var(--card-border);
+      border-radius: 18px; margin: 12px 0; letter-spacing: 2px;
+    }
+    .team-card {
+      background: #ffffff; border: 2px solid var(--card-border); border-radius: 16px;
+      padding: 16px; text-align: center; transition: border-color 0.2s, transform 0.2s;
+    }
+    .team-card.leader { border-color: #f59e0b; box-shadow: 0 6px 18px rgba(245, 158, 11, 0.22); }
+    .team-score { font-size: 2.4rem; font-weight: 800; color: var(--primary); margin: 8px 0; }
+    body.large-text p, body.large-text li, body.large-text .sim-result, body.large-text .sim-status,
+    body.large-text .quiz-q, body.large-text .opt-btn, body.large-text .quiz-feedback { font-size: 1.38rem; line-height: 1.75; }
+    body.large-text th, body.large-text td { font-size: 1.28rem; }
+    body.large-text h2 { font-size: 1.85rem; }
+    body.large-text h3 { font-size: 1.48rem; }
+    footer { text-align: center; color: var(--text-muted); font-size: 0.95rem; margin-top: 16px; }
+    @media (max-width: 640px) {
+      nav { position: static; border-radius: 16px; }
+      .section-card { padding: 20px 16px; }
+      .mem-grid { grid-template-columns: repeat(4, 1fr); gap: 8px; }
+      .mem-card { height: 70px; font-size: 1.05rem; }
+    }
+</style>
+</head>
+<body>
+  <div class="falling-container" id="fallingContainer"></div>
+  <div class="container">
+    <div class="top-controls">
+      <div class="control-group"><a class="home-link" href="../index.html">⬅ 返回首頁</a></div>
+      <div class="control-group">
+        <span>🎨 主題：</span>
+        <button class="ctrl-btn active" data-theme="pink" onclick="setTheme('pink')">粉紅</button>
+        <button class="ctrl-btn" data-theme="yellow" onclick="setTheme('yellow')">淡黃</button>
+        <button class="ctrl-btn" data-theme="orange" onclick="setTheme('orange')">淡橘</button>
+      </div>
+      <div class="control-group">
+        <button class="ctrl-btn" id="fontToggleBtn" onclick="toggleLargeText()">🔍 切換投影大字模式</button>
+        <button class="ctrl-btn active" id="fallingToggleBtn" onclick="toggleFalling()">🌸 關閉飄落特效</button>
+      </div>
+    </div>
+
+    <header>
+      <span class="chapter-badge">綜合活動・童軍戶外技能</span>
+      <h1>🏕️ 童軍三上：方位角、繩結與無痕山林</h1>
+      <p>操作 <span class="highlight">互動指北針方位角與反方位角模擬器</span>、掌握五大必學童軍繩結用途，並實踐 <span class="highlight-green">無痕山林（LNT）七大原則</span>！</p>
+    </header>
+
+    <nav>
+      <a href="#compass">1. 方位角互動羅盤</a>
+      <a href="#knots">2. 五大必學繩結</a>
+      <a href="#lnt">3. 無痕山林與露營安全</a>
+      <a href="#quiz">4. 隨堂測驗 (8題)</a>
+    </nav>
+
+    
+    <section class="section-card" id="compass">
+      <h2>一、🧭 方位角與反方位角互動羅盤模擬器</h2>
+      <p>方位角是以<strong>正北方為 0°</strong>，依<strong>順時針</strong>方向量測至 360° 的角度；回程所需的<strong>反方位角</strong>計算口訣：<span class="highlight">小於 180° 就 ＋180°；大於等於 180° 就 －180°</span>！</p>
+      <div class="sim-box">
+        <div class="sim-title">🧭 互動模擬：拖拉滑桿或點選方位，即時觀察羅盤指向與反方位角</div>
+        <div class="sim-controls">
+          <button class="action-btn outline" onclick="setAzimuth(0)">北 0°</button>
+          <button class="action-btn outline" onclick="setAzimuth(45)">東北 45°</button>
+          <button class="action-btn outline" onclick="setAzimuth(90)">東 90°</button>
+          <button class="action-btn outline" onclick="setAzimuth(135)">東南 135°</button>
+          <button class="action-btn outline" onclick="setAzimuth(180)">南 180°</button>
+          <button class="action-btn outline" onclick="setAzimuth(225)">西南 225°</button>
+          <button class="action-btn outline" onclick="setAzimuth(270)">西 270°</button>
+          <button class="action-btn outline" onclick="setAzimuth(315)">西北 315°</button>
+        </div>
+        <div class="input-group" style="margin-bottom:14px;">
+          <label for="azSlider"><span>前進方位角（Azimuth）</span><span id="azVal">60°</span></label>
+          <input type="range" id="azSlider" min="0" max="359" value="60" oninput="drawCompass()">
+        </div>
+        <div class="sim-stage">
+          <svg id="compassSvg" viewBox="0 0 320 220" width="320" height="220" aria-label="童軍羅盤模擬"></svg>
+          <div class="sim-status" id="compassInfo"></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section-card" id="knots">
+      <h2>二、🪢 童軍五大必學實用繩結指南</h2>
+      <div class="sim-box">
+        <div class="sim-title">🪢 點選繩結名稱，查看主要用途、特性與打法口訣</div>
+        <div class="sim-controls">
+          <button class="action-btn outline active" onclick="showKnot('reef', this)">平結（Reef Knot）</button>
+          <button class="action-btn outline" onclick="showKnot('bowline', this)">稱人結（Bowline）</button>
+          <button class="action-btn outline" onclick="showKnot('clove', this)">雙套結（Clove Hitch）</button>
+          <button class="action-btn outline" onclick="showKnot('fig8', this)">八字結（Figure-Eight）</button>
+          <button class="action-btn outline" onclick="showKnot('fisher', this)">漁人結（Fisherman's）</button>
+        </div>
+        <div class="sim-status" id="knotInfo"></div>
+      </div>
+    </section>
+
+    <section class="section-card" id="lnt">
+      <h2>三、🌲 無痕山林（Leave No Trace）七大原則與營地安全</h2>
+      <div class="grid">
+        <div class="mini-card"><h3>1. 事前充分規劃與準備</h3><p>查詢天氣與路況、備齊保暖雨具頭燈、評估體能並留下留守計畫。</p></div>
+        <div class="mini-card"><h3>2. 在可承受地點行走宿營</h3><p>走在既有步道不抄捷徑、不踩踏脆弱植被，遠離乾涸溪床與落石區。</p></div>
+        <div class="mini-card"><h3>3. 適當處理垃圾維護環境</h3><p>「帶上山的全部帶下山」，包含果皮、茶葉渣與衛生紙。</p></div>
+        <div class="mini-card"><h3>4. 保持環境原有的風貌</h3><p>不採摘花木、不帶走石頭文物、不在岩石樹木刻字。</p></div>
+        <div class="mini-card"><h3>5. 減低用火對環境的衝擊</h3><p>優先使用輕量化登山爐具，離去前確認火源徹底熄滅降溫。</p></div>
+        <div class="mini-card"><h3>6. 尊重野生動植物</h3><p>保持安全距離觀察，<strong>絕不餵食</strong>野生動物以免干擾生態。</p></div>
+        <div class="mini-card"><h3>7. 考量其他的使用者</h3><p>山林中降低交談與音樂音量、禮讓上坡山友，共享寧靜自然。</p></div>
+      </div>
+    </section>
+
+    <section class="section-card" id="quiz">
+      <h2>📝 隨堂互動測驗（共 8 題）</h2>
+      <p>檢核童軍方位角換算、繩結用途與戶外無痕山林觀念！</p>
+      <div class="quiz-header">
+        <div class="score-pill" id="quizScore">作答進度：0 / 8 題 ｜ 答對：0 題</div>
+        <div style="display:flex; gap:8px; flex-wrap:wrap;">
+          <button class="action-btn outline" onclick="filterWrongOnly()">只看答錯題目</button>
+          <button class="action-btn outline" onclick="showAllQuiz()">顯示全部題目</button>
+          <button class="action-btn" onclick="resetQuiz()">↺ 重新測驗</button>
+        </div>
+      </div>
+      <div id="quizContainer"></div>
+    </section>
+  
+    <div class="chapter-nav"><a href="it-course.html">⬅ 上一頁：資訊科技</a><a href="tools.html">下一頁：實用工具與模擬實驗 ➡</a></div>
+
+    <footer>
+      <p>自然與資訊教學資源網 ｜ 童軍三上（GitHub Pages 獨立網頁版）</p>
+    </footer>
+  </div>
+
+  <script>
+    (function initCommon() {
+      const container = document.getElementById('fallingContainer');
+      if (container) {
+        const items = ['🍁', '🍃', '🌸', '🌼', '🌿'];
+        for (let i = 0; i < 18; i++) {
+          const item = document.createElement('span');
+          item.className = Math.random() > 0.5 ? 'leaf' : 'flower';
+          item.innerText = items[Math.floor(Math.random() * items.length)];
+          item.style.left = Math.random() * 100 + 'vw';
+          item.style.top = Math.random() * -20 + 'px';
+          item.style.fontSize = Math.random() * 14 + 16 + 'px';
+          item.style.animationDuration = Math.random() * 6 + 7 + 's';
+          item.style.animationDelay = Math.random() * 5 + 's';
+          container.appendChild(item);
+        }
+      }
+      window.setTheme = function(theme) {
+        document.body.classList.remove('theme-yellow', 'theme-orange');
+        if (theme === 'yellow') document.body.classList.add('theme-yellow');
+        if (theme === 'orange') document.body.classList.add('theme-orange');
+        document.querySelectorAll('[data-theme]').forEach(btn => {
+          btn.classList.toggle('active', btn.dataset.theme === theme);
+        });
+        try { localStorage.setItem('sci_theme', theme); } catch (e) {}
+      };
+      window.toggleLargeText = function(force) {
+        const isLarge = typeof force === 'boolean'
+          ? document.body.classList.toggle('large-text', force)
+          : document.body.classList.toggle('large-text');
+        const btn = document.getElementById('fontToggleBtn');
+        if (btn) {
+          btn.classList.toggle('active', isLarge);
+          btn.innerText = isLarge ? '🔍 恢復標準字級' : '🔍 切換投影大字模式';
+        }
+        try { localStorage.setItem('sci_large_text', isLarge ? '1' : '0'); } catch (e) {}
+      };
+      window.toggleFalling = function(force) {
+        const isOff = typeof force === 'boolean'
+          ? document.body.classList.toggle('no-falling', force)
+          : document.body.classList.toggle('no-falling');
+        const btn = document.getElementById('fallingToggleBtn');
+        if (btn) {
+          btn.classList.toggle('active', !isOff);
+          btn.innerText = isOff ? '🌸 開啟飄落特效' : '🌸 關閉飄落特效';
+        }
+        try { localStorage.setItem('sci_no_falling', isOff ? '1' : '0'); } catch (e) {}
+      };
+      try {
+        const t = localStorage.getItem('sci_theme');
+        if (t) window.setTheme(t);
+        if (localStorage.getItem('sci_large_text') === '1') window.toggleLargeText(true);
+        if (localStorage.getItem('sci_no_falling') === '1') window.toggleFalling(true);
+      } catch (e) {}
+    })();
+
+    function initQuiz(quizData) {
+      const container = document.getElementById('quizContainer');
+      const scoreEl = document.getElementById('quizScore');
+      if (!container) return;
+      const answers = {};
+      function updateScore() {
+        const done = Object.keys(answers).length;
+        let ok = 0;
+        for (const k in answers) if (answers[k] === quizData[k].ans) ok++;
+        scoreEl.textContent = `作答進度：${done} / ${quizData.length} 題 ｜ 答對：${ok} 題`;
+      }
+      function render() {
+        container.innerHTML = '';
+        quizData.forEach((item, idx) => {
+          const div = document.createElement('div');
+          div.className = 'quiz-item';
+          div.id = `q-item-${idx}`;
+          const opts = item.options.map((o, oi) => `<button class="opt-btn" data-q="${idx}" data-o="${oi}">${o}</button>`).join('');
+          div.innerHTML = `<div class="quiz-q">${idx + 1}. ${item.q}</div><div class="quiz-options">${opts}</div><div class="quiz-feedback" id="q-fb-${idx}"></div>`;
+          container.appendChild(div);
+        });
+        container.querySelectorAll('.opt-btn').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const qi = Number(btn.dataset.q), oi = Number(btn.dataset.o);
+            if (answers[qi] !== undefined) return;
+            answers[qi] = oi;
+            const item = quizData[qi];
+            document.getElementById(`q-item-${qi}`).querySelectorAll('.opt-btn').forEach((b, i) => {
+              b.disabled = true;
+              if (i === item.ans) b.classList.add('correct');
+              else if (i === oi) b.classList.add('wrong');
+            });
+            const fb = document.getElementById(`q-fb-${qi}`);
+            const right = oi === item.ans;
+            fb.className = `quiz-feedback show ${right ? 'ok' : 'err'}`;
+            fb.innerHTML = `${right ? '✅ 答對了！' : '❌ 答錯了，正確答案為 ' + item.options[item.ans]}<br><strong>觀念解析：</strong>${item.exp}`;
+            updateScore();
+          });
+        });
+        updateScore();
+      }
+      window.filterWrongOnly = () => quizData.forEach((item, idx) => {
+        const el = document.getElementById(`q-item-${idx}`);
+        el.style.display = (answers[idx] !== undefined && answers[idx] !== item.ans) ? 'block' : 'none';
+      });
+      window.showAllQuiz = () => quizData.forEach((_, idx) => {
+        document.getElementById(`q-item-${idx}`).style.display = 'block';
+      });
+      window.resetQuiz = () => { for (const k in answers) delete answers[k]; render(); };
+      render();
+    }
+
+
+    const pageQuiz = [{"q": "使用指北針行進時，測得目標山頭的「前進方位角」為 60°，則回程的「反方位角」應為多少度？", "options": ["(A) 120°", "(B) 180°", "(C) 240°", "(D) 300°"], "ans": 2, "exp": "方位角小於 180° 時，反方位角 ＝ 原方位角 ＋ 180° ＝ 60° ＋ 180° ＝ 240°。"}, {"q": "在羅盤方位角系統中，「正西方」與「東南方」分別對應幾度？", "options": ["(A) 90°、45°", "(B) 180°、225°", "(C) 270°、135°", "(D) 270°、315°"], "ans": 2, "exp": "正北 0°、正東 90°、東南 135°、正南 180°、正西 270°。"}, {"q": "欲將「兩條粗細相同的繩子」連接加長，且事後容易解開（也常用於急救三角巾包紮），應使用哪一種繩結？", "options": ["(A) 平結（Reef Knot）", "(B) 雙套結", "(C) 稱人結", "(D) 活結"], "ans": 0, "exp": "平結專用於連接兩條相同粗細的繩索與三角巾包紮，拉緊平服且易解開。"}, {"q": "被稱為「繩結之王」，套環絕不會越拉越緊勒傷人、常用於救生圈套或繫船的繩結是？", "options": ["(A) 平結", "(B) 稱人結（Bowline）", "(C) 雙半結", "(D) 漁人結"], "ans": 1, "exp": "稱人結（布林結）受力後繩環大小固定不滑動，非常安全且受力後仍容易解開，稱為繩結之王。"}, {"q": "搭設工程架或將繩子起頭固定在木柱／營釘上時，最常用哪一種繩結作為起結？", "options": ["(A) 雙套結（Clove Hitch）", "(B) 平結", "(C) 漁人結", "(D) 單結"], "ans": 0, "exp": "雙套結專門用來將繩索快速綁定在木棒、樹幹或營柱上，是營地工程起頭必備繩結。"}, {"q": "下列哪一項最符合「無痕山林（Leave No Trace, LNT）」七大準則的精神？", "options": ["(A) 把果皮菜渣丟在草叢當作天然肥料", "(B) 在營地隨意砍樹枝生營火", "(C) 事前充分規劃、在既有步道與營地活動、垃圾廚餘全部自行帶下山", "(D) 餵食野生獼猴增進互動"], "ans": 2, "exp": "果皮與廚餘在山區分解極慢且會吸引野生動物改變習性，所有垃圾與廚餘皆應帶下山。"}, {"q": "在野外紮營挑選營地時，下列哪一個地點「絕對不可」搭帳篷？", "options": ["(A) 地勢平坦、排水良好的高處草地", "(B) 乾涸的溪床中央或陡峭落石坡下方", "(C) 避風且有適度遮蔭處", "(D) 合法規劃之露營區"], "ans": 1, "exp": "乾涸溪床遇山區午後雷陣雨極易瞬間暴發山洪溪水暴漲，極度危險！"}, {"q": "進行野外生火炊事時，生火三要素（燃燒三要素）除了可燃物與助燃物（氧氣）外，還必須具備？", "options": ["(A) 達到燃點的溫度（熱源）", "(B) 大量水氣", "(C) 強烈狂風", "(D) 二氧化碳"], "ans": 0, "exp": "燃燒三要素：可燃物、助燃物（氧氣）、達到燃點；滅火（如澆水降溫、蓋土隔氧）即是移除其中任一要素。"}];
+    initQuiz(pageQuiz);
+
+    function dirName(deg) {
+      const dirs = ['正北 (N)', '東北 (NE)', '正東 (E)', '東南 (SE)', '正南 (S)', '西南 (SW)', '正西 (W)', '西北 (NW)'];
+      return dirs[Math.round(deg / 45) % 8];
+    }
+    function setAzimuth(v) {
+      document.getElementById('azSlider').value = v;
+      drawCompass();
+    }
+    function drawCompass() {
+      const az = Number(document.getElementById('azSlider').value);
+      const back = az < 180 ? az + 180 : az - 180;
+      document.getElementById('azVal').textContent = `${az}°（${dirName(az)}）`;
+
+      const cx = 160, cy = 110, r = 82;
+      const rad = (az - 90) * Math.PI / 180;
+      const nx = cx + (r - 14) * Math.cos(rad);
+      const ny = cy + (r - 14) * Math.sin(rad);
+      const bx = cx - (r - 22) * Math.cos(rad);
+      const by = cy - (r - 22) * Math.sin(rad);
+
+      document.getElementById('compassSvg').innerHTML = `
+        <circle cx="${cx}" cy="${cy}" r="${r}" fill="#ffffff" stroke="#475569" stroke-width="4"></circle>
+        <circle cx="${cx}" cy="${cy}" r="${r - 10}" fill="none" stroke="#cbd5e1" stroke-width="1.5" stroke-dasharray="4 4"></circle>
+        <text x="${cx}" y="${cy - r - 6}" text-anchor="middle" font-size="16" font-weight="bold" fill="#dc2626">N (0°)</text>
+        <text x="${cx + r + 14}" y="${cy + 5}" text-anchor="start" font-size="14" font-weight="bold" fill="#334155">E (90°)</text>
+        <text x="${cx}" y="${cy + r + 18}" text-anchor="middle" font-size="14" font-weight="bold" fill="#334155">S (180°)</text>
+        <text x="${cx - r - 14}" y="${cy + 5}" text-anchor="end" font-size="14" font-weight="bold" fill="#334155">W (270°)</text>
+        <line x1="${bx.toFixed(1)}" y1="${by.toFixed(1)}" x2="${nx.toFixed(1)}" y2="${ny.toFixed(1)}" stroke="#ef4444" stroke-width="6" stroke-linecap="round"></line>
+        <circle cx="${nx.toFixed(1)}" cy="${ny.toFixed(1)}" r="7" fill="#dc2626"></circle>
+        <circle cx="${bx.toFixed(1)}" cy="${by.toFixed(1)}" r="5" fill="#2563eb"></circle>
+        <circle cx="${cx}" cy="${cy}" r="6" fill="#0f172a"></circle>
+      `;
+
+      document.getElementById('compassInfo').innerHTML =
+        `🧭 <strong>前進方位角：</strong><span class="highlight">${az}°（約 ${dirName(az)}）</span><br>`
+        + `↩️ <strong>回程反方位角：</strong>${az}° ${az < 180 ? '＋' : '－'} 180° ＝ <span class="highlight-green">${back}°（約 ${dirName(back)}）</span>`;
+    }
+
+    const knotDB = {
+      reef: '🪢 <strong>平結（Reef Knot / Square Knot）：</strong><br>• <strong>用途：</strong>連接兩條<strong>粗細與材質相同</strong>的繩子、急救<strong>三角巾包紮</strong>、打包物品。<br>• <strong>口訣：</strong>「左壓右、右壓左」（注意：不可綁成錯的「祖母結」，也不可用於粗細不同的繩子或攀岩救生！）。',
+      bowline: '👑 <strong>稱人結（Bowline・繩結之王）：</strong><br>• <strong>用途：</strong>高空與水上<strong>救生套環</strong>、繫綁帳篷營繩或船隻。<br>• <strong>特性：</strong>形成的固定繩環<strong>絕不會滑動勒緊</strong>，受力極大後依然能輕易「折背」解開。<br>• <strong>口訣：</strong>「小兔子鑽出洞、繞大樹一圈、再鑽回洞裡！」',
+      clove: '🪵 <strong>雙套結（Clove Hitch）：</strong><br>• <strong>用途：</strong>將繩子固定在木棍、樹幹或營柱上，是童軍<strong>方回結、十字結等營地工程的起結與終結</strong>。<br>• <strong>特性：</strong>打法快速且容易調整繩長。',
+      fig8: '8️⃣ <strong>八字結（Figure-Eight Knot）：</strong><br>• <strong>用途：</strong>繩尾防脫落止結（防止繩子滑出滑輪），雙八字結則是現代登山攀岩最安全的吊帶繫結。<br>• <strong>特性：</strong>比單結體積更大、強度更高且受力後容易解開。',
+      fisher: '🎣 <strong>漁人結（Fisherman's Knot）：</strong><br>• <strong>用途：</strong>連接兩條<strong>細滑、潮濕或有彈性的繩索</strong>（如釣魚線、營繩）。<br>• <strong>特性：</strong>由兩個對向單結互相卡緊，越拉越牢靠。'
+    };
+    function showKnot(k, btn) {
+      document.getElementById('knotInfo').innerHTML = knotDB[k];
+      if (btn) { btn.parentElement.querySelectorAll('.action-btn').forEach(b => b.classList.remove('active')); btn.classList.add('active'); }
+    }
+    drawCompass();
+    showKnot('reef');
+  
+  </script>
+</body>
+</html>

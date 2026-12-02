@@ -1,0 +1,504 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>自然二下 Ch1 化學反應｜自然與資訊教學資源網</title>
+  <style>
+    :root {
+      --bg-top: #ffe4ec;
+      --bg-bottom: #ffffff;
+      --text-main: #4a2a35;
+      --text-muted: #7a4b5c;
+      --primary: #e86a8a;
+      --secondary: #d65c7a;
+      --card-bg: rgba(255, 255, 255, 0.95);
+      --card-border: #f7c6d4;
+      --soft-bg: #fff9fb;
+      --highlight-yellow: #fef08a;
+      --highlight-green: #bbf7d0;
+      --pos-color: #ef4444;
+      --neg-color: #2563eb;
+      --ok-color: #15803d;
+      --ok-bg: #dcfce7;
+      --err-color: #b91c1c;
+      --err-bg: #fee2e2;
+      --radius-lg: 20px;
+      --radius-md: 14px;
+    }
+    body.theme-yellow {
+      --bg-top: #fff9db;
+      --text-main: #5c4a1d;
+      --text-muted: #7d6731;
+      --primary: #c9a227;
+      --secondary: #a88b1f;
+      --card-border: #f0df9c;
+      --soft-bg: #fffdf2;
+    }
+    body.theme-orange {
+      --bg-top: #fff0e0;
+      --text-main: #5a3520;
+      --text-muted: #825338;
+      --primary: #f28c38;
+      --secondary: #d8732f;
+      --card-border: #f5cba7;
+      --soft-bg: #fff9f2;
+    }
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      font-family: "Microsoft JhengHei", "Noto Sans TC", sans-serif;
+      background: linear-gradient(180deg, var(--bg-top) 0%, var(--bg-bottom) 100%);
+      color: var(--text-main);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: flex-start;
+      padding: 20px 20px 100px 20px;
+      overflow-y: auto;
+      position: relative;
+      transition: background 0.3s ease, color 0.3s ease;
+    }
+    .falling-container {
+      position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+      pointer-events: none; z-index: 0; overflow: hidden;
+    }
+    body.no-falling .falling-container { display: none; }
+    .leaf, .flower { position: absolute; display: inline-block; animation: fall linear infinite; }
+    @keyframes fall {
+      0% { transform: translateY(-20px) translateX(0) rotate(0deg); opacity: 0.72; }
+      100% { transform: translateY(105vh) translateX(70px) rotate(360deg); opacity: 0.32; }
+    }
+    .container { width: 100%; max-width: 1120px; z-index: 1; }
+    .top-controls {
+      display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center;
+      gap: 10px; background: var(--card-bg); border: 1px solid var(--card-border);
+      border-radius: 16px; padding: 10px 18px; margin-bottom: 18px;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+    }
+    .control-group { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; font-size: 0.95rem; font-weight: bold; }
+    .home-link {
+      display: inline-flex; align-items: center; gap: 6px; text-decoration: none;
+      background: var(--primary); color: #ffffff; padding: 7px 15px; border-radius: 999px;
+      font-size: 0.92rem; font-weight: bold; transition: background 0.2s;
+    }
+    .home-link:hover { background: var(--secondary); }
+    .ctrl-btn {
+      border: 1px solid var(--card-border); background: #fff; color: var(--text-main);
+      padding: 5px 12px; border-radius: 999px; cursor: pointer; font-size: 0.9rem;
+      font-weight: bold; font-family: inherit; transition: all 0.2s;
+    }
+    .ctrl-btn:hover, .ctrl-btn.active { background: var(--primary); color: #fff; border-color: var(--primary); }
+    header {
+      text-align: center; padding: 32px 24px 26px; background: var(--card-bg);
+      border: 1px solid var(--card-border); border-radius: var(--radius-lg);
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.06); margin-bottom: 22px;
+    }
+    .chapter-badge, .badge {
+      display: inline-block; background: var(--bg-top); color: var(--secondary);
+      font-weight: bold; padding: 4px 14px; border-radius: 999px; font-size: 0.88rem;
+      margin-bottom: 10px; width: fit-content;
+    }
+    h1 { color: var(--primary); margin: 0 0 10px; font-size: clamp(1.75rem, 3.2vw, 2.4rem); }
+    header p { font-size: clamp(1.02rem, 1.8vw, 1.18rem); margin: 0 auto; max-width: 800px; line-height: 1.75; }
+    nav {
+      display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; margin-bottom: 26px;
+      position: sticky; top: 10px; z-index: 10; padding: 8px 12px;
+      background: rgba(255, 255, 255, 0.88); backdrop-filter: blur(8px);
+      border-radius: 999px; border: 1px solid var(--card-border);
+      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.05);
+    }
+    nav a {
+      text-decoration: none; background: #ffffff; color: var(--secondary);
+      border: 2px solid var(--primary); padding: 7px 16px; border-radius: 999px;
+      font-weight: bold; font-size: 0.96rem; transition: all 0.2s ease;
+    }
+    nav a:hover { background: var(--primary); color: #ffffff; }
+    .section-card {
+      background: var(--card-bg); border: 1px solid var(--card-border);
+      border-radius: var(--radius-lg); padding: 26px 28px; margin-bottom: 26px;
+      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.05); scroll-margin-top: 84px;
+    }
+    h2 {
+      color: var(--secondary); margin: 0 0 14px; border-left: 6px solid var(--primary);
+      padding-left: 12px; font-size: clamp(1.3rem, 2.2vw, 1.65rem);
+    }
+    h3 { color: var(--secondary); margin: 16px 0 8px; font-size: 1.2rem; }
+    p, li { font-size: 1.05rem; line-height: 1.8; }
+    ul, ol { padding-left: 22px; margin: 8px 0 14px; }
+    .highlight { background-color: var(--highlight-yellow); padding: 2px 7px; border-radius: 6px; font-weight: bold; }
+    .highlight-green { background-color: var(--highlight-green); padding: 2px 7px; border-radius: 6px; font-weight: bold; }
+    .pos-text { color: var(--pos-color); font-weight: bold; }
+    .neg-text { color: var(--neg-color); font-weight: bold; }
+    .arrow-anim { display: inline-block; color: #10b981; animation: pushArrow 1.5s infinite ease-in-out; font-weight: bold; }
+    @keyframes pushArrow {
+      0% { transform: translateX(0); opacity: 0.5; }
+      50% { transform: translateX(6px); opacity: 1; }
+      100% { transform: translateX(0); opacity: 0.5; }
+    }
+    .key-box {
+      background: var(--soft-bg); border: 1px solid var(--card-border);
+      border-left: 5px solid var(--primary); border-radius: var(--radius-md);
+      padding: 16px 20px; margin: 14px 0;
+    }
+    .formula-box {
+      text-align: center; background: var(--soft-bg); border: 2px solid var(--card-border);
+      border-radius: 14px; padding: 16px 18px; margin: 14px 0;
+      font-size: 1.32rem; font-weight: bold; color: var(--secondary);
+    }
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 16px; margin: 14px 0; }
+    .two-col { display: grid; grid-template-columns: repeat(auto-fit, minmax(290px, 1fr)); gap: 16px; margin: 14px 0; }
+    .mini-card, .topic-card {
+      background: #ffffff; border: 1px solid var(--card-border); border-radius: var(--radius-md); padding: 18px 20px;
+    }
+    .table-wrap { width: 100%; overflow-x: auto; margin: 16px 0; border-radius: var(--radius-md); border: 1px solid var(--card-border); }
+    table { width: 100%; border-collapse: collapse; min-width: 540px; background: #ffffff; }
+    th, td { padding: 12px 14px; border-bottom: 1px solid var(--card-border); text-align: left; font-size: 1rem; line-height: 1.65; }
+    th { background: var(--bg-top); color: var(--secondary); font-weight: bold; }
+    tr:last-child td { border-bottom: none; }
+    .sim-box { background: #ffffff; border: 2px dashed var(--primary); border-radius: var(--radius-md); padding: 20px; margin-top: 18px; }
+    .sim-title { font-weight: bold; color: var(--primary); font-size: 1.12rem; margin: 0 0 12px; display: flex; align-items: center; gap: 8px; }
+    .sim-controls { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 14px; align-items: center; }
+    .input-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px; margin-bottom: 14px; }
+    .input-group { background: var(--soft-bg); border: 1px solid var(--card-border); border-radius: 12px; padding: 10px 14px; }
+    .input-group label { display: flex; justify-content: space-between; font-weight: bold; font-size: 0.94rem; margin-bottom: 6px; color: var(--secondary); }
+    .input-group input, .input-group select {
+      width: 100%; padding: 8px 10px; border-radius: 8px; border: 1.5px solid var(--card-border);
+      font-size: 1rem; font-family: inherit; color: var(--text-main); background: #fff;
+    }
+    .input-group input[type="range"] { padding: 0; border: none; accent-color: var(--primary); }
+    .sim-stage { background: #fafafa; border: 1px solid #e5e7eb; border-radius: 12px; padding: 16px; text-align: center; }
+    .sim-stage svg { max-width: 100%; height: auto; }
+    .sim-result, .sim-status {
+      margin-top: 12px; padding: 14px 16px; border-radius: 12px; background: var(--soft-bg);
+      border: 1px solid var(--card-border); font-size: 1.02rem; line-height: 1.7; text-align: left;
+    }
+    .action-btn {
+      background: var(--primary); color: #ffffff; border: none; padding: 9px 18px; border-radius: 10px;
+      font-size: 0.98rem; font-weight: bold; cursor: pointer; font-family: inherit; transition: background 0.2s, transform 0.1s;
+    }
+    .action-btn:hover { background: var(--secondary); }
+    .action-btn:active { transform: scale(0.98); }
+    .action-btn.outline { background: #ffffff; color: var(--secondary); border: 2px solid var(--primary); }
+    .action-btn.outline:hover, .action-btn.outline.active { background: var(--primary); color: #ffffff; }
+    .quiz-header {
+      display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px;
+      background: var(--soft-bg); border: 1px solid var(--card-border); border-radius: 14px;
+      padding: 14px 18px; margin-bottom: 18px;
+    }
+    .score-pill { font-size: 1.08rem; font-weight: bold; color: var(--secondary); }
+    .quiz-item { background: #ffffff; border: 1px solid var(--card-border); border-radius: 14px; padding: 18px 20px; margin-bottom: 14px; }
+    .quiz-q { font-weight: bold; margin: 0 0 12px; font-size: 1.08rem; line-height: 1.65; }
+    .quiz-options { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 10px; }
+    .opt-btn {
+      text-align: left; padding: 11px 14px; border-radius: 10px; border: 1.5px solid var(--card-border);
+      background: #ffffff; color: var(--text-main); font-size: 1rem; cursor: pointer;
+      font-family: inherit; transition: all 0.18s;
+    }
+    .opt-btn:hover:not(:disabled) { border-color: var(--primary); background: var(--soft-bg); }
+    .opt-btn.correct { background: var(--ok-bg); border-color: var(--ok-color); color: var(--ok-color); font-weight: bold; }
+    .opt-btn.wrong { background: var(--err-bg); border-color: var(--err-color); color: var(--err-color); font-weight: bold; }
+    .quiz-feedback { margin-top: 10px; padding: 10px 14px; border-radius: 10px; font-size: 0.96rem; line-height: 1.6; display: none; }
+    .quiz-feedback.show { display: block; }
+    .quiz-feedback.ok { background: var(--ok-bg); color: var(--ok-color); }
+    .quiz-feedback.err { background: var(--err-bg); color: var(--err-color); }
+    .chapter-nav { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 12px; margin: 12px 0 20px; }
+    .chapter-nav a {
+      text-decoration: none; background: var(--card-bg); color: var(--secondary);
+      border: 2px solid var(--primary); padding: 10px 18px; border-radius: 12px; font-weight: bold; transition: all 0.2s;
+    }
+    .chapter-nav a:hover { background: var(--primary); color: #fff; }
+    body.large-text p, body.large-text li, body.large-text .sim-result, body.large-text .sim-status,
+    body.large-text .quiz-q, body.large-text .opt-btn, body.large-text .quiz-feedback { font-size: 1.38rem; line-height: 1.75; }
+    body.large-text th, body.large-text td { font-size: 1.28rem; }
+    body.large-text h2 { font-size: 1.85rem; }
+    body.large-text h3 { font-size: 1.48rem; }
+    footer { text-align: center; color: var(--text-muted); font-size: 0.95rem; margin-top: 16px; }
+    @media (max-width: 640px) {
+      nav { position: static; border-radius: 16px; }
+      .section-card { padding: 20px 16px; }
+    }
+</style>
+</head>
+<body>
+  <div class="falling-container" id="fallingContainer"></div>
+  <div class="container">
+    <div class="top-controls">
+      <div class="control-group"><a class="home-link" href="../index.html">⬅ 返回首頁</a></div>
+      <div class="control-group">
+        <span>🎨 主題：</span>
+        <button class="ctrl-btn active" data-theme="pink" onclick="setTheme('pink')">粉紅</button>
+        <button class="ctrl-btn" data-theme="yellow" onclick="setTheme('yellow')">淡黃</button>
+        <button class="ctrl-btn" data-theme="orange" onclick="setTheme('orange')">淡橘</button>
+      </div>
+      <div class="control-group">
+        <button class="ctrl-btn" id="fontToggleBtn" onclick="toggleLargeText()">🔍 切換投影大字模式</button>
+        <button class="ctrl-btn active" id="fallingToggleBtn" onclick="toggleFalling()">🌸 關閉飄落特效</button>
+      </div>
+    </div>
+
+    <header>
+      <span class="chapter-badge">國中自然（二下）理化 Ch1</span>
+      <h1>⚗️ 質量守恆、化學計量與莫耳</h1>
+      <p>精通 <span class="highlight">質量守恆定律</span>、化學方程式平衡技巧，並用 <span class="highlight-green">莫耳數與粒子數互動換算器</span> 秒殺化學計量題！</p>
+    </header>
+
+    <nav>
+      <a href="#mass">1. 質量守恆定律</a>
+      <a href="#mole">2. 原子量、分子量與莫耳</a>
+      <a href="#balance">3. 方程式平衡練習</a>
+      <a href="#quiz">4. 隨堂測驗 (10題)</a>
+    </nav>
+
+    
+    <section class="section-card" id="mass">
+      <h2>一、質量守恆定律（拉瓦節提出）</h2>
+      <div class="key-box">
+        <strong>⚖️ 核心概念：</strong>任何化學反應在反應前後，<strong>原子的種類與數目完全不變</strong>（只是重新排列組合），因此<strong>反應物總質量 ＝ 生成物總質量</strong>！<br>
+        • <strong>開放空間的迷思：</strong>燃燒木炭變輕（CO₂ 氣體逸散）、鐵釘生鏽變重（結合空氣中 O₂），若把進出系統的氣體都算進去，<strong>所有化學反應一律遵守質量守恆定律</strong>！
+      </div>
+      <ul>
+        <li><strong>氯化鈣 ＋ 碳酸鈉（沉澱實驗）：</strong>產生白色<strong>碳酸鈣（CaCO₃）</strong>沉澱，無氣體逸散，反應前後總質量不變。</li>
+        <li><strong>大理石 ＋ 稀鹽酸（產氣實驗）：</strong>產生 CO₂ 氣體，<strong>密閉</strong>容器總質量不變；<strong>打開瓶蓋</strong>則因氣體逸散導致秤重變輕。</li>
+      </ul>
+    </section>
+
+    <section class="section-card" id="mole">
+      <h2>二、原子量、分子量與莫耳（Mole）</h2>
+      <div class="formula-box">莫耳數 n ＝ 質量（g） ÷ 分子量（M） ＝ 粒子個數 ÷ (6 × 10²³)</div>
+      <ul>
+        <li><strong>原子量基準：</strong>以 <strong>碳-12（¹²C）＝ 12</strong> 為比較標準（常見必背原子量：H=1、C=12、N=14、O=16、Na=23、S=32、Cl=35.5、Ca=40）。</li>
+        <li><strong>亞佛加厥數：</strong>1 莫耳（1 mol）包含 <strong>6 × 10²³ 個</strong>粒子，且 1 莫耳物質的質量（公克數）恰等於其<strong>原子量或分子量</strong>！</li>
+      </ul>
+
+      <div class="sim-box">
+        <div class="sim-title">🧮 互動模擬 1：分子量、莫耳數與粒子數即時換算器</div>
+        <div class="input-grid">
+          <div class="input-group">
+            <label for="molSub">選擇國中必考物質</label>
+            <select id="molSub" onchange="calcMole()">
+              <option value="H2O|18|3" selected>水 H₂O（分子量 18）</option>
+              <option value="CO2|44|3">二氧化碳 CO₂（分子量 44）</option>
+              <option value="O2|32|2">氧氣 O₂（分子量 32）</option>
+              <option value="CH4|16|5">甲烷 CH₄（分子量 16）</option>
+              <option value="CaCO3|100|5">碳酸鈣 CaCO₃（式量 100）</option>
+              <option value="C6H12O6|180|24">葡萄糖 C₆H₁₂O₆（分子量 180）</option>
+            </select>
+          </div>
+          <div class="input-group"><label for="molGram">物質質量（公克 g）</label><input type="number" id="molGram" value="36" min="0.1" step="0.5" oninput="calcMole()"></div>
+        </div>
+        <div class="sim-result" id="moleResult"></div>
+      </div>
+    </section>
+
+    <section class="section-card" id="balance">
+      <h2>三、化學反應式係數意義與互動平衡練習</h2>
+      <p>平衡後的化學反應式，其係數比 ＝ <strong>分子數比 ＝ 莫耳數比</strong>（注意：<strong>不等於</strong>質量比！質量比需再乘以各自的分子量）。</p>
+      <div class="sim-box">
+        <div class="sim-title">⚖️ 互動模擬 2：化學方程式平衡挑戰（填入最簡整數係數）</div>
+        <div class="sim-controls">
+          <button class="action-btn outline active" onclick="loadEq(0, this)">題目 1：水的生成</button>
+          <button class="action-btn outline" onclick="loadEq(1, this)">題目 2：雙氧水分解</button>
+          <button class="action-btn outline" onclick="loadEq(2, this)">題目 3：甲烷燃燒</button>
+          <button class="action-btn outline" onclick="loadEq(3, this)">題目 4：鎂帶燃燒</button>
+        </div>
+        <div class="sim-stage">
+          <div id="eqDisplay" style="font-size:1.35rem; font-weight:bold; display:flex; flex-wrap:wrap; justify-content:center; align-items:center; gap:8px; margin:12px 0;"></div>
+          <button class="action-btn" onclick="checkEq()">✅ 檢查是否平衡</button>
+          <div class="sim-status" id="eqStatus">請在上方空格輸入最簡整數係數，再按檢查！</div>
+        </div>
+      </div>
+    </section>
+  
+
+    <section class="section-card" id="quiz">
+      <h2>📝 隨堂互動測驗（共 10 題）</h2>
+      <p>點選選項即可立即核對答案與觀念解析，並可篩選錯題反覆複習！</p>
+      <div class="quiz-header">
+        <div class="score-pill" id="quizScore">作答進度：0 / 10 題 ｜ 答對：0 題</div>
+        <div style="display:flex; gap:8px; flex-wrap:wrap;">
+          <button class="action-btn outline" onclick="filterWrongOnly()">只看答錯題目</button>
+          <button class="action-btn outline" onclick="showAllQuiz()">顯示全部題目</button>
+          <button class="action-btn" onclick="resetQuiz()">↺ 重新測驗</button>
+        </div>
+      </div>
+      <div id="quizContainer"></div>
+    </section>
+
+    <div class="chapter-nav"><a href="sci-2a-ch6.html">⬅ 上一單元：二上 Ch6 元素與化合物</a><a href="sci-2b-ch2.html">下一單元：二下 Ch2 氧化還原反應 ➡</a></div>
+
+    <footer>
+      <p>自然與資訊教學資源網 ｜ 自然二下 Ch1 化學反應（GitHub Pages 獨立網頁版）</p>
+    </footer>
+  </div>
+
+  <script>
+    (function initCommon() {
+      const container = document.getElementById('fallingContainer');
+      if (container) {
+        const items = ['🍁', '🍃', '🌸', '🌼', '🌿'];
+        for (let i = 0; i < 18; i++) {
+          const item = document.createElement('span');
+          item.className = Math.random() > 0.5 ? 'leaf' : 'flower';
+          item.innerText = items[Math.floor(Math.random() * items.length)];
+          item.style.left = Math.random() * 100 + 'vw';
+          item.style.top = Math.random() * -20 + 'px';
+          item.style.fontSize = Math.random() * 14 + 16 + 'px';
+          item.style.animationDuration = Math.random() * 6 + 7 + 's';
+          item.style.animationDelay = Math.random() * 5 + 's';
+          container.appendChild(item);
+        }
+      }
+      window.setTheme = function(theme) {
+        document.body.classList.remove('theme-yellow', 'theme-orange');
+        if (theme === 'yellow') document.body.classList.add('theme-yellow');
+        if (theme === 'orange') document.body.classList.add('theme-orange');
+        document.querySelectorAll('[data-theme]').forEach(btn => {
+          btn.classList.toggle('active', btn.dataset.theme === theme);
+        });
+        try { localStorage.setItem('sci_theme', theme); } catch (e) {}
+      };
+      window.toggleLargeText = function(force) {
+        const isLarge = typeof force === 'boolean'
+          ? document.body.classList.toggle('large-text', force)
+          : document.body.classList.toggle('large-text');
+        const btn = document.getElementById('fontToggleBtn');
+        if (btn) {
+          btn.classList.toggle('active', isLarge);
+          btn.innerText = isLarge ? '🔍 恢復標準字級' : '🔍 切換投影大字模式';
+        }
+        try { localStorage.setItem('sci_large_text', isLarge ? '1' : '0'); } catch (e) {}
+      };
+      window.toggleFalling = function(force) {
+        const isOff = typeof force === 'boolean'
+          ? document.body.classList.toggle('no-falling', force)
+          : document.body.classList.toggle('no-falling');
+        const btn = document.getElementById('fallingToggleBtn');
+        if (btn) {
+          btn.classList.toggle('active', !isOff);
+          btn.innerText = isOff ? '🌸 開啟飄落特效' : '🌸 關閉飄落特效';
+        }
+        try { localStorage.setItem('sci_no_falling', isOff ? '1' : '0'); } catch (e) {}
+      };
+      try {
+        const t = localStorage.getItem('sci_theme');
+        if (t) window.setTheme(t);
+        if (localStorage.getItem('sci_large_text') === '1') window.toggleLargeText(true);
+        if (localStorage.getItem('sci_no_falling') === '1') window.toggleFalling(true);
+      } catch (e) {}
+    })();
+
+    function initQuiz(quizData) {
+      const container = document.getElementById('quizContainer');
+      const scoreEl = document.getElementById('quizScore');
+      if (!container) return;
+      const answers = {};
+      function updateScore() {
+        const done = Object.keys(answers).length;
+        let ok = 0;
+        for (const k in answers) if (answers[k] === quizData[k].ans) ok++;
+        scoreEl.textContent = `作答進度：${done} / ${quizData.length} 題 ｜ 答對：${ok} 題`;
+      }
+      function render() {
+        container.innerHTML = '';
+        quizData.forEach((item, idx) => {
+          const div = document.createElement('div');
+          div.className = 'quiz-item';
+          div.id = `q-item-${idx}`;
+          const opts = item.options.map((o, oi) => `<button class="opt-btn" data-q="${idx}" data-o="${oi}">${o}</button>`).join('');
+          div.innerHTML = `<div class="quiz-q">${idx + 1}. ${item.q}</div><div class="quiz-options">${opts}</div><div class="quiz-feedback" id="q-fb-${idx}"></div>`;
+          container.appendChild(div);
+        });
+        container.querySelectorAll('.opt-btn').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const qi = Number(btn.dataset.q), oi = Number(btn.dataset.o);
+            if (answers[qi] !== undefined) return;
+            answers[qi] = oi;
+            const item = quizData[qi];
+            document.getElementById(`q-item-${qi}`).querySelectorAll('.opt-btn').forEach((b, i) => {
+              b.disabled = true;
+              if (i === item.ans) b.classList.add('correct');
+              else if (i === oi) b.classList.add('wrong');
+            });
+            const fb = document.getElementById(`q-fb-${qi}`);
+            const right = oi === item.ans;
+            fb.className = `quiz-feedback show ${right ? 'ok' : 'err'}`;
+            fb.innerHTML = `${right ? '✅ 答對了！' : '❌ 答錯了，正確答案為 ' + item.options[item.ans]}<br><strong>觀念解析：</strong>${item.exp}`;
+            updateScore();
+          });
+        });
+        updateScore();
+      }
+      window.filterWrongOnly = () => quizData.forEach((item, idx) => {
+        const el = document.getElementById(`q-item-${idx}`);
+        el.style.display = (answers[idx] !== undefined && answers[idx] !== item.ans) ? 'block' : 'none';
+      });
+      window.showAllQuiz = () => quizData.forEach((_, idx) => {
+        document.getElementById(`q-item-${idx}`).style.display = 'block';
+      });
+      window.resetQuiz = () => { for (const k in answers) delete answers[k]; render(); };
+      render();
+    }
+
+    const pageQuiz = [{"q": "關於「質量守恆定律」的敘述，下列何者正確？", "options": ["(A) 鐵釘生鏽後變重，故不遵守質量守恆", "(B) 紙張燃燒後灰燼變輕，故不遵守質量守恆", "(C) 所有化學反應在計入所有反應物與生成物後，皆遵守質量守恆", "(D) 只有不會產生氣體的反應才遵守質量守恆"], "ans": 2, "exp": "化學反應只是原子重新排列，原子種類與數目不變，因此計入逸散或結合的氣體後一律遵守質量守恆。"}, {"q": "已知原子量 C＝12、O＝16，則 88 公克的二氧化碳（CO₂）含有多少莫耳的二氧化碳分子？", "options": ["(A) 0.5 mol", "(B) 1 mol", "(C) 2 mol", "(D) 4 mol"], "ans": 2, "exp": "CO₂ 分子量 ＝ 12 ＋ 16×2 ＝ 44；莫耳數 ＝ 88 ÷ 44 ＝ 2 mol。"}, {"q": "承上題，2 莫耳的二氧化碳（CO₂）分子中，總共含有多少莫耳的「氧原子（O）」？", "options": ["(A) 1 mol", "(B) 2 mol", "(C) 4 mol", "(D) 6 mol"], "ans": 2, "exp": "每 1 個 CO₂ 分子含 2 個氧原子，故 2 mol CO₂ 含 2 × 2 ＝ 4 mol 氧原子。"}, {"q": "已知分子量 H₂O＝18，請問 9 公克的純水中含有多少個水分子？", "options": ["(A) 3 × 10²³ 個", "(B) 6 × 10²³ 個", "(C) 1.2 × 10²⁴ 個", "(D) 1.8 × 10²⁴ 個"], "ans": 0, "exp": "莫耳數 ＝ 9 ÷ 18 ＝ 0.5 mol；分子數 ＝ 0.5 × 6×10²³ ＝ 3 × 10²³ 個。"}, {"q": "在化學反應 2H₂ ＋ O₂ ➔ 2H₂O 中，係數比 2：1：2 代表的物理意義為？", "options": ["(A) 質量比為 2：1：2", "(B) 莫耳數比與分子數比為 2：1：2", "(C) 密度比為 2：1：2", "(D) 原子量比為 2：1：2"], "ans": 1, "exp": "係數比等於分子數比與莫耳數比；質量比需再乘分子量，為 (2×2)：(1×32)：(2×18) ＝ 1：8：9。"}, {"q": "將 4 公克氫氣（H₂=2）與 32 公克氧氣（O₂=32）完全反應生成水（H₂O=18），最多可產生多少公克的水？", "options": ["(A) 18 公克", "(B) 32 公克", "(C) 36 公克", "(D) 72 公克"], "ans": 2, "exp": "2 mol H₂ 與 1 mol O₂ 恰好完全反應生成 2 mol H₂O，質量 ＝ 4 ＋ 32 ＝ 36 公克。"}, {"q": "若某化學反應 A ＋ 2B ➔ C 中，10 g 的 A 與足量的 B 反應後生成 26 g 的 C，則實際參與反應的 B 有多少公克？", "options": ["(A) 8 公克", "(B) 16 公克", "(C) 20 公克", "(D) 36 公克"], "ans": 1, "exp": "依質量守恆：反應掉的 A ＋ 反應掉的 B ＝ 生成的 C ➔ 10 ＋ B ＝ 26 ➔ B ＝ 16 公克。"}, {"q": "平衡化學反應式：a C₃H₈ ＋ b O₂ ➔ c CO₂ ＋ d H₂O，最簡整數係數總和（a＋b＋c＋d）為？", "options": ["(A) 10", "(B) 12", "(C) 13", "(D) 15"], "ans": 2, "exp": "C₃H₈ ＋ 5 O₂ ➔ 3 CO₂ ＋ 4 H₂O，係數總和 ＝ 1 ＋ 5 ＋ 3 ＋ 4 ＝ 13。"}, {"q": "現今國際標準訂定原子量所採用的比較基準原子是？", "options": ["(A) 氫-1", "(B) 氧-16", "(C) 碳-12", "(D) 氮-14"], "ans": 2, "exp": "國際統一以碳-12（¹²C）的原子量定為 12 作為所有元素原子量的比較基準。"}, {"q": "相同質量（皆為 16 公克）的甲烷（CH₄=16）與氧氣（O₂=32），何者所含的「分子個數」較多？", "options": ["(A) 甲烷較多", "(B) 氧氣較多", "(C) 兩者一樣多", "(D) 無法比較"], "ans": 0, "exp": "甲烷莫耳數 ＝ 16/16 ＝ 1 mol；氧氣莫耳數 ＝ 16/32 ＝ 0.5 mol，故甲烷分子數為氧氣的 2 倍。"}];
+    initQuiz(pageQuiz);
+
+    function calcMole() {
+      const [formula, mwStr, atomsStr] = document.getElementById('molSub').value.split('|');
+      const mw = Number(mwStr), atomsPerMol = Number(atomsStr);
+      const g = Math.max(0, Number(document.getElementById('molGram').value) || 0);
+      const mol = g / mw;
+      const molec = mol * 6;
+      const totalAtoms = mol * atomsPerMol;
+      document.getElementById('moleResult').innerHTML =
+        `⚗️ <strong>物質 ${formula}（分子量 ${mw}）：</strong><br>`
+        + `莫耳數 n ＝ ${g} ÷ ${mw} ＝ <span class="highlight">${mol.toFixed(2)} mol</span><br>`
+        + `分子總個數 ＝ ${mol.toFixed(2)} × (6 × 10²³) ＝ <strong>${molec.toFixed(2)} × 10²³ 個分子</strong><br>`
+        + `內含總原子莫耳數（每分子含 ${atomsPerMol} 個原子）＝ <span class="highlight-green">${totalAtoms.toFixed(2)} mol 原子</span>`;
+    }
+
+    const eqList = [
+      { parts: ['H₂', '+', 'O₂', '➔', 'H₂O'], ans: [2, 1, 2], hint: '左邊 O₂ 有 2 個氧，右邊 H₂O 係數放 2 就有 4 個氫，故 H₂ 放 2。' },
+      { parts: ['H₂O₂', '➔', 'H₂O', '+', 'O₂'], ans: [2, 2, 1], hint: '2 H₂O₂ ➔ 2 H₂O ＋ 1 O₂，左右各有 4 個 H 與 4 個 O。' },
+      { parts: ['CH₄', '+', 'O₂', '➔', 'CO₂', '+', 'H₂O'], ans: [1, 2, 1, 2], hint: '1 個 C 配 1 CO₂，4 個 H 配 2 H₂O，右邊共 4 個 O 故配 2 O₂。' },
+      { parts: ['Mg', '+', 'O₂', '➔', 'MgO'], ans: [2, 1, 2], hint: '右邊 MgO 放 2 使氧平衡，左邊 Mg 也放 2。' }
+    ];
+    let curEq = 0;
+
+    function loadEq(idx, btn) {
+      curEq = idx;
+      if (btn) {
+        btn.parentElement.querySelectorAll('.action-btn').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+      }
+      const eq = eqList[idx];
+      let html = '', inputIdx = 0;
+      eq.parts.forEach(p => {
+        if (p === '+' || p === '➔') {
+          html += `<span style="padding:0 4px;">${p}</span>`;
+        } else {
+          html += `<input type="number" min="1" max="20" id="coef-${inputIdx}" value="1" style="width:54px; text-align:center; padding:6px; font-size:1.15rem; font-weight:bold; border:2px solid var(--primary); border-radius:8px;"><span>${p}</span>`;
+          inputIdx++;
+        }
+      });
+      document.getElementById('eqDisplay').innerHTML = html;
+      document.getElementById('eqStatus').innerHTML = '請修改空格內的數字為最簡整數係數，完成後點擊「✅ 檢查是否平衡」！';
+    }
+
+    function checkEq() {
+      const eq = eqList[curEq];
+      const user = eq.ans.map((_, i) => Number(document.getElementById('coef-' + i).value));
+      const ok = user.every((v, i) => v === eq.ans[i]);
+      document.getElementById('eqStatus').innerHTML = ok
+        ? `🎉 <strong style="color:var(--ok-color);">完全正確！</strong>最簡整數係數為 <strong>${eq.ans.join(' : ')}</strong>。<br>解析：${eq.hint}`
+        : `❌ <strong style="color:var(--err-color);">還沒平衡或不是最簡整數比喔！</strong><br>💡 提示：${eq.hint}`;
+    }
+
+    calcMole();
+    loadEq(0);
+  
+  </script>
+</body>
+</html>

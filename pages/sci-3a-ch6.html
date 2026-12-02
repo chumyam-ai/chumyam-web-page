@@ -1,0 +1,487 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>自然三上 Ch6 板塊運動與地球歷史｜自然與資訊教學資源網</title>
+  <style>
+    :root {
+      --bg-top: #ffe4ec;
+      --bg-bottom: #ffffff;
+      --text-main: #4a2a35;
+      --text-muted: #7a4b5c;
+      --primary: #e86a8a;
+      --secondary: #d65c7a;
+      --card-bg: rgba(255, 255, 255, 0.95);
+      --card-border: #f7c6d4;
+      --soft-bg: #fff9fb;
+      --highlight-yellow: #fef08a;
+      --highlight-green: #bbf7d0;
+      --pos-color: #ef4444;
+      --neg-color: #2563eb;
+      --ok-color: #15803d;
+      --ok-bg: #dcfce7;
+      --err-color: #b91c1c;
+      --err-bg: #fee2e2;
+      --radius-lg: 20px;
+      --radius-md: 14px;
+    }
+    body.theme-yellow {
+      --bg-top: #fff9db;
+      --text-main: #5c4a1d;
+      --text-muted: #7d6731;
+      --primary: #c9a227;
+      --secondary: #a88b1f;
+      --card-border: #f0df9c;
+      --soft-bg: #fffdf2;
+    }
+    body.theme-orange {
+      --bg-top: #fff0e0;
+      --text-main: #5a3520;
+      --text-muted: #825338;
+      --primary: #f28c38;
+      --secondary: #d8732f;
+      --card-border: #f5cba7;
+      --soft-bg: #fff9f2;
+    }
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      font-family: "Microsoft JhengHei", "Noto Sans TC", sans-serif;
+      background: linear-gradient(180deg, var(--bg-top) 0%, var(--bg-bottom) 100%);
+      color: var(--text-main);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: flex-start;
+      padding: 20px 20px 100px 20px;
+      overflow-y: auto;
+      position: relative;
+      transition: background 0.3s ease, color 0.3s ease;
+    }
+    .falling-container {
+      position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+      pointer-events: none; z-index: 0; overflow: hidden;
+    }
+    body.no-falling .falling-container { display: none; }
+    .leaf, .flower { position: absolute; display: inline-block; animation: fall linear infinite; }
+    @keyframes fall {
+      0% { transform: translateY(-20px) translateX(0) rotate(0deg); opacity: 0.72; }
+      100% { transform: translateY(105vh) translateX(70px) rotate(360deg); opacity: 0.32; }
+    }
+    .container { width: 100%; max-width: 1120px; z-index: 1; }
+    .top-controls {
+      display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center;
+      gap: 10px; background: var(--card-bg); border: 1px solid var(--card-border);
+      border-radius: 16px; padding: 10px 18px; margin-bottom: 18px;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+    }
+    .control-group { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; font-size: 0.95rem; font-weight: bold; }
+    .home-link {
+      display: inline-flex; align-items: center; gap: 6px; text-decoration: none;
+      background: var(--primary); color: #ffffff; padding: 7px 15px; border-radius: 999px;
+      font-size: 0.92rem; font-weight: bold; transition: background 0.2s;
+    }
+    .home-link:hover { background: var(--secondary); }
+    .ctrl-btn {
+      border: 1px solid var(--card-border); background: #fff; color: var(--text-main);
+      padding: 5px 12px; border-radius: 999px; cursor: pointer; font-size: 0.9rem;
+      font-weight: bold; font-family: inherit; transition: all 0.2s;
+    }
+    .ctrl-btn:hover, .ctrl-btn.active { background: var(--primary); color: #fff; border-color: var(--primary); }
+    header {
+      text-align: center; padding: 32px 24px 26px; background: var(--card-bg);
+      border: 1px solid var(--card-border); border-radius: var(--radius-lg);
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.06); margin-bottom: 22px;
+    }
+    .chapter-badge, .badge {
+      display: inline-block; background: var(--bg-top); color: var(--secondary);
+      font-weight: bold; padding: 4px 14px; border-radius: 999px; font-size: 0.88rem;
+      margin-bottom: 10px; width: fit-content;
+    }
+    h1 { color: var(--primary); margin: 0 0 10px; font-size: clamp(1.75rem, 3.2vw, 2.4rem); }
+    header p { font-size: clamp(1.02rem, 1.8vw, 1.18rem); margin: 0 auto; max-width: 800px; line-height: 1.75; }
+    nav {
+      display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; margin-bottom: 26px;
+      position: sticky; top: 10px; z-index: 10; padding: 8px 12px;
+      background: rgba(255, 255, 255, 0.88); backdrop-filter: blur(8px);
+      border-radius: 999px; border: 1px solid var(--card-border);
+      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.05);
+    }
+    nav a {
+      text-decoration: none; background: #ffffff; color: var(--secondary);
+      border: 2px solid var(--primary); padding: 7px 16px; border-radius: 999px;
+      font-weight: bold; font-size: 0.96rem; transition: all 0.2s ease;
+    }
+    nav a:hover { background: var(--primary); color: #ffffff; }
+    .section-card {
+      background: var(--card-bg); border: 1px solid var(--card-border);
+      border-radius: var(--radius-lg); padding: 26px 28px; margin-bottom: 26px;
+      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.05); scroll-margin-top: 84px;
+    }
+    h2 {
+      color: var(--secondary); margin: 0 0 14px; border-left: 6px solid var(--primary);
+      padding-left: 12px; font-size: clamp(1.3rem, 2.2vw, 1.65rem);
+    }
+    h3 { color: var(--secondary); margin: 16px 0 8px; font-size: 1.2rem; }
+    p, li { font-size: 1.05rem; line-height: 1.8; }
+    ul, ol { padding-left: 22px; margin: 8px 0 14px; }
+    .highlight { background-color: var(--highlight-yellow); padding: 2px 7px; border-radius: 6px; font-weight: bold; }
+    .highlight-green { background-color: var(--highlight-green); padding: 2px 7px; border-radius: 6px; font-weight: bold; }
+    .pos-text { color: var(--pos-color); font-weight: bold; }
+    .neg-text { color: var(--neg-color); font-weight: bold; }
+    .arrow-anim { display: inline-block; color: #10b981; animation: pushArrow 1.5s infinite ease-in-out; font-weight: bold; }
+    @keyframes pushArrow {
+      0% { transform: translateX(0); opacity: 0.5; }
+      50% { transform: translateX(6px); opacity: 1; }
+      100% { transform: translateX(0); opacity: 0.5; }
+    }
+    .key-box {
+      background: var(--soft-bg); border: 1px solid var(--card-border);
+      border-left: 5px solid var(--primary); border-radius: var(--radius-md);
+      padding: 16px 20px; margin: 14px 0;
+    }
+    .formula-box {
+      text-align: center; background: var(--soft-bg); border: 2px solid var(--card-border);
+      border-radius: 14px; padding: 16px 18px; margin: 14px 0;
+      font-size: 1.32rem; font-weight: bold; color: var(--secondary);
+    }
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 16px; margin: 14px 0; }
+    .two-col { display: grid; grid-template-columns: repeat(auto-fit, minmax(290px, 1fr)); gap: 16px; margin: 14px 0; }
+    .mini-card, .topic-card {
+      background: #ffffff; border: 1px solid var(--card-border); border-radius: var(--radius-md); padding: 18px 20px;
+    }
+    .table-wrap { width: 100%; overflow-x: auto; margin: 16px 0; border-radius: var(--radius-md); border: 1px solid var(--card-border); }
+    table { width: 100%; border-collapse: collapse; min-width: 540px; background: #ffffff; }
+    th, td { padding: 12px 14px; border-bottom: 1px solid var(--card-border); text-align: left; font-size: 1rem; line-height: 1.65; }
+    th { background: var(--bg-top); color: var(--secondary); font-weight: bold; }
+    tr:last-child td { border-bottom: none; }
+    .sim-box { background: #ffffff; border: 2px dashed var(--primary); border-radius: var(--radius-md); padding: 20px; margin-top: 18px; }
+    .sim-title { font-weight: bold; color: var(--primary); font-size: 1.12rem; margin: 0 0 12px; display: flex; align-items: center; gap: 8px; }
+    .sim-controls { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 14px; align-items: center; }
+    .input-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px; margin-bottom: 14px; }
+    .input-group { background: var(--soft-bg); border: 1px solid var(--card-border); border-radius: 12px; padding: 10px 14px; }
+    .input-group label { display: flex; justify-content: space-between; font-weight: bold; font-size: 0.94rem; margin-bottom: 6px; color: var(--secondary); }
+    .input-group input, .input-group select {
+      width: 100%; padding: 8px 10px; border-radius: 8px; border: 1.5px solid var(--card-border);
+      font-size: 1rem; font-family: inherit; color: var(--text-main); background: #fff;
+    }
+    .input-group input[type="range"] { padding: 0; border: none; accent-color: var(--primary); }
+    .sim-stage { background: #fafafa; border: 1px solid #e5e7eb; border-radius: 12px; padding: 16px; text-align: center; }
+    .sim-stage svg { max-width: 100%; height: auto; }
+    .sim-result, .sim-status {
+      margin-top: 12px; padding: 14px 16px; border-radius: 12px; background: var(--soft-bg);
+      border: 1px solid var(--card-border); font-size: 1.02rem; line-height: 1.7; text-align: left;
+    }
+    .action-btn {
+      background: var(--primary); color: #ffffff; border: none; padding: 9px 18px; border-radius: 10px;
+      font-size: 0.98rem; font-weight: bold; cursor: pointer; font-family: inherit; transition: background 0.2s, transform 0.1s;
+    }
+    .action-btn:hover { background: var(--secondary); }
+    .action-btn:active { transform: scale(0.98); }
+    .action-btn.outline { background: #ffffff; color: var(--secondary); border: 2px solid var(--primary); }
+    .action-btn.outline:hover, .action-btn.outline.active { background: var(--primary); color: #ffffff; }
+    .quiz-header {
+      display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px;
+      background: var(--soft-bg); border: 1px solid var(--card-border); border-radius: 14px;
+      padding: 14px 18px; margin-bottom: 18px;
+    }
+    .score-pill { font-size: 1.08rem; font-weight: bold; color: var(--secondary); }
+    .quiz-item { background: #ffffff; border: 1px solid var(--card-border); border-radius: 14px; padding: 18px 20px; margin-bottom: 14px; }
+    .quiz-q { font-weight: bold; margin: 0 0 12px; font-size: 1.08rem; line-height: 1.65; }
+    .quiz-options { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 10px; }
+    .opt-btn {
+      text-align: left; padding: 11px 14px; border-radius: 10px; border: 1.5px solid var(--card-border);
+      background: #ffffff; color: var(--text-main); font-size: 1rem; cursor: pointer;
+      font-family: inherit; transition: all 0.18s;
+    }
+    .opt-btn:hover:not(:disabled) { border-color: var(--primary); background: var(--soft-bg); }
+    .opt-btn.correct { background: var(--ok-bg); border-color: var(--ok-color); color: var(--ok-color); font-weight: bold; }
+    .opt-btn.wrong { background: var(--err-bg); border-color: var(--err-color); color: var(--err-color); font-weight: bold; }
+    .quiz-feedback { margin-top: 10px; padding: 10px 14px; border-radius: 10px; font-size: 0.96rem; line-height: 1.6; display: none; }
+    .quiz-feedback.show { display: block; }
+    .quiz-feedback.ok { background: var(--ok-bg); color: var(--ok-color); }
+    .quiz-feedback.err { background: var(--err-bg); color: var(--err-color); }
+    .chapter-nav { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 12px; margin: 12px 0 20px; }
+    .chapter-nav a {
+      text-decoration: none; background: var(--card-bg); color: var(--secondary);
+      border: 2px solid var(--primary); padding: 10px 18px; border-radius: 12px; font-weight: bold; transition: all 0.2s;
+    }
+    .chapter-nav a:hover { background: var(--primary); color: #fff; }
+    .bar-track { background: #e5e7eb; height: 22px; border-radius: 999px; overflow: hidden; margin-top: 4px; }
+    .bar-fill { height: 100%; transition: width 0.25s ease; border-radius: 999px; }
+    body.large-text p, body.large-text li, body.large-text .sim-result, body.large-text .sim-status,
+    body.large-text .quiz-q, body.large-text .opt-btn, body.large-text .quiz-feedback { font-size: 1.38rem; line-height: 1.75; }
+    body.large-text th, body.large-text td { font-size: 1.28rem; }
+    body.large-text h2 { font-size: 1.85rem; }
+    body.large-text h3 { font-size: 1.48rem; }
+    footer { text-align: center; color: var(--text-muted); font-size: 0.95rem; margin-top: 16px; }
+    @media (max-width: 640px) {
+      nav { position: static; border-radius: 16px; }
+      .section-card { padding: 20px 16px; }
+    }
+</style>
+</head>
+<body>
+  <div class="falling-container" id="fallingContainer"></div>
+  <div class="container">
+    <div class="top-controls">
+      <div class="control-group"><a class="home-link" href="../index.html">⬅ 返回首頁</a></div>
+      <div class="control-group">
+        <span>🎨 主題：</span>
+        <button class="ctrl-btn active" data-theme="pink" onclick="setTheme('pink')">粉紅</button>
+        <button class="ctrl-btn" data-theme="yellow" onclick="setTheme('yellow')">淡黃</button>
+        <button class="ctrl-btn" data-theme="orange" onclick="setTheme('orange')">淡橘</button>
+      </div>
+      <div class="control-group">
+        <button class="ctrl-btn" id="fontToggleBtn" onclick="toggleLargeText()">🔍 切換投影大字模式</button>
+        <button class="ctrl-btn active" id="fallingToggleBtn" onclick="toggleFalling()">🌸 關閉飄落特效</button>
+      </div>
+    </div>
+
+    <header>
+      <span class="chapter-badge">國中自然（三上）地球科學 Ch6</span>
+      <h1>🌋 板塊構造、地震與地球歷史</h1>
+      <p>探索 <span class="highlight">地球內部構造與岩石圈</span>，透過 <span class="highlight-green">三大板塊邊界互動 SVG 比較器</span> 搞懂斷層、臺灣地質、地震震度規模與地層先後判讀！</p>
+    </header>
+
+    <nav>
+      <a href="#earth">1. 地球構造與板塊</a>
+      <a href="#boundary">2. 板塊邊界互動比較器</a>
+      <a href="#quake">3. 地震、斷層與臺灣地質</a>
+      <a href="#history">4. 地層紀錄與歷史</a>
+      <a href="#quiz">5. 隨堂測驗 (10題)</a>
+    </nav>
+
+    
+    <section class="section-card" id="earth">
+      <h2>一、地球內部構造與板塊構造學說</h2>
+      <ul>
+        <li><strong>地球三層（依化學成分）：</strong><strong>地殼</strong>（大陸地殼較厚花岡岩質、海洋地殼較薄玄武岩質）➔ <strong>地函</strong>（體積最大，富含橄欖岩）➔ <strong>地核</strong>（鐵、鎳為主，密度最大）。</li>
+        <li><strong>板塊（岩石圈）定義：</strong>包含<span class="highlight">地殼 ＋ 最上部堅硬地函</span>，浮在下方具可塑性的<strong>軟流圈</strong>上，受地函<strong>熱對流</strong>帶動而緩慢移動（每年約數公分）。</li>
+        <li><strong>學說演進：</strong>韋格納「大陸漂移學說」（缺動力證據）➔ 赫斯「海底擴張學說」（中洋脊湧出新地殼）➔ 整合為現代「板塊構造學說」。</li>
+      </ul>
+    </section>
+
+    <section class="section-card" id="boundary">
+      <h2>二、三大板塊邊界互動 SVG 比較器</h2>
+      <div class="sim-box">
+        <div class="sim-title">🌐 互動模擬：切換三大板塊邊界，觀察受力方式、斷層類型、火山岩石與代表地貌</div>
+        <div class="sim-controls">
+          <button class="action-btn outline active" onclick="showBoundary('div', this)">↔️ 張裂性板塊邊界</button>
+          <button class="action-btn outline" onclick="showBoundary('conv', this)">💥 聚合性板塊邊界（臺灣！）</button>
+          <button class="action-btn outline" onclick="showBoundary('trans', this)">⇅ 錯動性板塊邊界</button>
+        </div>
+        <div class="sim-stage">
+          <svg id="plateSvg" viewBox="0 0 640 190" width="640" height="190" aria-label="板塊邊界示意圖"></svg>
+          <div class="sim-status" id="plateInfo"></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section-card" id="quake">
+      <h2>三、地震規模 vs. 震度 &amp; 臺灣地質</h2>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>比較項目</th><th>地震規模（Magnitude）</th><th>地震震度（Intensity）</th></tr></thead>
+          <tbody>
+            <tr><td><strong>物理意義</strong></td><td>地震釋放的<strong>總能量大小</strong></td><td>各地感受到的<strong>搖晃破壞程度</strong></td></tr>
+            <tr><td><strong>數值特性</strong></td><td>一次地震<strong>只有一個規模數值</strong>（有小數，如 6.8，無單位）</td><td>隨距離震央遠近與地質改變，分為 <strong>0～7 級</strong>（5、6 級細分弱強）</td></tr>
+            <tr><td><strong>能量差距</strong></td><td>規模每差 1，能量相差約 <strong>32 倍</strong>（差 2 約差 1000 倍）</td><td>通常距離震央越近震度越大</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="key-box">
+        <strong>🇹🇼 臺灣地質必考重點：</strong>臺灣位於<strong>歐亞板塊</strong>與<strong>菲律賓海板塊</strong>的<span class="highlight">聚合性板塊邊界</span>！<br>
+        • 板塊交界縫合線位於<strong>花東縱谷</strong>：西側（中央山脈～西部）屬歐亞板塊；東側（海岸山脈、綠島、蘭嶼）屬菲律賓海板塊。<br>
+        • 因劇烈擠壓抬升，臺灣多<strong>逆斷層</strong>、<strong>褶皺山脈</strong>、頻繁地震與溫泉。
+      </div>
+    </section>
+
+    <section class="section-card" id="history">
+      <h2>四、地質事件先後判讀與地球歷史</h2>
+      <ul>
+        <li><strong>地層判讀三大原則：</strong>① <strong>疊置定律</strong>（未倒轉地層：下老上新）；② <strong>截切定律</strong>（被切斷的岩層較老，切穿別人的<strong>斷層或岩脈較年輕</strong>）；③ <strong>化石對比</strong>（標準化石如古生代<strong>三葉蟲</strong>、中生代<strong>恐龍／菊石</strong>、新生代<strong>哺乳類</strong>）。</li>
+        <li><strong>大氣演變：</strong>早期大氣富含水氣、CO₂、N₂（缺氧）➔ 海洋形成溶解大量 CO₂ ➔ <strong>藍綠菌行光合作用</strong>釋放大量氧氣並形成臭氧層，生物才得以登陸演化！</li>
+      </ul>
+    </section>
+  
+
+    <section class="section-card" id="quiz">
+      <h2>📝 隨堂互動測驗（共 10 題）</h2>
+      <p>點選選項即可立即核對答案與觀念解析，並可篩選錯題反覆複習！</p>
+      <div class="quiz-header">
+        <div class="score-pill" id="quizScore">作答進度：0 / 10 題 ｜ 答對：0 題</div>
+        <div style="display:flex; gap:8px; flex-wrap:wrap;">
+          <button class="action-btn outline" onclick="filterWrongOnly()">只看答錯題目</button>
+          <button class="action-btn outline" onclick="showAllQuiz()">顯示全部題目</button>
+          <button class="action-btn" onclick="resetQuiz()">↺ 重新測驗</button>
+        </div>
+      </div>
+      <div id="quizContainer"></div>
+    </section>
+
+    <div class="chapter-nav"><a href="sci-3a-ch5.html">⬅ 上一單元：三上 Ch5 水與陸地</a><a href="sci-3a-ch7.html">下一單元：三上 Ch7 太空與天體運行 ➡</a></div>
+
+    <footer>
+      <p>自然與資訊教學資源網 ｜ 自然三上 Ch6 板塊運動與地球歷史（GitHub Pages 獨立網頁版）</p>
+    </footer>
+  </div>
+
+  <script>
+    (function initCommon() {
+      const container = document.getElementById('fallingContainer');
+      if (container) {
+        const items = ['🍁', '🍃', '🌸', '🌼', '🌿'];
+        for (let i = 0; i < 18; i++) {
+          const item = document.createElement('span');
+          item.className = Math.random() > 0.5 ? 'leaf' : 'flower';
+          item.innerText = items[Math.floor(Math.random() * items.length)];
+          item.style.left = Math.random() * 100 + 'vw';
+          item.style.top = Math.random() * -20 + 'px';
+          item.style.fontSize = Math.random() * 14 + 16 + 'px';
+          item.style.animationDuration = Math.random() * 6 + 7 + 's';
+          item.style.animationDelay = Math.random() * 5 + 's';
+          container.appendChild(item);
+        }
+      }
+      window.setTheme = function(theme) {
+        document.body.classList.remove('theme-yellow', 'theme-orange');
+        if (theme === 'yellow') document.body.classList.add('theme-yellow');
+        if (theme === 'orange') document.body.classList.add('theme-orange');
+        document.querySelectorAll('[data-theme]').forEach(btn => {
+          btn.classList.toggle('active', btn.dataset.theme === theme);
+        });
+        try { localStorage.setItem('sci_theme', theme); } catch (e) {}
+      };
+      window.toggleLargeText = function(force) {
+        const isLarge = typeof force === 'boolean'
+          ? document.body.classList.toggle('large-text', force)
+          : document.body.classList.toggle('large-text');
+        const btn = document.getElementById('fontToggleBtn');
+        if (btn) {
+          btn.classList.toggle('active', isLarge);
+          btn.innerText = isLarge ? '🔍 恢復標準字級' : '🔍 切換投影大字模式';
+        }
+        try { localStorage.setItem('sci_large_text', isLarge ? '1' : '0'); } catch (e) {}
+      };
+      window.toggleFalling = function(force) {
+        const isOff = typeof force === 'boolean'
+          ? document.body.classList.toggle('no-falling', force)
+          : document.body.classList.toggle('no-falling');
+        const btn = document.getElementById('fallingToggleBtn');
+        if (btn) {
+          btn.classList.toggle('active', !isOff);
+          btn.innerText = isOff ? '🌸 開啟飄落特效' : '🌸 關閉飄落特效';
+        }
+        try { localStorage.setItem('sci_no_falling', isOff ? '1' : '0'); } catch (e) {}
+      };
+      try {
+        const t = localStorage.getItem('sci_theme');
+        if (t) window.setTheme(t);
+        if (localStorage.getItem('sci_large_text') === '1') window.toggleLargeText(true);
+        if (localStorage.getItem('sci_no_falling') === '1') window.toggleFalling(true);
+      } catch (e) {}
+    })();
+
+    function initQuiz(quizData) {
+      const container = document.getElementById('quizContainer');
+      const scoreEl = document.getElementById('quizScore');
+      if (!container) return;
+      const answers = {};
+      function updateScore() {
+        const done = Object.keys(answers).length;
+        let ok = 0;
+        for (const k in answers) if (answers[k] === quizData[k].ans) ok++;
+        scoreEl.textContent = `作答進度：${done} / ${quizData.length} 題 ｜ 答對：${ok} 題`;
+      }
+      function render() {
+        container.innerHTML = '';
+        quizData.forEach((item, idx) => {
+          const div = document.createElement('div');
+          div.className = 'quiz-item';
+          div.id = `q-item-${idx}`;
+          const opts = item.options.map((o, oi) => `<button class="opt-btn" data-q="${idx}" data-o="${oi}">${o}</button>`).join('');
+          div.innerHTML = `<div class="quiz-q">${idx + 1}. ${item.q}</div><div class="quiz-options">${opts}</div><div class="quiz-feedback" id="q-fb-${idx}"></div>`;
+          container.appendChild(div);
+        });
+        container.querySelectorAll('.opt-btn').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const qi = Number(btn.dataset.q), oi = Number(btn.dataset.o);
+            if (answers[qi] !== undefined) return;
+            answers[qi] = oi;
+            const item = quizData[qi];
+            document.getElementById(`q-item-${qi}`).querySelectorAll('.opt-btn').forEach((b, i) => {
+              b.disabled = true;
+              if (i === item.ans) b.classList.add('correct');
+              else if (i === oi) b.classList.add('wrong');
+            });
+            const fb = document.getElementById(`q-fb-${qi}`);
+            const right = oi === item.ans;
+            fb.className = `quiz-feedback show ${right ? 'ok' : 'err'}`;
+            fb.innerHTML = `${right ? '✅ 答對了！' : '❌ 答錯了，正確答案為 ' + item.options[item.ans]}<br><strong>觀念解析：</strong>${item.exp}`;
+            updateScore();
+          });
+        });
+        updateScore();
+      }
+      window.filterWrongOnly = () => quizData.forEach((item, idx) => {
+        const el = document.getElementById(`q-item-${idx}`);
+        el.style.display = (answers[idx] !== undefined && answers[idx] !== item.ans) ? 'block' : 'none';
+      });
+      window.showAllQuiz = () => quizData.forEach((_, idx) => {
+        document.getElementById(`q-item-${idx}`).style.display = 'block';
+      });
+      window.resetQuiz = () => { for (const k in answers) delete answers[k]; render(); };
+      render();
+    }
+
+    const pageQuiz = [{"q": "地質學所稱的「板塊（岩石圈）」，是由地球內部的哪些構造所組成？", "options": ["(A) 僅包含地殼", "(B) 地殼與最上部堅硬地函", "(C) 整個地函與地核", "(D) 僅包含海洋地殼"], "ans": 1, "exp": "岩石圈（板塊）包括地殼與上部地函最頂端堅硬的部分，位於軟流圈之上。"}, {"q": "驅動地球各大板塊持續緩慢移動的最主要動力來源是？", "options": ["(A) 月球潮汐引力", "(B) 地球自轉離心力", "(C) 軟流圈（地函）的熱對流", "(D) 海水洋流推動"], "ans": 2, "exp": "地球內部放射性元素衰變產熱，引起軟流圈熱對流，帶動上方板塊移動。"}, {"q": "大西洋底部的「中洋脊」屬於哪一類板塊邊界？該處最常湧出何種岩漿冷卻形成新海洋地殼？", "options": ["(A) 張裂性邊界；玄武岩質岩漿", "(B) 聚合性邊界；安山岩質岩漿", "(C) 錯動性邊界；花岡岩質岩漿", "(D) 聚合性邊界；大理岩"], "ans": 0, "exp": "中洋脊為張裂性邊界，地函玄武岩質岩漿不斷上湧生成新海洋地殼（離中洋脊越遠地殼越老）。"}, {"q": "關於「臺灣島」的形成與板塊位置，下列敘述何者正確？", "options": ["(A) 位於張裂性板塊邊界", "(B) 由歐亞板塊與菲律賓海板塊聚合擠壓抬升而成", "(C) 花東縱谷以西屬菲律賓海板塊", "(D) 臺灣最常見正斷層"], "ans": 1, "exp": "臺灣由歐亞板塊（西）與菲律賓海板塊（東）聚合擠壓形成，交界在花東縱谷，多逆斷層與褶皺。"}, {"q": "當某地發生一次大地震時，氣象署測得花蓮震度 6 級、台中震度 4 級、台北震度 3 級，請問三地測得的「地震規模」比較為何？", "options": ["(A) 花蓮規模最大", "(B) 台北規模最小", "(C) 三地測得的規模完全相同", "(D) 無法比較"], "ans": 2, "exp": "一次地震釋放的總能量固定，因此全球各地測得的「地震規模」都只有同一個數值；隨地點不同的是「震度」。"}, {"q": "地震發生時，傳播速率較快、讓人先感到「上下跳動」的是哪一種地震波？", "options": ["(A) 縱波（P 波）", "(B) 橫波（S 波）", "(C) 表面波", "(D) 水波"], "ans": 0, "exp": "P 波（縱波）波速最快，最先抵達測站；利用 P 波與 S 波到達的時間差可推算震源距離（至少需 3 個測站交會定位震央）。"}, {"q": "在聚合性板塊邊界受強大「擠壓力」作用，最容易形成哪一種斷層？", "options": ["(A) 正斷層（上盤相對下滑）", "(B) 逆斷層（上盤相對上移）", "(C) 平移斷層", "(D) 不會形成斷層"], "ans": 1, "exp": "張力拉扯產生正斷層；擠壓力推擠產生逆斷層（如臺灣 921 車籠埔斷層）；水平錯動產生平移斷層。"}, {"q": "在地層剖面中，發現一條火成岩脈（甲）貫穿了底部的砂岩層（乙）與頁岩層（丙），但未切穿最上方的礫岩層（丁），由老到新的順序為？", "options": ["(A) 乙 ➔ 丙 ➔ 甲 ➔ 丁", "(B) 甲 ➔ 乙 ➔ 丙 ➔ 丁", "(C) 丁 ➔ 甲 ➔ 丙 ➔ 乙", "(D) 乙 ➔ 甲 ➔ 丙 ➔ 丁"], "ans": 0, "exp": "依疊置定律下老上新（乙比丙老），依截切定律岩脈甲切穿乙、丙故甲較年輕，但未切穿丁故丁最年輕：乙➔丙➔甲➔丁。"}, {"q": "地球早期大氣中原本幾乎沒有「氧氣」，後來大氣中開始出現大量氧氣的主要功臣是？", "options": ["(A) 火山噴發直接釋出氧氣", "(B) 原始海洋中的藍綠菌進行光合作用", "(C) 隕石撞擊帶來大量氧氣", "(D) 恐龍的呼吸作用"], "ans": 1, "exp": "約 30 多億年前海洋中出現能行光合作用的藍綠菌，消耗 CO₂ 並持續釋放出氧氣。"}, {"q": "地質年代中，恐龍稱霸陸地且鳥類開始出現的時代，以及古生代指標化石分別為？", "options": ["(A) 古生代、菊石", "(B) 中生代、三葉蟲", "(C) 新生代、長毛象", "(D) 中生代、哺乳類"], "ans": 1, "exp": "恐龍與菊石為「中生代」代表；三葉蟲為「古生代」海生指標化石；哺乳類繁盛於「新生代」。"}];
+    initQuiz(pageQuiz);
+
+    function showBoundary(type, btn) {
+      if (btn) { btn.parentElement.querySelectorAll('.action-btn').forEach(b => b.classList.remove('active')); btn.classList.add('active'); }
+      const svg = document.getElementById('plateSvg');
+      const info = document.getElementById('plateInfo');
+      if (type === 'div') {
+        svg.innerHTML = `
+          <rect x="40" y="130" width="560" height="50" fill="#fed7aa"></rect>
+          <text x="320" y="162" text-anchor="middle" font-size="15" font-weight="bold" fill="#9a3412">軟流圈熱對流上湧（玄武岩質岩漿）</text>
+          <polygon points="40,70 295,70 280,130 40,130" fill="#cbd5e1" stroke="#475569" stroke-width="2.5"></polygon>
+          <polygon points="345,70 600,70 600,130 360,130" fill="#cbd5e1" stroke="#475569" stroke-width="2.5"></polygon>
+          <polygon points="295,70 320,45 345,70 360,130 280,130" fill="#ef4444" opacity="0.85"></polygon>
+          <text x="320" y="34" text-anchor="middle" font-size="15" font-weight="bold" fill="#b91c1c">🌋 中洋脊／裂谷</text>
+          <text x="150" y="105" text-anchor="middle" font-size="16" font-weight="bold" fill="#1e293b">⬅ 向左拉張</text>
+          <text x="490" y="105" text-anchor="middle" font-size="16" font-weight="bold" fill="#1e293b">向右拉張 ➡</text>
+        `;
+        info.innerHTML = '↔️ <strong>張裂性板塊邊界（拉張力）：</strong><br>• <strong>地質特徵：</strong>產生<strong>新海洋地殼</strong>、淺源地震、<strong>正斷層</strong>、<strong>玄武岩質</strong>火山噴發。<br>• <strong>著名地貌：</strong>大西洋<strong>中洋脊</strong>、冰島、<strong>東非大裂谷</strong>（未來可能裂成新海洋）。';
+      } else if (type === 'conv') {
+        svg.innerHTML = `
+          <rect x="40" y="135" width="560" height="45" fill="#fed7aa"></rect>
+          <polygon points="40,85 280,85 370,155 310,165 240,125 40,125" fill="#93c5fd" stroke="#1d4ed8" stroke-width="2.5"></polygon>
+          <polygon points="285,85 385,40 460,72 600,72 600,135 360,135" fill="#fde68a" stroke="#b45309" stroke-width="2.5"></polygon>
+          <text x="275" y="72" text-anchor="middle" font-size="14" font-weight="bold" fill="#1d4ed8">海溝 ⬇</text>
+          <text x="395" y="30" text-anchor="middle" font-size="15" font-weight="bold" fill="#b91c1c">⛰️ 褶皺山脈／火山島弧</text>
+          <text x="150" y="110" text-anchor="middle" font-size="15" font-weight="bold" fill="#1e3a8a">海洋板塊隱沒 ➔</text>
+          <text x="500" y="110" text-anchor="middle" font-size="15" font-weight="bold" fill="#78350f">⬅ 擠壓抬升</text>
+        `;
+        info.innerHTML = '💥 <strong>聚合性板塊邊界（擠壓力）：</strong><br>• <strong>地質特徵：</strong>老舊海洋地殼隱沒回收、<strong>淺中深源地震皆有</strong>、<strong>逆斷層</strong>與劇烈褶皺、<strong>安山岩質</strong>火山。<br>• <strong>著名地貌：</strong><strong>臺灣中央山脈</strong>、日本列島、馬里亞納海溝、<strong>喜馬拉雅山脈</strong>（兩大陸板塊相撞，無海溝與火山）。';
+      } else {
+        svg.innerHTML = `
+          <rect x="60" y="40" width="520" height="55" rx="8" fill="#cbd5e1" stroke="#475569" stroke-width="2.5"></rect>
+          <rect x="60" y="102" width="520" height="55" rx="8" fill="#e2e8f0" stroke="#475569" stroke-width="2.5"></rect>
+          <line x1="50" y1="98" x2="590" y2="98" stroke="#dc2626" stroke-width="4" stroke-dasharray="10 6"></line>
+          <text x="320" y="74" text-anchor="middle" font-size="16" font-weight="bold" fill="#0f172a">板塊 A 向右水平滑動 ➔</text>
+          <text x="320" y="136" text-anchor="middle" font-size="16" font-weight="bold" fill="#0f172a">⬅ 板塊 B 向左水平滑動</text>
+          <text x="320" y="28" text-anchor="middle" font-size="15" font-weight="bold" fill="#b91c1c">俯視圖：轉形斷層（平移錯動）</text>
+        `;
+        info.innerHTML = '⇅ <strong>錯動性板塊邊界（水平剪切力）：</strong><br>• <strong>地質特徵：</strong>既不產生新地殼、也不回收舊地殼；多<strong>淺源地震</strong>與<strong>平移斷層</strong>，<strong>少有火山活動</strong>。<br>• <strong>著名地貌：</strong>美國加州<strong>聖安德烈斯斷層</strong>（San Andreas Fault）、截切中洋脊的轉形斷層。';
+      }
+    }
+    showBoundary('div');
+  
+  </script>
+</body>
+</html>

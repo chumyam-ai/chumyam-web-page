@@ -1,0 +1,548 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>自然一上 Ch2 養分｜自然與資訊教學資源網</title>
+  <style>
+    :root {
+      --bg-top: #ffe4ec;
+      --bg-bottom: #ffffff;
+      --text-main: #4a2a35;
+      --text-muted: #7a4b5c;
+      --primary: #e86a8a;
+      --secondary: #d65c7a;
+      --card-bg: rgba(255, 255, 255, 0.95);
+      --card-border: #f7c6d4;
+      --soft-bg: #fff9fb;
+      --highlight-yellow: #fef08a;
+      --highlight-green: #bbf7d0;
+      --pos-color: #ef4444;
+      --neg-color: #2563eb;
+      --ok-color: #15803d;
+      --ok-bg: #dcfce7;
+      --err-color: #b91c1c;
+      --err-bg: #fee2e2;
+      --radius-lg: 20px;
+      --radius-md: 14px;
+    }
+    body.theme-yellow {
+      --bg-top: #fff9db;
+      --text-main: #5c4a1d;
+      --text-muted: #7d6731;
+      --primary: #c9a227;
+      --secondary: #a88b1f;
+      --card-border: #f0df9c;
+      --soft-bg: #fffdf2;
+    }
+    body.theme-orange {
+      --bg-top: #fff0e0;
+      --text-main: #5a3520;
+      --text-muted: #825338;
+      --primary: #f28c38;
+      --secondary: #d8732f;
+      --card-border: #f5cba7;
+      --soft-bg: #fff9f2;
+    }
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      font-family: "Microsoft JhengHei", "Noto Sans TC", sans-serif;
+      background: linear-gradient(180deg, var(--bg-top) 0%, var(--bg-bottom) 100%);
+      color: var(--text-main);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: flex-start;
+      padding: 20px 20px 100px 20px;
+      overflow-y: auto;
+      position: relative;
+      transition: background 0.3s ease, color 0.3s ease;
+    }
+    .falling-container {
+      position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+      pointer-events: none; z-index: 0; overflow: hidden;
+    }
+    body.no-falling .falling-container { display: none; }
+    .leaf, .flower { position: absolute; display: inline-block; animation: fall linear infinite; }
+    @keyframes fall {
+      0% { transform: translateY(-20px) translateX(0) rotate(0deg); opacity: 0.72; }
+      100% { transform: translateY(105vh) translateX(70px) rotate(360deg); opacity: 0.32; }
+    }
+    .container { width: 100%; max-width: 1120px; z-index: 1; }
+    .top-controls {
+      display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center;
+      gap: 10px; background: var(--card-bg); border: 1px solid var(--card-border);
+      border-radius: 16px; padding: 10px 18px; margin-bottom: 18px;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+    }
+    .control-group { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; font-size: 0.95rem; font-weight: bold; }
+    .home-link {
+      display: inline-flex; align-items: center; gap: 6px; text-decoration: none;
+      background: var(--primary); color: #ffffff; padding: 7px 15px; border-radius: 999px;
+      font-size: 0.92rem; font-weight: bold; transition: background 0.2s;
+    }
+    .home-link:hover { background: var(--secondary); }
+    .ctrl-btn {
+      border: 1px solid var(--card-border); background: #fff; color: var(--text-main);
+      padding: 5px 12px; border-radius: 999px; cursor: pointer; font-size: 0.9rem;
+      font-weight: bold; font-family: inherit; transition: all 0.2s;
+    }
+    .ctrl-btn:hover, .ctrl-btn.active { background: var(--primary); color: #fff; border-color: var(--primary); }
+    header {
+      text-align: center; padding: 32px 24px 26px; background: var(--card-bg);
+      border: 1px solid var(--card-border); border-radius: var(--radius-lg);
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.06); margin-bottom: 22px;
+    }
+    .chapter-badge, .badge {
+      display: inline-block; background: var(--bg-top); color: var(--secondary);
+      font-weight: bold; padding: 4px 14px; border-radius: 999px; font-size: 0.88rem;
+      margin-bottom: 10px; width: fit-content;
+    }
+    h1 { color: var(--primary); margin: 0 0 10px; font-size: clamp(1.75rem, 3.2vw, 2.4rem); }
+    header p { font-size: clamp(1.02rem, 1.8vw, 1.18rem); margin: 0 auto; max-width: 800px; line-height: 1.75; }
+    nav {
+      display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; margin-bottom: 26px;
+      position: sticky; top: 10px; z-index: 10; padding: 8px 12px;
+      background: rgba(255, 255, 255, 0.88); backdrop-filter: blur(8px);
+      border-radius: 999px; border: 1px solid var(--card-border);
+      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.05);
+    }
+    nav a {
+      text-decoration: none; background: #ffffff; color: var(--secondary);
+      border: 2px solid var(--primary); padding: 7px 16px; border-radius: 999px;
+      font-weight: bold; font-size: 0.96rem; transition: all 0.2s ease;
+    }
+    nav a:hover { background: var(--primary); color: #ffffff; }
+    .section-card {
+      background: var(--card-bg); border: 1px solid var(--card-border);
+      border-radius: var(--radius-lg); padding: 26px 28px; margin-bottom: 26px;
+      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.05); scroll-margin-top: 84px;
+    }
+    h2 {
+      color: var(--secondary); margin: 0 0 14px; border-left: 6px solid var(--primary);
+      padding-left: 12px; font-size: clamp(1.3rem, 2.2vw, 1.65rem);
+    }
+    h3 { color: var(--secondary); margin: 16px 0 8px; font-size: 1.2rem; }
+    p, li { font-size: 1.05rem; line-height: 1.8; }
+    ul, ol { padding-left: 22px; margin: 8px 0 14px; }
+    .highlight { background-color: var(--highlight-yellow); padding: 2px 7px; border-radius: 6px; font-weight: bold; }
+    .highlight-green { background-color: var(--highlight-green); padding: 2px 7px; border-radius: 6px; font-weight: bold; }
+    .pos-text { color: var(--pos-color); font-weight: bold; }
+    .neg-text { color: var(--neg-color); font-weight: bold; }
+    .arrow-anim { display: inline-block; color: #10b981; animation: pushArrow 1.5s infinite ease-in-out; font-weight: bold; }
+    @keyframes pushArrow {
+      0% { transform: translateX(0); opacity: 0.5; }
+      50% { transform: translateX(6px); opacity: 1; }
+      100% { transform: translateX(0); opacity: 0.5; }
+    }
+    .key-box {
+      background: var(--soft-bg); border: 1px solid var(--card-border);
+      border-left: 5px solid var(--primary); border-radius: var(--radius-md);
+      padding: 16px 20px; margin: 14px 0;
+    }
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 16px; margin: 14px 0; }
+    .two-col { display: grid; grid-template-columns: repeat(auto-fit, minmax(290px, 1fr)); gap: 16px; margin: 14px 0; }
+    .mini-card, .topic-card {
+      background: #ffffff; border: 1px solid var(--card-border); border-radius: var(--radius-md); padding: 18px 20px;
+    }
+    .topic-card { display: flex; flex-direction: column; justify-content: space-between; transition: transform 0.2s, box-shadow 0.2s; }
+    .topic-card:hover { transform: translateY(-3px); box-shadow: 0 8px 18px rgba(0, 0, 0, 0.07); }
+    .card-link { display: inline-flex; align-items: center; gap: 6px; color: var(--primary); font-weight: bold; text-decoration: none; }
+    .table-wrap { width: 100%; overflow-x: auto; margin: 16px 0; border-radius: var(--radius-md); border: 1px solid var(--card-border); }
+    table { width: 100%; border-collapse: collapse; min-width: 540px; background: #ffffff; }
+    th, td { padding: 12px 14px; border-bottom: 1px solid var(--card-border); text-align: left; font-size: 1rem; line-height: 1.65; }
+    th { background: var(--bg-top); color: var(--secondary); font-weight: bold; }
+    tr:last-child td { border-bottom: none; }
+    .sim-box { background: #ffffff; border: 2px dashed var(--primary); border-radius: var(--radius-md); padding: 20px; margin-top: 18px; }
+    .sim-title { font-weight: bold; color: var(--primary); font-size: 1.12rem; margin: 0 0 12px; display: flex; align-items: center; gap: 8px; }
+    .sim-controls { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 14px; align-items: center; }
+    .input-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px; margin-bottom: 14px; }
+    .input-group { background: var(--soft-bg); border: 1px solid var(--card-border); border-radius: 12px; padding: 10px 14px; }
+    .input-group label { display: flex; justify-content: space-between; font-weight: bold; font-size: 0.94rem; margin-bottom: 6px; color: var(--secondary); }
+    .input-group input, .input-group select {
+      width: 100%; padding: 8px 10px; border-radius: 8px; border: 1.5px solid var(--card-border);
+      font-size: 1rem; font-family: inherit; color: var(--text-main); background: #fff;
+    }
+    .input-group input[type="range"] { padding: 0; border: none; accent-color: var(--primary); }
+    .sim-stage { background: #fafafa; border: 1px solid #e5e7eb; border-radius: 12px; padding: 16px; text-align: center; }
+    .sim-stage svg { max-width: 100%; height: auto; }
+    .sim-result, .sim-status {
+      margin-top: 12px; padding: 14px 16px; border-radius: 12px; background: var(--soft-bg);
+      border: 1px solid var(--card-border); font-size: 1.02rem; line-height: 1.7; text-align: left;
+    }
+    .action-btn {
+      background: var(--primary); color: #ffffff; border: none; padding: 9px 18px; border-radius: 10px;
+      font-size: 0.98rem; font-weight: bold; cursor: pointer; font-family: inherit; transition: background 0.2s, transform 0.1s;
+    }
+    .action-btn:hover { background: var(--secondary); }
+    .action-btn:active { transform: scale(0.98); }
+    .action-btn.outline { background: #ffffff; color: var(--secondary); border: 2px solid var(--primary); }
+    .action-btn.outline:hover, .action-btn.outline.active { background: var(--primary); color: #ffffff; }
+    .quiz-header {
+      display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px;
+      background: var(--soft-bg); border: 1px solid var(--card-border); border-radius: 14px;
+      padding: 14px 18px; margin-bottom: 18px;
+    }
+    .score-pill { font-size: 1.08rem; font-weight: bold; color: var(--secondary); }
+    .quiz-item { background: #ffffff; border: 1px solid var(--card-border); border-radius: 14px; padding: 18px 20px; margin-bottom: 14px; }
+    .quiz-q { font-weight: bold; margin: 0 0 12px; font-size: 1.08rem; line-height: 1.65; }
+    .quiz-options { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 10px; }
+    .opt-btn {
+      text-align: left; padding: 11px 14px; border-radius: 10px; border: 1.5px solid var(--card-border);
+      background: #ffffff; color: var(--text-main); font-size: 1rem; cursor: pointer;
+      font-family: inherit; transition: all 0.18s;
+    }
+    .opt-btn:hover:not(:disabled) { border-color: var(--primary); background: var(--soft-bg); }
+    .opt-btn.correct { background: var(--ok-bg); border-color: var(--ok-color); color: var(--ok-color); font-weight: bold; }
+    .opt-btn.wrong { background: var(--err-bg); border-color: var(--err-color); color: var(--err-color); font-weight: bold; }
+    .quiz-feedback { margin-top: 10px; padding: 10px 14px; border-radius: 10px; font-size: 0.96rem; line-height: 1.6; display: none; }
+    .quiz-feedback.show { display: block; }
+    .quiz-feedback.ok { background: var(--ok-bg); color: var(--ok-color); }
+    .quiz-feedback.err { background: var(--err-bg); color: var(--err-color); }
+    .chapter-nav { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 12px; margin: 12px 0 20px; }
+    .chapter-nav a {
+      text-decoration: none; background: var(--card-bg); color: var(--secondary);
+      border: 2px solid var(--primary); padding: 10px 18px; border-radius: 12px; font-weight: bold; transition: all 0.2s;
+    }
+    .chapter-nav a:hover { background: var(--primary); color: #fff; }
+    .punnett-table { width: 100%; max-width: 420px; min-width: 260px; margin: 10px auto; text-align: center; }
+    .punnett-table th, .punnett-table td { text-align: center; font-size: 1.15rem; font-weight: bold; border: 1px solid var(--card-border); }
+    body.large-text p, body.large-text li, body.large-text .sim-result, body.large-text .sim-status,
+    body.large-text .quiz-q, body.large-text .opt-btn, body.large-text .quiz-feedback { font-size: 1.38rem; line-height: 1.75; }
+    body.large-text th, body.large-text td { font-size: 1.28rem; }
+    body.large-text h2 { font-size: 1.85rem; }
+    body.large-text h3 { font-size: 1.48rem; }
+    footer { text-align: center; color: var(--text-muted); font-size: 0.95rem; margin-top: 16px; }
+    @media (max-width: 640px) {
+      nav { position: static; border-radius: 16px; }
+      .section-card { padding: 20px 16px; }
+    }
+</style>
+</head>
+<body>
+  <div class="falling-container" id="fallingContainer"></div>
+  <div class="container">
+    <div class="top-controls">
+      <div class="control-group"><a class="home-link" href="../index.html">⬅ 返回首頁</a></div>
+      <div class="control-group">
+        <span>🎨 主題：</span>
+        <button class="ctrl-btn active" data-theme="pink" onclick="setTheme('pink')">粉紅</button>
+        <button class="ctrl-btn" data-theme="yellow" onclick="setTheme('yellow')">淡黃</button>
+        <button class="ctrl-btn" data-theme="orange" onclick="setTheme('orange')">淡橘</button>
+      </div>
+      <div class="control-group">
+        <button class="ctrl-btn" id="fontToggleBtn" onclick="toggleLargeText()">🔍 切換投影大字模式</button>
+        <button class="ctrl-btn active" id="fallingToggleBtn" onclick="toggleFalling()">🌸 關閉飄落特效</button>
+      </div>
+    </div>
+
+    <header>
+      <span class="chapter-badge">國中自然（一上）生物 Ch2</span>
+      <h1>🍎 養分、酵素、光合作用與消化</h1>
+      <p>掌握 <span class="highlight">養分熱量與本氏液檢測</span>、透過互動模擬器觀察 <span class="highlight-green">酵素活性曲線</span>，以及光合作用與人體消化系統！</p>
+    </header>
+
+    <nav>
+      <a href="#nutrients">1. 養分與熱量</a>
+      <a href="#enzyme">2. 互動酵素模擬器</a>
+      <a href="#photo">3. 光合與呼吸作用</a>
+      <a href="#digest">4. 人體消化系統</a>
+      <a href="#quiz">5. 隨堂測驗 (10題)</a>
+    </nav>
+
+    
+    <section class="section-card" id="nutrients">
+      <h2>一、食物中的六大類養分與檢測法</h2>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>養分類別</th><th>每公克熱量</th><th>主要生理功能</th><th>實驗檢測法</th></tr></thead>
+          <tbody>
+            <tr><td><strong>醣類</strong></td><td><strong>4 大卡 / g</strong></td><td>生物最主要的直接能量來源</td><td>澱粉＋<strong>碘液</strong> ➔ <span class="highlight">藍黑色</span><br>葡萄糖＋<strong>本氏液（隔水加熱）</strong> ➔ 藍 ➔ 綠 ➔ 黃 ➔ 橘 ➔ 紅</td></tr>
+            <tr><td><strong>蛋白質</strong></td><td><strong>4 大卡 / g</strong></td><td>構成細胞、肌肉、酵素與抗體</td><td>燃燒有類似燒焦羽毛的氣味</td></tr>
+            <tr><td><strong>脂質</strong></td><td><strong>9 大卡 / g</strong></td><td>儲存能量、保溫、保護內臟</td><td>在白紙上留下半透明油漬</td></tr>
+            <tr><td><strong>水、礦物質、維生素</strong></td><td><strong>0 大卡</strong></td><td>不產生熱量，但維持正常代謝必備（鈣：骨骼；鐵：血紅素；維生素 C 防壞血病）</td><td>氯化亞鈷試紙遇水由<strong>藍 ➔ 粉紅</strong></td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="sim-box">
+        <div class="sim-title">🍱 互動模擬 1：食品營養熱量計算與本氏液顏色觀察器</div>
+        <div class="input-grid">
+          <div class="input-group"><label for="carbG">醣類（g）</label><input type="number" id="carbG" value="30" min="0" oninput="calcCal()"></div>
+          <div class="input-group"><label for="protG">蛋白質（g）</label><input type="number" id="protG" value="10" min="0" oninput="calcCal()"></div>
+          <div class="input-group"><label for="fatG">脂質（g）</label><input type="number" id="fatG" value="8" min="0" oninput="calcCal()"></div>
+          <div class="input-group">
+            <label for="sugarLvl">本氏液測試：葡萄糖濃度</label>
+            <select id="sugarLvl" onchange="calcCal()">
+              <option value="0">無葡萄糖（0%）</option>
+              <option value="1">少量葡萄糖</option>
+              <option value="2" selected>中量葡萄糖</option>
+              <option value="3">多量葡萄糖</option>
+              <option value="4">極高濃度葡萄糖</option>
+            </select>
+          </div>
+        </div>
+        <div class="sim-result" id="calResult"></div>
+      </div>
+    </section>
+
+    <section class="section-card" id="enzyme">
+      <h2>二、酵素（酶）的特性與活性影響</h2>
+      <ul>
+        <li><strong>成分與角色：</strong>主要成分為<span class="highlight">蛋白質</span>，擔任生物體內的催化劑，可加快合成或分解速率，且反應前後結構不變、<strong>可重複使用</strong>。</li>
+        <li><strong>專一性：</strong>一種酵素只能作用於特定受質（如同鑰匙與鎖，例如唾液澱粉酶只分解澱粉成麥芽糖，不分解蛋白質）。</li>
+        <li><strong>溫度與 pH 影響：</strong>低溫時僅活性降低（回溫可恢復）；<span class="pos-text">高溫會造成蛋白質變性而永久失去活性</span>！</li>
+      </ul>
+      <div class="sim-box">
+        <div class="sim-title">🌡️ 互動模擬 2：人體酵素溫度與酸鹼度（pH）活性測試台</div>
+        <div class="input-grid">
+          <div class="input-group">
+            <label for="enzType">選擇人體酵素</label>
+            <select id="enzType" onchange="updateEnzyme()">
+              <option value="saliva">唾液澱粉酶（最適 pH 7 中性）</option>
+              <option value="stomach">胃蛋白酶（最適 pH 2 強酸性）</option>
+              <option value="intestine">小腸酵素（最適 pH 8 弱鹼性）</option>
+            </select>
+          </div>
+          <div class="input-group"><label for="enzTemp"><span>環境溫度</span><span id="enzTempVal">37°C</span></label><input type="range" id="enzTemp" min="0" max="80" value="37" oninput="updateEnzyme()"></div>
+          <div class="input-group"><label for="enzPh"><span>環境 pH 值</span><span id="enzPhVal">7</span></label><input type="range" id="enzPh" min="1" max="11" value="7" oninput="updateEnzyme()"></div>
+        </div>
+        <div class="sim-stage">
+          <div style="max-width:480px; margin:0 auto; text-align:left;">
+            <div style="font-weight:bold; margin-bottom:6px;">目前酵素反應活性：<span id="enzPct">100%</span></div>
+            <div style="background:#e5e7eb; height:24px; border-radius:999px; overflow:hidden;">
+              <div id="enzBar" style="height:100%; width:100%; background:#16a34a; transition:width 0.25s, background 0.25s;"></div>
+            </div>
+          </div>
+          <div class="sim-status" id="enzResult"></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section-card" id="photo">
+      <h2>三、植物光合作用與呼吸作用比較</h2>
+      <div class="key-box">
+        <strong>🌿 光合作用總反應：</strong>水 ＋ 二氧化碳 <span class="arrow-anim">➔</span>（光能、葉綠體）<span class="arrow-anim">➔</span> <span class="highlight-green">葡萄糖 ＋ 氧氣 ＋ 水</span><br>
+        • <strong>光反應：</strong>葉綠素吸收太陽能，將<strong>水分解</strong>釋放氧氣，並產生能量。<br>
+        • <strong>碳反應（暗反應）：</strong>不需直接照光，利用光反應提供的能量，將<strong>二氧化碳</strong>轉化合成葡萄糖。
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>比較項目</th><th>光合作用</th><th>呼吸作用</th></tr></thead>
+          <tbody>
+            <tr><td><strong>進行場所</strong></td><td>葉綠體（僅綠色細胞，含葉肉與<strong>保衛細胞</strong>；表皮細胞無）</td><td>粒線體（所有活細胞皆會進行）</td></tr>
+            <tr><td><strong>進行時間</strong></td><td>有光時（主要是白天）</td><td><strong>全天 24 小時（日夜皆進行）</strong></td></tr>
+            <tr><td><strong>原料 ➔ 產物</strong></td><td>水＋CO₂ ➔ 葡萄糖＋O₂＋水</td><td>葡萄糖＋O₂ ➔ CO₂＋水＋<strong>能量</strong></td></tr>
+            <tr><td><strong>氣體進出門戶</strong></td><td colspan="2">葉片<strong>氣孔</strong>（由兩兩成對、含葉綠體的保衛細胞控制開關；陸生植物氣孔多在<strong>下表皮</strong>）</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="section-card" id="digest">
+      <h2>四、人體消化系統與養分吸收</h2>
+      <p><strong>消化道順序（食物實際經過）：</strong>口腔 ➔ 咽 ➔ 食道 ➔ 胃 ➔ <strong>小腸</strong> ➔ 大腸 ➔ 肛門（注意：肝臟、膽囊、胰臟屬於<strong>消化腺</strong>，食物<strong>不會</strong>進入其中！）。</p>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>器官／消化腺</th><th>分泌消化液</th><th>作用場所</th><th>主要消化養分與特點</th></tr></thead>
+          <tbody>
+            <tr><td><strong>唾腺</strong></td><td>唾液</td><td>口腔</td><td>初步分解<strong>澱粉 ➔ 麥芽糖</strong></td></tr>
+            <tr><td><strong>胃腺</strong></td><td>胃液（含鹽酸）</td><td>胃</td><td>強酸殺菌，初步分解<strong>蛋白質</strong></td></tr>
+            <tr><td><strong>肝臟</strong></td><td><strong>膽汁</strong>（暫存膽囊）</td><td>小腸</td><td><span class="highlight">不含消化酵素！</span>將大脂肪乳化成小脂肪球</td></tr>
+            <tr><td><strong>胰臟</strong></td><td>胰液（弱鹼性）</td><td>小腸</td><td>全能消化液，可分解醣類、蛋白質、脂質</td></tr>
+            <tr><td><strong>腸腺</strong></td><td>腸液</td><td>小腸</td><td>完成最終分解；小腸內壁具<strong>絨毛</strong>大幅增加吸收表面積</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+  
+
+    <section class="section-card" id="quiz">
+      <h2>📝 隨堂互動測驗（共 10 題）</h2>
+      <p>點選選項即可立即核對答案與觀念解析，並可篩選錯題反覆複習！</p>
+      <div class="quiz-header">
+        <div class="score-pill" id="quizScore">作答進度：0 / 10 題 ｜ 答對：0 題</div>
+        <div style="display:flex; gap:8px; flex-wrap:wrap;">
+          <button class="action-btn outline" onclick="filterWrongOnly()">只看答錯題目</button>
+          <button class="action-btn outline" onclick="showAllQuiz()">顯示全部題目</button>
+          <button class="action-btn" onclick="resetQuiz()">↺ 重新測驗</button>
+        </div>
+      </div>
+      <div id="quizContainer"></div>
+    </section>
+
+    <div class="chapter-nav"><a href="bio-1a-ch1.html">⬅ 上一單元：一上 Ch1 生命現象</a><a href="bio-1a-ch3.html">下一單元：一上 Ch3 運輸與協調 ➡</a></div>
+
+    <footer>
+      <p>自然與資訊教學資源網 ｜ 自然一上 Ch2 養分（GitHub Pages 獨立網頁版）</p>
+    </footer>
+  </div>
+
+  <script>
+    (function initCommon() {
+      const container = document.getElementById('fallingContainer');
+      if (container) {
+        const items = ['🍁', '🍃', '🌸', '🌼', '🌿'];
+        for (let i = 0; i < 18; i++) {
+          const item = document.createElement('span');
+          item.className = Math.random() > 0.5 ? 'leaf' : 'flower';
+          item.innerText = items[Math.floor(Math.random() * items.length)];
+          item.style.left = Math.random() * 100 + 'vw';
+          item.style.top = Math.random() * -20 + 'px';
+          item.style.fontSize = Math.random() * 14 + 16 + 'px';
+          item.style.animationDuration = Math.random() * 6 + 7 + 's';
+          item.style.animationDelay = Math.random() * 5 + 's';
+          container.appendChild(item);
+        }
+      }
+      window.setTheme = function(theme) {
+        document.body.classList.remove('theme-yellow', 'theme-orange');
+        if (theme === 'yellow') document.body.classList.add('theme-yellow');
+        if (theme === 'orange') document.body.classList.add('theme-orange');
+        document.querySelectorAll('[data-theme]').forEach(btn => {
+          btn.classList.toggle('active', btn.dataset.theme === theme);
+        });
+        try { localStorage.setItem('sci_theme', theme); } catch (e) {}
+      };
+      window.toggleLargeText = function(force) {
+        const isLarge = typeof force === 'boolean'
+          ? document.body.classList.toggle('large-text', force)
+          : document.body.classList.toggle('large-text');
+        const btn = document.getElementById('fontToggleBtn');
+        if (btn) {
+          btn.classList.toggle('active', isLarge);
+          btn.innerText = isLarge ? '🔍 恢復標準字級' : '🔍 切換投影大字模式';
+        }
+        try { localStorage.setItem('sci_large_text', isLarge ? '1' : '0'); } catch (e) {}
+      };
+      window.toggleFalling = function(force) {
+        const isOff = typeof force === 'boolean'
+          ? document.body.classList.toggle('no-falling', force)
+          : document.body.classList.toggle('no-falling');
+        const btn = document.getElementById('fallingToggleBtn');
+        if (btn) {
+          btn.classList.toggle('active', !isOff);
+          btn.innerText = isOff ? '🌸 開啟飄落特效' : '🌸 關閉飄落特效';
+        }
+        try { localStorage.setItem('sci_no_falling', isOff ? '1' : '0'); } catch (e) {}
+      };
+      try {
+        const t = localStorage.getItem('sci_theme');
+        if (t) window.setTheme(t);
+        if (localStorage.getItem('sci_large_text') === '1') window.toggleLargeText(true);
+        if (localStorage.getItem('sci_no_falling') === '1') window.toggleFalling(true);
+      } catch (e) {}
+    })();
+
+    function initQuiz(quizData) {
+      const container = document.getElementById('quizContainer');
+      const scoreEl = document.getElementById('quizScore');
+      if (!container) return;
+      const answers = {};
+      function updateScore() {
+        const done = Object.keys(answers).length;
+        let ok = 0;
+        for (const k in answers) if (answers[k] === quizData[k].ans) ok++;
+        scoreEl.textContent = `作答進度：${done} / ${quizData.length} 題 ｜ 答對：${ok} 題`;
+      }
+      function render() {
+        container.innerHTML = '';
+        quizData.forEach((item, idx) => {
+          const div = document.createElement('div');
+          div.className = 'quiz-item';
+          div.id = `q-item-${idx}`;
+          const opts = item.options.map((o, oi) => `<button class="opt-btn" data-q="${idx}" data-o="${oi}">${o}</button>`).join('');
+          div.innerHTML = `<div class="quiz-q">${idx + 1}. ${item.q}</div><div class="quiz-options">${opts}</div><div class="quiz-feedback" id="q-fb-${idx}"></div>`;
+          container.appendChild(div);
+        });
+        container.querySelectorAll('.opt-btn').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const qi = Number(btn.dataset.q), oi = Number(btn.dataset.o);
+            if (answers[qi] !== undefined) return;
+            answers[qi] = oi;
+            const item = quizData[qi];
+            document.getElementById(`q-item-${qi}`).querySelectorAll('.opt-btn').forEach((b, i) => {
+              b.disabled = true;
+              if (i === item.ans) b.classList.add('correct');
+              else if (i === oi) b.classList.add('wrong');
+            });
+            const fb = document.getElementById(`q-fb-${qi}`);
+            const right = oi === item.ans;
+            fb.className = `quiz-feedback show ${right ? 'ok' : 'err'}`;
+            fb.innerHTML = `${right ? '✅ 答對了！' : '❌ 答錯了，正確答案為 ' + item.options[item.ans]}<br><strong>觀念解析：</strong>${item.exp}`;
+            updateScore();
+          });
+        });
+        updateScore();
+      }
+      window.filterWrongOnly = () => quizData.forEach((item, idx) => {
+        const el = document.getElementById(`q-item-${idx}`);
+        el.style.display = (answers[idx] !== undefined && answers[idx] !== item.ans) ? 'block' : 'none';
+      });
+      window.showAllQuiz = () => quizData.forEach((_, idx) => {
+        document.getElementById(`q-item-${idx}`).style.display = 'block';
+      });
+      window.resetQuiz = () => { for (const k in answers) delete answers[k]; render(); };
+      render();
+    }
+
+    const pageQuiz = [{"q": "某牛奶包裝標示每份含醣類 15g、蛋白質 8g、脂質 10g、鈣質 0.3g，共可提供多少大卡熱量？", "options": ["(A) 132 大卡", "(B) 182 大卡", "(C) 222 大卡", "(D) 262 大卡"], "ans": 1, "exp": "總熱量＝ 15×4 ＋ 8×4 ＋ 10×9 ＋ 0（礦物質不產熱量）＝ 60 ＋ 32 ＋ 90 ＝ 182 大卡。"}, {"q": "欲檢驗某果汁中是否含有「葡萄糖」，應加入哪一種試劑並隔水加熱？", "options": ["(A) 碘液", "(B) 本氏液", "(C) 澄清石灰水", "(D) 亞甲藍液"], "ans": 1, "exp": "本氏液隔水加熱用於檢驗葡萄糖（還原糖），有糖時會由藍變綠、黃、橘或紅色。"}, {"q": "將唾液與澱粉液混合後先煮沸 5 分鐘，再放回 37°C 溫水中反應 30 分鐘，最後滴入碘液會呈現什麼顏色？", "options": ["(A) 黃褐色", "(B) 藍黑色", "(C) 磚紅色", "(D) 無色"], "ans": 1, "exp": "高溫煮沸已使唾液酵素永久失去活性，澱粉完全未被分解，故滴入碘液呈藍黑色。"}, {"q": "人體胃液中的酵素適合在何種酸鹼環境下作用？", "options": ["(A) 強酸性", "(B) 中性", "(C) 弱鹼性", "(D) 強鹼性"], "ans": 0, "exp": "胃腺分泌鹽酸使胃中呈強酸性（約 pH 2），最適合胃蛋白酶作用並能殺菌。"}, {"q": "進行「光與光合作用」實驗時，將葉片放入酒精中「隔水加熱」的主要目的是？", "options": ["(A) 軟化葉片角質層", "(B) 溶出葉綠素以免干擾碘液顏色觀察", "(C) 殺死葉片上的細菌", "(D) 加速澱粉分解為葡萄糖"], "ans": 1, "exp": "葉綠素可溶於酒精，隔水加熱（避免酒精直接遇火燃燒）能漂白葉片，使後續碘液變色更清楚。"}, {"q": "光合作用所釋放出的「氧氣」，其原料來源是？", "options": ["(A) 二氧化碳", "(B) 水", "(C) 葡萄糖", "(D) 葉綠素"], "ans": 1, "exp": "光反應吸收太陽能將水分子分解，釋放出氧氣。"}, {"q": "葉片構造中，同時具有葉綠體且能控制氣孔開閉的細胞是？", "options": ["(A) 上表皮細胞", "(B) 角質層", "(C) 保衛細胞", "(D) 木質部細胞"], "ans": 2, "exp": "表皮細胞不含葉綠體，但成對分布的半月形保衛細胞含有葉綠體，能調節氣孔開關。"}, {"q": "關於人體「膽汁」的敘述，何者正確？", "options": ["(A) 由膽囊分泌製造", "(B) 含有大量脂肪分解酵素", "(C) 由肝臟分泌，能乳化脂質協助消化", "(D) 進入胃中分解脂質"], "ans": 2, "exp": "膽汁由肝臟分泌、暫存於膽囊，注入小腸後將大油滴乳化成微小脂肪球，但不含酵素。"}, {"q": "人體消化道中，負責吸收絕大部分小分子養分與水分的主要場所是？", "options": ["(A) 口腔", "(B) 胃", "(C) 小腸", "(D) 大腸"], "ans": 2, "exp": "小腸最長且內壁布滿皺褶與絨毛，是吸收養分與大部分水分的最主要器官（大腸吸收剩餘水分）。"}, {"q": "植物在「晚上沒有陽光」時，細胞會進行下列何種代謝作用？", "options": ["(A) 同時進行光合與呼吸作用", "(B) 只進行光合作用", "(C) 只進行呼吸作用", "(D) 兩者皆完全停止"], "ans": 2, "exp": "呼吸作用為所有活細胞全天 24 小時持續進行以維持生命；晚上無光不進行光合作用。"}];
+    initQuiz(pageQuiz);
+
+    function calcCal() {
+      const c = Math.max(0, Number(document.getElementById('carbG').value) || 0);
+      const p = Math.max(0, Number(document.getElementById('protG').value) || 0);
+      const f = Math.max(0, Number(document.getElementById('fatG').value) || 0);
+      const total = c * 4 + p * 4 + f * 9;
+      const lvl = Number(document.getElementById('sugarLvl').value);
+      const colors = [
+        {name:'藍色（不變色，無糖）', bg:'#dbeafe', col:'#1d4ed8'},
+        {name:'綠色（含少量葡萄糖）', bg:'#dcfce7', col:'#15803d'},
+        {name:'黃色（含中量葡萄糖）', bg:'#fef9c3', col:'#a16207'},
+        {name:'橘色（含較多葡萄糖）', bg:'#ffedd5', col:'#c2410c'},
+        {name:'磚紅色（含極高量葡萄糖）', bg:'#fee2e2', col:'#b91c1c'}
+      ][lvl];
+      document.getElementById('calResult').innerHTML =
+        `🍱 <strong>熱量拆解：</strong>醣類 ${c*4} ＋ 蛋白質 ${p*4} ＋ 脂質 ${f*9} ＝ <span class="highlight">${total} 大卡（kcal）</span><br>`
+        + `🧪 <strong>本氏液隔水加熱呈現：</strong><span style="display:inline-block;padding:2px 10px;border-radius:8px;background:${colors.bg};color:${colors.col};font-weight:bold;">${colors.name}</span>`;
+    }
+    function updateEnzyme() {
+      const t = Number(document.getElementById('enzTemp').value);
+      const ph = Number(document.getElementById('enzPh').value);
+      const type = document.getElementById('enzType').value;
+      document.getElementById('enzTempVal').textContent = t + '°C';
+      document.getElementById('enzPhVal').textContent = ph;
+      const optPh = type === 'stomach' ? 2 : (type === 'intestine' ? 8 : 7);
+      let pct = 0, msg = '', barColor = '#dc2626';
+      if (t >= 60) {
+        pct = 0;
+        msg = '❌ <strong>高溫變性（0%）：</strong>溫度過高破壞酵素蛋白質結構，已<strong>永久失去活性</strong>，降溫也救不回來！';
+      } else {
+        const tempFactor = Math.max(0, 1 - Math.abs(t - 37) / 35);
+        const phFactor = Math.max(0, 1 - Math.abs(ph - optPh) / 4.5);
+        pct = Math.round(tempFactor * phFactor * 100);
+        if (t <= 10) {
+          barColor = '#3b82f6';
+          msg = `❄️ <strong>低溫休眠（${pct}%）：</strong>溫度太低導致活性極低，但蛋白質未破壞，溫度回到 37°C 即可恢復正常！`;
+        } else if (pct >= 75) {
+          barColor = '#16a34a';
+          msg = `✅ <strong>黃金活性區（${pct}%）：</strong>溫度接近體溫 37°C 且 pH 接近最適值（pH ${optPh}），分解速率最快！`;
+        } else {
+          barColor = '#eab308';
+          msg = `⚠️ <strong>活性偏低（${pct}%）：</strong>此酵素最適條件為 <strong>37°C、pH ${optPh}</strong>，目前條件偏離較遠，反應速率減慢。`;
+        }
+      }
+      document.getElementById('enzPct').textContent = pct + '%';
+      const bar = document.getElementById('enzBar');
+      bar.style.width = pct + '%';
+      bar.style.background = barColor;
+      document.getElementById('enzResult').innerHTML = msg;
+    }
+    calcCal();
+    updateEnzyme();
+  
+  </script>
+</body>
+</html>

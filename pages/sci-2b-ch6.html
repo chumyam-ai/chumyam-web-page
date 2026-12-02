@@ -1,0 +1,492 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>自然二下 Ch6 力與壓力｜自然與資訊教學資源網</title>
+  <style>
+    :root {
+      --bg-top: #ffe4ec;
+      --bg-bottom: #ffffff;
+      --text-main: #4a2a35;
+      --text-muted: #7a4b5c;
+      --primary: #e86a8a;
+      --secondary: #d65c7a;
+      --card-bg: rgba(255, 255, 255, 0.95);
+      --card-border: #f7c6d4;
+      --soft-bg: #fff9fb;
+      --highlight-yellow: #fef08a;
+      --highlight-green: #bbf7d0;
+      --pos-color: #ef4444;
+      --neg-color: #2563eb;
+      --ok-color: #15803d;
+      --ok-bg: #dcfce7;
+      --err-color: #b91c1c;
+      --err-bg: #fee2e2;
+      --radius-lg: 20px;
+      --radius-md: 14px;
+    }
+    body.theme-yellow {
+      --bg-top: #fff9db;
+      --text-main: #5c4a1d;
+      --text-muted: #7d6731;
+      --primary: #c9a227;
+      --secondary: #a88b1f;
+      --card-border: #f0df9c;
+      --soft-bg: #fffdf2;
+    }
+    body.theme-orange {
+      --bg-top: #fff0e0;
+      --text-main: #5a3520;
+      --text-muted: #825338;
+      --primary: #f28c38;
+      --secondary: #d8732f;
+      --card-border: #f5cba7;
+      --soft-bg: #fff9f2;
+    }
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      font-family: "Microsoft JhengHei", "Noto Sans TC", sans-serif;
+      background: linear-gradient(180deg, var(--bg-top) 0%, var(--bg-bottom) 100%);
+      color: var(--text-main);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: flex-start;
+      padding: 20px 20px 100px 20px;
+      overflow-y: auto;
+      position: relative;
+      transition: background 0.3s ease, color 0.3s ease;
+    }
+    .falling-container {
+      position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+      pointer-events: none; z-index: 0; overflow: hidden;
+    }
+    body.no-falling .falling-container { display: none; }
+    .leaf, .flower { position: absolute; display: inline-block; animation: fall linear infinite; }
+    @keyframes fall {
+      0% { transform: translateY(-20px) translateX(0) rotate(0deg); opacity: 0.72; }
+      100% { transform: translateY(105vh) translateX(70px) rotate(360deg); opacity: 0.32; }
+    }
+    .container { width: 100%; max-width: 1120px; z-index: 1; }
+    .top-controls {
+      display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center;
+      gap: 10px; background: var(--card-bg); border: 1px solid var(--card-border);
+      border-radius: 16px; padding: 10px 18px; margin-bottom: 18px;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+    }
+    .control-group { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; font-size: 0.95rem; font-weight: bold; }
+    .home-link {
+      display: inline-flex; align-items: center; gap: 6px; text-decoration: none;
+      background: var(--primary); color: #ffffff; padding: 7px 15px; border-radius: 999px;
+      font-size: 0.92rem; font-weight: bold; transition: background 0.2s;
+    }
+    .home-link:hover { background: var(--secondary); }
+    .ctrl-btn {
+      border: 1px solid var(--card-border); background: #fff; color: var(--text-main);
+      padding: 5px 12px; border-radius: 999px; cursor: pointer; font-size: 0.9rem;
+      font-weight: bold; font-family: inherit; transition: all 0.2s;
+    }
+    .ctrl-btn:hover, .ctrl-btn.active { background: var(--primary); color: #fff; border-color: var(--primary); }
+    header {
+      text-align: center; padding: 32px 24px 26px; background: var(--card-bg);
+      border: 1px solid var(--card-border); border-radius: var(--radius-lg);
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.06); margin-bottom: 22px;
+    }
+    .chapter-badge, .badge {
+      display: inline-block; background: var(--bg-top); color: var(--secondary);
+      font-weight: bold; padding: 4px 14px; border-radius: 999px; font-size: 0.88rem;
+      margin-bottom: 10px; width: fit-content;
+    }
+    h1 { color: var(--primary); margin: 0 0 10px; font-size: clamp(1.75rem, 3.2vw, 2.4rem); }
+    header p { font-size: clamp(1.02rem, 1.8vw, 1.18rem); margin: 0 auto; max-width: 800px; line-height: 1.75; }
+    nav {
+      display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; margin-bottom: 26px;
+      position: sticky; top: 10px; z-index: 10; padding: 8px 12px;
+      background: rgba(255, 255, 255, 0.88); backdrop-filter: blur(8px);
+      border-radius: 999px; border: 1px solid var(--card-border);
+      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.05);
+    }
+    nav a {
+      text-decoration: none; background: #ffffff; color: var(--secondary);
+      border: 2px solid var(--primary); padding: 7px 16px; border-radius: 999px;
+      font-weight: bold; font-size: 0.96rem; transition: all 0.2s ease;
+    }
+    nav a:hover { background: var(--primary); color: #ffffff; }
+    .section-card {
+      background: var(--card-bg); border: 1px solid var(--card-border);
+      border-radius: var(--radius-lg); padding: 26px 28px; margin-bottom: 26px;
+      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.05); scroll-margin-top: 84px;
+    }
+    h2 {
+      color: var(--secondary); margin: 0 0 14px; border-left: 6px solid var(--primary);
+      padding-left: 12px; font-size: clamp(1.3rem, 2.2vw, 1.65rem);
+    }
+    h3 { color: var(--secondary); margin: 16px 0 8px; font-size: 1.2rem; }
+    p, li { font-size: 1.05rem; line-height: 1.8; }
+    ul, ol { padding-left: 22px; margin: 8px 0 14px; }
+    .highlight { background-color: var(--highlight-yellow); padding: 2px 7px; border-radius: 6px; font-weight: bold; }
+    .highlight-green { background-color: var(--highlight-green); padding: 2px 7px; border-radius: 6px; font-weight: bold; }
+    .pos-text { color: var(--pos-color); font-weight: bold; }
+    .neg-text { color: var(--neg-color); font-weight: bold; }
+    .arrow-anim { display: inline-block; color: #10b981; animation: pushArrow 1.5s infinite ease-in-out; font-weight: bold; }
+    @keyframes pushArrow {
+      0% { transform: translateX(0); opacity: 0.5; }
+      50% { transform: translateX(6px); opacity: 1; }
+      100% { transform: translateX(0); opacity: 0.5; }
+    }
+    .key-box {
+      background: var(--soft-bg); border: 1px solid var(--card-border);
+      border-left: 5px solid var(--primary); border-radius: var(--radius-md);
+      padding: 16px 20px; margin: 14px 0;
+    }
+    .formula-box {
+      text-align: center; background: var(--soft-bg); border: 2px solid var(--card-border);
+      border-radius: 14px; padding: 16px 18px; margin: 14px 0;
+      font-size: 1.32rem; font-weight: bold; color: var(--secondary);
+    }
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 16px; margin: 14px 0; }
+    .two-col { display: grid; grid-template-columns: repeat(auto-fit, minmax(290px, 1fr)); gap: 16px; margin: 14px 0; }
+    .mini-card, .topic-card {
+      background: #ffffff; border: 1px solid var(--card-border); border-radius: var(--radius-md); padding: 18px 20px;
+    }
+    .table-wrap { width: 100%; overflow-x: auto; margin: 16px 0; border-radius: var(--radius-md); border: 1px solid var(--card-border); }
+    table { width: 100%; border-collapse: collapse; min-width: 540px; background: #ffffff; }
+    th, td { padding: 12px 14px; border-bottom: 1px solid var(--card-border); text-align: left; font-size: 1rem; line-height: 1.65; }
+    th { background: var(--bg-top); color: var(--secondary); font-weight: bold; }
+    tr:last-child td { border-bottom: none; }
+    .sim-box { background: #ffffff; border: 2px dashed var(--primary); border-radius: var(--radius-md); padding: 20px; margin-top: 18px; }
+    .sim-title { font-weight: bold; color: var(--primary); font-size: 1.12rem; margin: 0 0 12px; display: flex; align-items: center; gap: 8px; }
+    .sim-controls { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 14px; align-items: center; }
+    .input-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px; margin-bottom: 14px; }
+    .input-group { background: var(--soft-bg); border: 1px solid var(--card-border); border-radius: 12px; padding: 10px 14px; }
+    .input-group label { display: flex; justify-content: space-between; font-weight: bold; font-size: 0.94rem; margin-bottom: 6px; color: var(--secondary); }
+    .input-group input, .input-group select {
+      width: 100%; padding: 8px 10px; border-radius: 8px; border: 1.5px solid var(--card-border);
+      font-size: 1rem; font-family: inherit; color: var(--text-main); background: #fff;
+    }
+    .input-group input[type="range"] { padding: 0; border: none; accent-color: var(--primary); }
+    .sim-stage { background: #fafafa; border: 1px solid #e5e7eb; border-radius: 12px; padding: 16px; text-align: center; }
+    .sim-stage svg { max-width: 100%; height: auto; }
+    .sim-result, .sim-status {
+      margin-top: 12px; padding: 14px 16px; border-radius: 12px; background: var(--soft-bg);
+      border: 1px solid var(--card-border); font-size: 1.02rem; line-height: 1.7; text-align: left;
+    }
+    .action-btn {
+      background: var(--primary); color: #ffffff; border: none; padding: 9px 18px; border-radius: 10px;
+      font-size: 0.98rem; font-weight: bold; cursor: pointer; font-family: inherit; transition: background 0.2s, transform 0.1s;
+    }
+    .action-btn:hover { background: var(--secondary); }
+    .action-btn:active { transform: scale(0.98); }
+    .action-btn.outline { background: #ffffff; color: var(--secondary); border: 2px solid var(--primary); }
+    .action-btn.outline:hover, .action-btn.outline.active { background: var(--primary); color: #ffffff; }
+    .quiz-header {
+      display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px;
+      background: var(--soft-bg); border: 1px solid var(--card-border); border-radius: 14px;
+      padding: 14px 18px; margin-bottom: 18px;
+    }
+    .score-pill { font-size: 1.08rem; font-weight: bold; color: var(--secondary); }
+    .quiz-item { background: #ffffff; border: 1px solid var(--card-border); border-radius: 14px; padding: 18px 20px; margin-bottom: 14px; }
+    .quiz-q { font-weight: bold; margin: 0 0 12px; font-size: 1.08rem; line-height: 1.65; }
+    .quiz-options { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 10px; }
+    .opt-btn {
+      text-align: left; padding: 11px 14px; border-radius: 10px; border: 1.5px solid var(--card-border);
+      background: #ffffff; color: var(--text-main); font-size: 1rem; cursor: pointer;
+      font-family: inherit; transition: all 0.18s;
+    }
+    .opt-btn:hover:not(:disabled) { border-color: var(--primary); background: var(--soft-bg); }
+    .opt-btn.correct { background: var(--ok-bg); border-color: var(--ok-color); color: var(--ok-color); font-weight: bold; }
+    .opt-btn.wrong { background: var(--err-bg); border-color: var(--err-color); color: var(--err-color); font-weight: bold; }
+    .quiz-feedback { margin-top: 10px; padding: 10px 14px; border-radius: 10px; font-size: 0.96rem; line-height: 1.6; display: none; }
+    .quiz-feedback.show { display: block; }
+    .quiz-feedback.ok { background: var(--ok-bg); color: var(--ok-color); }
+    .quiz-feedback.err { background: var(--err-bg); color: var(--err-color); }
+    .chapter-nav { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 12px; margin: 12px 0 20px; }
+    .chapter-nav a {
+      text-decoration: none; background: var(--card-bg); color: var(--secondary);
+      border: 2px solid var(--primary); padding: 10px 18px; border-radius: 12px; font-weight: bold; transition: all 0.2s;
+    }
+    .chapter-nav a:hover { background: var(--primary); color: #fff; }
+    body.large-text p, body.large-text li, body.large-text .sim-result, body.large-text .sim-status,
+    body.large-text .quiz-q, body.large-text .opt-btn, body.large-text .quiz-feedback { font-size: 1.38rem; line-height: 1.75; }
+    body.large-text th, body.large-text td { font-size: 1.28rem; }
+    body.large-text h2 { font-size: 1.85rem; }
+    body.large-text h3 { font-size: 1.48rem; }
+    footer { text-align: center; color: var(--text-muted); font-size: 0.95rem; margin-top: 16px; }
+    @media (max-width: 640px) {
+      nav { position: static; border-radius: 16px; }
+      .section-card { padding: 20px 16px; }
+    }
+</style>
+</head>
+<body>
+  <div class="falling-container" id="fallingContainer"></div>
+  <div class="container">
+    <div class="top-controls">
+      <div class="control-group"><a class="home-link" href="../index.html">⬅ 返回首頁</a></div>
+      <div class="control-group">
+        <span>🎨 主題：</span>
+        <button class="ctrl-btn active" data-theme="pink" onclick="setTheme('pink')">粉紅</button>
+        <button class="ctrl-btn" data-theme="yellow" onclick="setTheme('yellow')">淡黃</button>
+        <button class="ctrl-btn" data-theme="orange" onclick="setTheme('orange')">淡橘</button>
+      </div>
+      <div class="control-group">
+        <button class="ctrl-btn" id="fontToggleBtn" onclick="toggleLargeText()">🔍 切換投影大字模式</button>
+        <button class="ctrl-btn active" id="fallingToggleBtn" onclick="toggleFalling()">🌸 關閉飄落特效</button>
+      </div>
+    </div>
+
+    <header>
+      <span class="chapter-badge">國中自然（二下）理化 Ch6</span>
+      <h1>🏋️ 力、摩擦力、壓力與浮力</h1>
+      <p>精通 <span class="highlight">虎克定律與摩擦力</span>、固液氣體壓力，並用 <span class="highlight-green">阿基米德浮力與彈簧伸長量雙互動計算器</span> 徹底征服力學難題！</p>
+    </header>
+
+    <nav>
+      <a href="#force">1. 力與虎克定律</a>
+      <a href="#friction">2. 摩擦力判斷</a>
+      <a href="#pressure">3. 固體、液體與大氣壓力</a>
+      <a href="#buoyancy">4. 浮力互動計算器</a>
+      <a href="#quiz">5. 隨堂測驗 (10題)</a>
+    </nav>
+
+    
+    <section class="section-card" id="force">
+      <h2>一、力的種類、平衡與虎克定律</h2>
+      <ul>
+        <li><strong>接觸力：</strong>推力、拉力、彈力、摩擦力、浮力。<strong>超距力（不接觸即作用）：</strong>重力（萬有引力）、靜電力、磁力。</li>
+        <li><strong>兩力平衡條件：</strong>大小相等、方向相反、作用在<strong>同一直線上</strong>且作用於<strong>同一物體</strong>（合力＝0）。</li>
+        <li><strong>虎克定律：</strong>在彈性限度內，彈簧的<span class="highlight">伸長量（ΔL）與所受外力（F）成正比</span>！（注意：是「伸長量」，不是彈簧總長！）</li>
+      </ul>
+    </section>
+
+    <section class="section-card" id="friction">
+      <h2>二、摩擦力三大狀態判讀</h2>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>物體狀態</th><th>摩擦力類型</th><th>大小決定因素</th></tr></thead>
+          <tbody>
+            <tr><td><strong>靜止不動</strong></td><td><strong>靜摩擦力（f<sub>s</sub>）</strong></td><td><span class="highlight">恰等於水平外力大小！</span>（外力 10 gw 推不動，靜摩擦力就是 10 gw）</td></tr>
+            <tr><td><strong>恰要開始滑動</strong></td><td><strong>最大靜摩擦力（f<sub>s,max</sub>）</strong></td><td>與<strong>接觸面性質（粗糙度）</strong>及<strong>正向力（下壓力）</strong>成正比，與<strong>接觸面積大小無關</strong>！</td></tr>
+            <tr><td><strong>滑動進行中</strong></td><td><strong>動摩擦力（f<sub>k</sub>）</strong></td><td>為一定值（小於最大靜摩擦力），與滑動速度及面積無關</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="section-card" id="pressure">
+      <h2>三、固體壓力、液體壓力與大氣壓力</h2>
+      <div class="grid">
+        <div class="mini-card">
+          <h3>🧱 固體壓力</h3>
+          <p><strong>P ＝ F ÷ A</strong>（單位：gw/cm²）。正向力相同時，接觸面積越小壓力越大（圖釘尖端、刀刃）。</p>
+        </div>
+        <div class="mini-card">
+          <h3>🌊 液體壓力</h3>
+          <p><strong>P ＝ h × D</strong>（深度 × 液體密度）。只與<strong>垂直深度</strong>和液體密度有關，與容器形狀無關！</p>
+        </div>
+        <div class="mini-card">
+          <h3>🎈 大氣壓力與帕斯卡</h3>
+          <p><strong>1 atm ＝ 76 cmHg ≈ 1033.6 gw/cm²</strong>（托里切利水銀柱實驗）。密閉液體外加壓力會均勻傳遞（液壓千斤頂）。</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="section-card" id="buoyancy">
+      <h2>四、阿基米德原理與浮力互動計算器</h2>
+      <div class="key-box">
+        <strong>🛟 浮力三大公式（永遠擇一最好算的用！）：</strong><br>
+        1. <strong>排開液重法（萬用）：</strong><span class="highlight">B ＝ V<sub>液下</sub> × D<sub>液</sub></span>（等於物體排開的液體重量）<br>
+        2. <strong>秤重減輕法（沉體常用）：</strong><strong>B ＝ W<sub>空氣</sub> － W<sub>液中</sub></strong><br>
+        3. <strong>浮體平衡法（浮體必殺！）：</strong>只要是<strong>浮體</strong>，<span class="highlight-green">浮力 B ＝ 物體本身的重量 W</span>（與液體密度改變無關，例如船由淡水駛入海水，浮力不變、吃水變淺！）
+      </div>
+
+      <div class="sim-box">
+        <div class="sim-title">🚢 互動模擬：阿基米德浮力與彈簧秤讀數實驗室</div>
+        <div class="input-grid">
+          <div class="input-group"><label for="bWeight"><span>物體重量 W（gw）</span><span id="bWeightVal">120 gw</span></label><input type="range" id="bWeight" min="20" max="250" step="5" value="120" oninput="calcBuoy()"></div>
+          <div class="input-group"><label for="bVol"><span>物體體積 V（cm³）</span><span id="bVolVal">100 cm³</span></label><input type="range" id="bVol" min="20" max="200" step="10" value="100" oninput="calcBuoy()"></div>
+          <div class="input-group">
+            <label for="bLiq">槽內液體密度 D<sub>液</sub></label>
+            <select id="bLiq" onchange="calcBuoy()">
+              <option value="0.8">酒精（0.8 g/cm³）</option>
+              <option value="1.0" selected>純水（1.0 g/cm³）</option>
+              <option value="1.2">濃食鹽水（1.2 g/cm³）</option>
+            </select>
+          </div>
+        </div>
+        <div class="sim-result" id="buoyResult"></div>
+      </div>
+    </section>
+  
+
+    <section class="section-card" id="quiz">
+      <h2>📝 隨堂互動測驗（共 10 題）</h2>
+      <p>點選選項即可立即核對答案與觀念解析，並可篩選錯題反覆複習！</p>
+      <div class="quiz-header">
+        <div class="score-pill" id="quizScore">作答進度：0 / 10 題 ｜ 答對：0 題</div>
+        <div style="display:flex; gap:8px; flex-wrap:wrap;">
+          <button class="action-btn outline" onclick="filterWrongOnly()">只看答錯題目</button>
+          <button class="action-btn outline" onclick="showAllQuiz()">顯示全部題目</button>
+          <button class="action-btn" onclick="resetQuiz()">↺ 重新測驗</button>
+        </div>
+      </div>
+      <div id="quizContainer"></div>
+    </section>
+
+    <div class="chapter-nav"><a href="sci-2b-ch5.html">⬅ 上一單元：二下 Ch5 有機化合物</a><a href="sci-3a-ch1.html">下一單元：三上 Ch1 直線運動 ➡</a></div>
+
+    <footer>
+      <p>自然與資訊教學資源網 ｜ 自然二下 Ch6 力與壓力（GitHub Pages 獨立網頁版）</p>
+    </footer>
+  </div>
+
+  <script>
+    (function initCommon() {
+      const container = document.getElementById('fallingContainer');
+      if (container) {
+        const items = ['🍁', '🍃', '🌸', '🌼', '🌿'];
+        for (let i = 0; i < 18; i++) {
+          const item = document.createElement('span');
+          item.className = Math.random() > 0.5 ? 'leaf' : 'flower';
+          item.innerText = items[Math.floor(Math.random() * items.length)];
+          item.style.left = Math.random() * 100 + 'vw';
+          item.style.top = Math.random() * -20 + 'px';
+          item.style.fontSize = Math.random() * 14 + 16 + 'px';
+          item.style.animationDuration = Math.random() * 6 + 7 + 's';
+          item.style.animationDelay = Math.random() * 5 + 's';
+          container.appendChild(item);
+        }
+      }
+      window.setTheme = function(theme) {
+        document.body.classList.remove('theme-yellow', 'theme-orange');
+        if (theme === 'yellow') document.body.classList.add('theme-yellow');
+        if (theme === 'orange') document.body.classList.add('theme-orange');
+        document.querySelectorAll('[data-theme]').forEach(btn => {
+          btn.classList.toggle('active', btn.dataset.theme === theme);
+        });
+        try { localStorage.setItem('sci_theme', theme); } catch (e) {}
+      };
+      window.toggleLargeText = function(force) {
+        const isLarge = typeof force === 'boolean'
+          ? document.body.classList.toggle('large-text', force)
+          : document.body.classList.toggle('large-text');
+        const btn = document.getElementById('fontToggleBtn');
+        if (btn) {
+          btn.classList.toggle('active', isLarge);
+          btn.innerText = isLarge ? '🔍 恢復標準字級' : '🔍 切換投影大字模式';
+        }
+        try { localStorage.setItem('sci_large_text', isLarge ? '1' : '0'); } catch (e) {}
+      };
+      window.toggleFalling = function(force) {
+        const isOff = typeof force === 'boolean'
+          ? document.body.classList.toggle('no-falling', force)
+          : document.body.classList.toggle('no-falling');
+        const btn = document.getElementById('fallingToggleBtn');
+        if (btn) {
+          btn.classList.toggle('active', !isOff);
+          btn.innerText = isOff ? '🌸 開啟飄落特效' : '🌸 關閉飄落特效';
+        }
+        try { localStorage.setItem('sci_no_falling', isOff ? '1' : '0'); } catch (e) {}
+      };
+      try {
+        const t = localStorage.getItem('sci_theme');
+        if (t) window.setTheme(t);
+        if (localStorage.getItem('sci_large_text') === '1') window.toggleLargeText(true);
+        if (localStorage.getItem('sci_no_falling') === '1') window.toggleFalling(true);
+      } catch (e) {}
+    })();
+
+    function initQuiz(quizData) {
+      const container = document.getElementById('quizContainer');
+      const scoreEl = document.getElementById('quizScore');
+      if (!container) return;
+      const answers = {};
+      function updateScore() {
+        const done = Object.keys(answers).length;
+        let ok = 0;
+        for (const k in answers) if (answers[k] === quizData[k].ans) ok++;
+        scoreEl.textContent = `作答進度：${done} / ${quizData.length} 題 ｜ 答對：${ok} 題`;
+      }
+      function render() {
+        container.innerHTML = '';
+        quizData.forEach((item, idx) => {
+          const div = document.createElement('div');
+          div.className = 'quiz-item';
+          div.id = `q-item-${idx}`;
+          const opts = item.options.map((o, oi) => `<button class="opt-btn" data-q="${idx}" data-o="${oi}">${o}</button>`).join('');
+          div.innerHTML = `<div class="quiz-q">${idx + 1}. ${item.q}</div><div class="quiz-options">${opts}</div><div class="quiz-feedback" id="q-fb-${idx}"></div>`;
+          container.appendChild(div);
+        });
+        container.querySelectorAll('.opt-btn').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const qi = Number(btn.dataset.q), oi = Number(btn.dataset.o);
+            if (answers[qi] !== undefined) return;
+            answers[qi] = oi;
+            const item = quizData[qi];
+            document.getElementById(`q-item-${qi}`).querySelectorAll('.opt-btn').forEach((b, i) => {
+              b.disabled = true;
+              if (i === item.ans) b.classList.add('correct');
+              else if (i === oi) b.classList.add('wrong');
+            });
+            const fb = document.getElementById(`q-fb-${qi}`);
+            const right = oi === item.ans;
+            fb.className = `quiz-feedback show ${right ? 'ok' : 'err'}`;
+            fb.innerHTML = `${right ? '✅ 答對了！' : '❌ 答錯了，正確答案為 ' + item.options[item.ans]}<br><strong>觀念解析：</strong>${item.exp}`;
+            updateScore();
+          });
+        });
+        updateScore();
+      }
+      window.filterWrongOnly = () => quizData.forEach((item, idx) => {
+        const el = document.getElementById(`q-item-${idx}`);
+        el.style.display = (answers[idx] !== undefined && answers[idx] !== item.ans) ? 'block' : 'none';
+      });
+      window.showAllQuiz = () => quizData.forEach((_, idx) => {
+        document.getElementById(`q-item-${idx}`).style.display = 'block';
+      });
+      window.resetQuiz = () => { for (const k in answers) delete answers[k]; render(); };
+      render();
+    }
+
+    const pageQuiz = [{"q": "一條原長 10 cm 的彈簧，掛上 20 gw 砝碼後總長變為 14 cm；在彈性限度內改掛 50 gw 砝碼，彈簧「總長」變為？", "options": ["(A) 10 cm", "(B) 18 cm", "(C) 20 cm", "(D) 25 cm"], "ans": 2, "exp": "20 gw 伸長 14－10 ＝ 4 cm（每 5 gw 伸長 1 cm）；掛 50 gw 伸長 10 cm，故總長 ＝ 10 ＋ 10 ＝ 20 cm。"}, {"q": "搬動書櫃時，用 20 kgw 水平推力去推仍推不動；將書櫃上的書移走後，再用 20 kgw 水平推力去推「還是推不動」，請問移書前後書櫃所受摩擦力分別為？", "options": ["(A) 變小、變大", "(B) 皆為 20 kgw", "(C) 原本大於 20 kgw、後來等於 20 kgw", "(D) 皆為 0 kgw"], "ans": 1, "exp": "只要物體保持靜止，靜摩擦力就「等於」當時的水平推力！前後都是 20 kgw 推不動，故靜摩擦力皆為 20 kgw。"}, {"q": "最大靜摩擦力的大小與下列哪一項因素「無關」？", "options": ["(A) 接觸面的粗糙程度", "(B) 作用於接觸面的正向力大小", "(C) 接觸面的面積大小", "(D) 物體的材質"], "ans": 2, "exp": "最大靜摩擦力僅與正向力大小及接觸面性質有關，與接觸面積大小無關。"}, {"q": "一裝滿純水（D = 1 g/cm³）的水缸深 30 cm，距水面垂直深度 20 cm 處的液體壓力為多少？", "options": ["(A) 10 gw/cm²", "(B) 20 gw/cm²", "(C) 30 gw/cm²", "(D) 50 gw/cm²"], "ans": 1, "exp": "液體壓力 P ＝ h × D ＝ 20 × 1 ＝ 20 gw/cm²（只看距離液面的垂直深度 h）。"}, {"q": "進行托里切利大氣壓力實驗（1 atm 下水銀柱垂直高度 76 cm），若將玻璃管微微「傾斜」，水銀柱的垂直高度會如何變化？", "options": ["(A) 變高", "(B) 變低", "(C) 維持 76 cm 不變", "(D) 全部流光"], "ans": 2, "exp": "管內水銀柱的「垂直高度」僅取決於外界大氣壓力與液體密度，與管子粗細及傾斜角度無關。"}, {"q": "一塊體積 50 cm³、重量 150 gw 的鐵塊，完全沉入純水（D=1）中，鐵塊所受的浮力與水中秤重讀數各為？", "options": ["(A) 浮力 150 gw、讀數 0 gw", "(B) 浮力 50 gw、讀數 100 gw", "(C) 浮力 100 gw、讀數 50 gw", "(D) 浮力 50 gw、讀數 150 gw"], "ans": 1, "exp": "沉體浮力 B ＝ V × D液 ＝ 50 × 1 ＝ 50 gw；彈簧秤在水中讀數 ＝ 150 － 50 ＝ 100 gw。"}, {"q": "一艘總重 1000 公噸的貨輪，從淡水河（D = 1.0）行駛出海進入海水（D = 1.03），貨輪所受的「浮力」與「吃水深度」變化為何？", "options": ["(A) 浮力變大、吃水變深", "(B) 浮力變大、吃水變淺", "(C) 浮力不變、吃水變淺", "(D) 浮力變小、吃水變深"], "ans": 2, "exp": "貨輪在淡水與海水中皆為「浮體」，浮力恆等於船重（1000 公噸）不變！因海水密度較大，由 B = V下 × D液 知浸入體積變小，故吃水變淺。"}, {"q": "將一顆沉在純水杯底的雞蛋，不斷加入食鹽並攪拌，直到雞蛋「浮上水面」靜止，此過程中雞蛋所受的浮力變化為？", "options": ["(A) 越來越大，浮上水面後等於蛋重", "(B) 一直保持不變", "(C) 越來越小", "(D) 先變小再變大"], "ans": 0, "exp": "原本沉底時浮力小於蛋重；加鹽使液體密度 D 變大，浮力 B = V × D 逐漸增大，直到等於蛋重時上浮成為浮體。"}, {"q": "下列哪一種力屬於不需要接觸物體就能產生作用的「超距力」？", "options": ["(A) 摩擦力", "(B) 浮力", "(C) 磁力與重力", "(D) 彈力"], "ans": 2, "exp": "重力、靜電力、磁力為三大超距力；其餘皆為接觸力。"}, {"q": "汽車液壓煞車與修車廠千斤頂，能夠以小力舉起數噸重的汽車，主要是利用哪一個物理原理？", "options": ["(A) 虎克定律", "(B) 帕斯卡原理", "(C) 托里切利實驗", "(D) 庫侖定律"], "ans": 1, "exp": "帕斯卡原理：密閉液體某處受壓時，壓力會大小不變地傳遞到液體各處（F₁/A₁ ＝ F₂/A₂），擴大活塞面積即可省力。"}];
+    initQuiz(pageQuiz);
+
+    function calcBuoy() {
+      const W = Number(document.getElementById('bWeight').value);
+      const V = Number(document.getElementById('bVol').value);
+      const Dliq = Number(document.getElementById('bLiq').value);
+      document.getElementById('bWeightVal').textContent = W + ' gw';
+      document.getElementById('bVolVal').textContent = V + ' cm³';
+
+      const Dobj = W / V;
+      const maxB = V * Dliq;
+      const box = document.getElementById('buoyResult');
+      if (Dobj < Dliq) {
+        const subV = W / Dliq;
+        const pct = Math.round((subV / V) * 100);
+        box.innerHTML =
+          `🛟 <strong>浮體！</strong>（物體密度 ${Dobj.toFixed(2)} ＜ 液體密度 ${Dliq}）<br>`
+          + `• <strong>所受浮力 B ＝ 物重 W ＝ <span class="highlight-green">${W.toFixed(1)} gw</span></strong><br>`
+          + `• 浸沒在液面下的體積 V<sub>液下</sub> ＝ ${W} ÷ ${Dliq} ＝ <strong>${subV.toFixed(1)} cm³</strong>（占物體總體積 <strong>${pct}%</strong>）<br>`
+          + `• 若改以彈簧秤吊著置於水面平衡，讀數將歸零（<strong>0 gw</strong>）。`;
+      } else if (Dobj > Dliq) {
+        const reading = W - maxB;
+        box.innerHTML =
+          `⚓ <strong>沉體！</strong>（物體密度 ${Dobj.toFixed(2)} ＞ 液體密度 ${Dliq}，完全沒入液中）<br>`
+          + `• <strong>所受浮力 B ＝ V × D<sub>液</sub> ＝ ${V} × ${Dliq} ＝ <span class="highlight">${maxB.toFixed(1)} gw</span></strong><br>`
+          + `• 若用彈簧秤吊著完全浸入液中（不觸底），彈簧秤讀數 ＝ ${W} － ${maxB.toFixed(1)} ＝ <strong>${reading.toFixed(1)} gw</strong>。`;
+      } else {
+        box.innerHTML =
+          `🫧 <strong>懸浮狀態！</strong>（物體密度 ${Dobj.toFixed(2)} ＝ 液體密度 ${Dliq}）<br>`
+          + `• <strong>所受浮力 B ＝ 物重 W ＝ ${W.toFixed(1)} gw</strong>，物體可靜止懸浮在液體中任意深度。`;
+      }
+    }
+    calcBuoy();
+  
+  </script>
+</body>
+</html>

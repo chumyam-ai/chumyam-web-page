@@ -1,0 +1,469 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>自然二上 Ch5 溫度與熱｜自然與資訊教學資源網</title>
+  <style>
+    :root {
+      --bg-top: #ffe4ec;
+      --bg-bottom: #ffffff;
+      --text-main: #4a2a35;
+      --text-muted: #7a4b5c;
+      --primary: #e86a8a;
+      --secondary: #d65c7a;
+      --card-bg: rgba(255, 255, 255, 0.95);
+      --card-border: #f7c6d4;
+      --soft-bg: #fff9fb;
+      --highlight-yellow: #fef08a;
+      --highlight-green: #bbf7d0;
+      --pos-color: #ef4444;
+      --neg-color: #2563eb;
+      --ok-color: #15803d;
+      --ok-bg: #dcfce7;
+      --err-color: #b91c1c;
+      --err-bg: #fee2e2;
+      --radius-lg: 20px;
+      --radius-md: 14px;
+    }
+    body.theme-yellow {
+      --bg-top: #fff9db;
+      --text-main: #5c4a1d;
+      --text-muted: #7d6731;
+      --primary: #c9a227;
+      --secondary: #a88b1f;
+      --card-border: #f0df9c;
+      --soft-bg: #fffdf2;
+    }
+    body.theme-orange {
+      --bg-top: #fff0e0;
+      --text-main: #5a3520;
+      --text-muted: #825338;
+      --primary: #f28c38;
+      --secondary: #d8732f;
+      --card-border: #f5cba7;
+      --soft-bg: #fff9f2;
+    }
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      font-family: "Microsoft JhengHei", "Noto Sans TC", sans-serif;
+      background: linear-gradient(180deg, var(--bg-top) 0%, var(--bg-bottom) 100%);
+      color: var(--text-main);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: flex-start;
+      padding: 20px 20px 100px 20px;
+      overflow-y: auto;
+      position: relative;
+      transition: background 0.3s ease, color 0.3s ease;
+    }
+    .falling-container {
+      position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+      pointer-events: none; z-index: 0; overflow: hidden;
+    }
+    body.no-falling .falling-container { display: none; }
+    .leaf, .flower { position: absolute; display: inline-block; animation: fall linear infinite; }
+    @keyframes fall {
+      0% { transform: translateY(-20px) translateX(0) rotate(0deg); opacity: 0.72; }
+      100% { transform: translateY(105vh) translateX(70px) rotate(360deg); opacity: 0.32; }
+    }
+    .container { width: 100%; max-width: 1120px; z-index: 1; }
+    .top-controls {
+      display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center;
+      gap: 10px; background: var(--card-bg); border: 1px solid var(--card-border);
+      border-radius: 16px; padding: 10px 18px; margin-bottom: 18px;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+    }
+    .control-group { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; font-size: 0.95rem; font-weight: bold; }
+    .home-link {
+      display: inline-flex; align-items: center; gap: 6px; text-decoration: none;
+      background: var(--primary); color: #ffffff; padding: 7px 15px; border-radius: 999px;
+      font-size: 0.92rem; font-weight: bold; transition: background 0.2s;
+    }
+    .home-link:hover { background: var(--secondary); }
+    .ctrl-btn {
+      border: 1px solid var(--card-border); background: #fff; color: var(--text-main);
+      padding: 5px 12px; border-radius: 999px; cursor: pointer; font-size: 0.9rem;
+      font-weight: bold; font-family: inherit; transition: all 0.2s;
+    }
+    .ctrl-btn:hover, .ctrl-btn.active { background: var(--primary); color: #fff; border-color: var(--primary); }
+    header {
+      text-align: center; padding: 32px 24px 26px; background: var(--card-bg);
+      border: 1px solid var(--card-border); border-radius: var(--radius-lg);
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.06); margin-bottom: 22px;
+    }
+    .chapter-badge, .badge {
+      display: inline-block; background: var(--bg-top); color: var(--secondary);
+      font-weight: bold; padding: 4px 14px; border-radius: 999px; font-size: 0.88rem;
+      margin-bottom: 10px; width: fit-content;
+    }
+    h1 { color: var(--primary); margin: 0 0 10px; font-size: clamp(1.75rem, 3.2vw, 2.4rem); }
+    header p { font-size: clamp(1.02rem, 1.8vw, 1.18rem); margin: 0 auto; max-width: 800px; line-height: 1.75; }
+    nav {
+      display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; margin-bottom: 26px;
+      position: sticky; top: 10px; z-index: 10; padding: 8px 12px;
+      background: rgba(255, 255, 255, 0.88); backdrop-filter: blur(8px);
+      border-radius: 999px; border: 1px solid var(--card-border);
+      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.05);
+    }
+    nav a {
+      text-decoration: none; background: #ffffff; color: var(--secondary);
+      border: 2px solid var(--primary); padding: 7px 16px; border-radius: 999px;
+      font-weight: bold; font-size: 0.96rem; transition: all 0.2s ease;
+    }
+    nav a:hover { background: var(--primary); color: #ffffff; }
+    .section-card {
+      background: var(--card-bg); border: 1px solid var(--card-border);
+      border-radius: var(--radius-lg); padding: 26px 28px; margin-bottom: 26px;
+      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.05); scroll-margin-top: 84px;
+    }
+    h2 {
+      color: var(--secondary); margin: 0 0 14px; border-left: 6px solid var(--primary);
+      padding-left: 12px; font-size: clamp(1.3rem, 2.2vw, 1.65rem);
+    }
+    h3 { color: var(--secondary); margin: 16px 0 8px; font-size: 1.2rem; }
+    p, li { font-size: 1.05rem; line-height: 1.8; }
+    ul, ol { padding-left: 22px; margin: 8px 0 14px; }
+    .highlight { background-color: var(--highlight-yellow); padding: 2px 7px; border-radius: 6px; font-weight: bold; }
+    .highlight-green { background-color: var(--highlight-green); padding: 2px 7px; border-radius: 6px; font-weight: bold; }
+    .pos-text { color: var(--pos-color); font-weight: bold; }
+    .neg-text { color: var(--neg-color); font-weight: bold; }
+    .arrow-anim { display: inline-block; color: #10b981; animation: pushArrow 1.5s infinite ease-in-out; font-weight: bold; }
+    @keyframes pushArrow {
+      0% { transform: translateX(0); opacity: 0.5; }
+      50% { transform: translateX(6px); opacity: 1; }
+      100% { transform: translateX(0); opacity: 0.5; }
+    }
+    .key-box {
+      background: var(--soft-bg); border: 1px solid var(--card-border);
+      border-left: 5px solid var(--primary); border-radius: var(--radius-md);
+      padding: 16px 20px; margin: 14px 0;
+    }
+    .formula-box {
+      text-align: center; background: var(--soft-bg); border: 2px solid var(--card-border);
+      border-radius: 14px; padding: 16px 18px; margin: 14px 0;
+      font-size: 1.32rem; font-weight: bold; color: var(--secondary);
+    }
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 16px; margin: 14px 0; }
+    .two-col { display: grid; grid-template-columns: repeat(auto-fit, minmax(290px, 1fr)); gap: 16px; margin: 14px 0; }
+    .mini-card, .topic-card {
+      background: #ffffff; border: 1px solid var(--card-border); border-radius: var(--radius-md); padding: 18px 20px;
+    }
+    .table-wrap { width: 100%; overflow-x: auto; margin: 16px 0; border-radius: var(--radius-md); border: 1px solid var(--card-border); }
+    table { width: 100%; border-collapse: collapse; min-width: 540px; background: #ffffff; }
+    th, td { padding: 12px 14px; border-bottom: 1px solid var(--card-border); text-align: left; font-size: 1rem; line-height: 1.65; }
+    th { background: var(--bg-top); color: var(--secondary); font-weight: bold; }
+    tr:last-child td { border-bottom: none; }
+    .sim-box { background: #ffffff; border: 2px dashed var(--primary); border-radius: var(--radius-md); padding: 20px; margin-top: 18px; }
+    .sim-title { font-weight: bold; color: var(--primary); font-size: 1.12rem; margin: 0 0 12px; display: flex; align-items: center; gap: 8px; }
+    .sim-controls { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 14px; align-items: center; }
+    .input-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px; margin-bottom: 14px; }
+    .input-group { background: var(--soft-bg); border: 1px solid var(--card-border); border-radius: 12px; padding: 10px 14px; }
+    .input-group label { display: flex; justify-content: space-between; font-weight: bold; font-size: 0.94rem; margin-bottom: 6px; color: var(--secondary); }
+    .input-group input, .input-group select {
+      width: 100%; padding: 8px 10px; border-radius: 8px; border: 1.5px solid var(--card-border);
+      font-size: 1rem; font-family: inherit; color: var(--text-main); background: #fff;
+    }
+    .input-group input[type="range"] { padding: 0; border: none; accent-color: var(--primary); }
+    .sim-stage { background: #fafafa; border: 1px solid #e5e7eb; border-radius: 12px; padding: 16px; text-align: center; }
+    .sim-stage svg { max-width: 100%; height: auto; }
+    .sim-result, .sim-status {
+      margin-top: 12px; padding: 14px 16px; border-radius: 12px; background: var(--soft-bg);
+      border: 1px solid var(--card-border); font-size: 1.02rem; line-height: 1.7; text-align: left;
+    }
+    .action-btn {
+      background: var(--primary); color: #ffffff; border: none; padding: 9px 18px; border-radius: 10px;
+      font-size: 0.98rem; font-weight: bold; cursor: pointer; font-family: inherit; transition: background 0.2s, transform 0.1s;
+    }
+    .action-btn:hover { background: var(--secondary); }
+    .action-btn:active { transform: scale(0.98); }
+    .action-btn.outline { background: #ffffff; color: var(--secondary); border: 2px solid var(--primary); }
+    .action-btn.outline:hover, .action-btn.outline.active { background: var(--primary); color: #ffffff; }
+    .quiz-header {
+      display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px;
+      background: var(--soft-bg); border: 1px solid var(--card-border); border-radius: 14px;
+      padding: 14px 18px; margin-bottom: 18px;
+    }
+    .score-pill { font-size: 1.08rem; font-weight: bold; color: var(--secondary); }
+    .quiz-item { background: #ffffff; border: 1px solid var(--card-border); border-radius: 14px; padding: 18px 20px; margin-bottom: 14px; }
+    .quiz-q { font-weight: bold; margin: 0 0 12px; font-size: 1.08rem; line-height: 1.65; }
+    .quiz-options { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 10px; }
+    .opt-btn {
+      text-align: left; padding: 11px 14px; border-radius: 10px; border: 1.5px solid var(--card-border);
+      background: #ffffff; color: var(--text-main); font-size: 1rem; cursor: pointer;
+      font-family: inherit; transition: all 0.18s;
+    }
+    .opt-btn:hover:not(:disabled) { border-color: var(--primary); background: var(--soft-bg); }
+    .opt-btn.correct { background: var(--ok-bg); border-color: var(--ok-color); color: var(--ok-color); font-weight: bold; }
+    .opt-btn.wrong { background: var(--err-bg); border-color: var(--err-color); color: var(--err-color); font-weight: bold; }
+    .quiz-feedback { margin-top: 10px; padding: 10px 14px; border-radius: 10px; font-size: 0.96rem; line-height: 1.6; display: none; }
+    .quiz-feedback.show { display: block; }
+    .quiz-feedback.ok { background: var(--ok-bg); color: var(--ok-color); }
+    .quiz-feedback.err { background: var(--err-bg); color: var(--err-color); }
+    .chapter-nav { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 12px; margin: 12px 0 20px; }
+    .chapter-nav a {
+      text-decoration: none; background: var(--card-bg); color: var(--secondary);
+      border: 2px solid var(--primary); padding: 10px 18px; border-radius: 12px; font-weight: bold; transition: all 0.2s;
+    }
+    .chapter-nav a:hover { background: var(--primary); color: #fff; }
+    body.large-text p, body.large-text li, body.large-text .sim-result, body.large-text .sim-status,
+    body.large-text .quiz-q, body.large-text .opt-btn, body.large-text .quiz-feedback { font-size: 1.38rem; line-height: 1.75; }
+    body.large-text th, body.large-text td { font-size: 1.28rem; }
+    body.large-text h2 { font-size: 1.85rem; }
+    body.large-text h3 { font-size: 1.48rem; }
+    footer { text-align: center; color: var(--text-muted); font-size: 0.95rem; margin-top: 16px; }
+    @media (max-width: 640px) {
+      nav { position: static; border-radius: 16px; }
+      .section-card { padding: 20px 16px; }
+    }
+</style>
+</head>
+<body>
+  <div class="falling-container" id="fallingContainer"></div>
+  <div class="container">
+    <div class="top-controls">
+      <div class="control-group"><a class="home-link" href="../index.html">⬅ 返回首頁</a></div>
+      <div class="control-group">
+        <span>🎨 主題：</span>
+        <button class="ctrl-btn active" data-theme="pink" onclick="setTheme('pink')">粉紅</button>
+        <button class="ctrl-btn" data-theme="yellow" onclick="setTheme('yellow')">淡黃</button>
+        <button class="ctrl-btn" data-theme="orange" onclick="setTheme('orange')">淡橘</button>
+      </div>
+      <div class="control-group">
+        <button class="ctrl-btn" id="fontToggleBtn" onclick="toggleLargeText()">🔍 切換投影大字模式</button>
+        <button class="ctrl-btn active" id="fallingToggleBtn" onclick="toggleFalling()">🌸 關閉飄落特效</button>
+      </div>
+    </div>
+
+    <header>
+      <span class="chapter-badge">國中自然（二上）理化 Ch5</span>
+      <h1>🌡️ 溫度、比熱、三態變化與熱傳播</h1>
+      <p>熟悉 <span class="highlight">溫標換算與熱平衡</span>、透過互動計算器精通 <span class="highlight-green">比熱公式 H = mSΔT</span>、海陸風成因與傳導對流輻射！</p>
+    </header>
+
+    <nav>
+      <a href="#temp">1. 溫標與熱平衡</a>
+      <a href="#heat">2. 比熱與海陸風</a>
+      <a href="#calc">3. 溫標與熱量計算器</a>
+      <a href="#transfer">4. 三態與熱傳播</a>
+      <a href="#quiz">5. 隨堂測驗 (10題)</a>
+    </nav>
+
+    
+    <section class="section-card" id="temp">
+      <h2>一、溫度計原理、溫標換算與熱平衡</h2>
+      <ul>
+        <li><strong>液體溫度計原理：</strong>利用液體（酒精或水銀）的<strong>熱脹冷縮</strong>；溫標基準點為 1 大氣壓下純水冰點（<strong>0°C ＝ 32°F</strong>）與沸點（<strong>100°C ＝ 212°F</strong>）。</li>
+        <li><strong>換算公式：</strong><span class="highlight">°F ＝ (9 / 5) × °C ＋ 32</span>（溫度變化量關係：Δ°F ＝ 1.8 × Δ°C）。</li>
+        <li><strong>熱平衡：</strong>高溫與低溫物體接觸時，<strong>熱量由高溫傳向低溫</strong>（與兩者原本含熱量無關，只看溫度高低！），最終達相同溫度；若無熱散失：<strong>高溫放熱 ＝ 低溫吸熱</strong>。</li>
+      </ul>
+    </section>
+
+    <section class="section-card" id="heat">
+      <h2>二、比熱（Specific Heat）與海陸風成因</h2>
+      <div class="formula-box">熱量公式： H ＝ m × S × ΔT（卡 cal）</div>
+      <ul>
+        <li><strong>比熱定義：</strong>使 1 公克某物質溫度上升 1°C 所需的熱量。純水比熱最大（<strong>S<sub>水</sub> ＝ 1 cal/g·°C</strong>）。</li>
+        <li><strong>比熱大小意義：</strong>質量相同時，<span class="highlight">比熱愈小愈容易升溫、也愈容易降溫</span>（如金屬、沙土）；水比熱大，能調節氣溫與當作冷卻劑。</li>
+        <li><strong>海陸風原理：</strong>陸地比熱小、海洋比熱大。
+          <br>☀️ <strong>白天：</strong>陸地升溫快、熱空氣上升形成低壓 ➔ 風由海洋吹向陸地（<strong>海風</strong>）。
+          <br>🌙 <strong>夜晚：</strong>陸地降溫快、冷空氣下沉形成高壓 ➔ 風由陸地吹向海洋（<strong>陸風</strong>）。
+        </li>
+      </ul>
+    </section>
+
+    <section class="section-card" id="calc">
+      <h2>三、溫標換算、熱量與冷熱水混合計算器</h2>
+      <div class="sim-box">
+        <div class="sim-title">🔥 互動模擬：攝氏／華氏換算 &amp; H = mSΔT 熱量即時計算</div>
+        <div class="input-grid">
+          <div class="input-group"><label for="cInput">攝氏溫度（°C）</label><input type="number" id="cInput" value="25" oninput="calcHeat()"></div>
+          <div class="input-group"><label for="hMass">物質質量 m（g）</label><input type="number" id="hMass" value="200" min="1" oninput="calcHeat()"></div>
+          <div class="input-group">
+            <label for="hSpec">物質比熱 S（cal/g·°C）</label>
+            <select id="hSpec" onchange="calcHeat()">
+              <option value="1.0" selected>水（1.0）</option>
+              <option value="0.55">冰（0.55）</option>
+              <option value="0.217">鋁（0.217）</option>
+              <option value="0.113">鐵（0.113）</option>
+              <option value="0.093">銅（0.093）</option>
+            </select>
+          </div>
+          <div class="input-group"><label for="hDt">溫度變化 ΔT（°C）</label><input type="number" id="hDt" value="30" oninput="calcHeat()"></div>
+        </div>
+        <div class="sim-result" id="heatResult"></div>
+      </div>
+    </section>
+
+    <section class="section-card" id="transfer">
+      <h2>四、物質三態變化與熱傳播三方式</h2>
+      <div class="key-box">
+        <strong>🧊 三態變化吸放熱：</strong>固 ➔ 液 ➔ 氣（熔化、汽化、昇華）必為 <span class="pos-text">吸熱</span>；氣 ➔ 液 ➔ 固（凝結、凝固）必為 <span class="neg-text">放熱</span>。純物質在熔點熔化或沸點沸騰時，持續吸熱但<strong>溫度保持不變</strong>（轉為潛熱）！<br>
+        • <strong>蒸發 vs. 沸騰：</strong>蒸發在<strong>任何溫度</strong>、僅於液體表面進行；沸騰則須達<strong>沸點</strong>並在液體內部與表面劇烈汽化（高山氣壓低，沸點低於 100°C）。
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>熱傳播方式</th><th>主要發生介質</th><th>生活實例與保溫瓶設計</th></tr></thead>
+          <tbody>
+            <tr><td><strong>傳導</strong></td><td>主要在<strong>固體</strong>（金屬傳導最快）</td><td>鐵鍋導熱快、塑膠木頭手把隔熱；保溫瓶塑膠蓋防傳導</td></tr>
+            <tr><td><strong>對流</strong></td><td><strong>液體與氣體</strong>（熱升冷降）</td><td>冷氣裝高處、暖氣放低處、燒水由底部加熱；保溫瓶<strong>真空夾層</strong>阻絕傳導與對流</td></tr>
+            <tr><td><strong>輻射</strong></td><td><strong>不須介質</strong>（真空可傳）</td><td>太陽傳熱至地球；深色粗糙易吸熱也易放熱；保溫瓶<strong>內壁鍍銀</strong>反射減少輻射</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+  
+
+    <section class="section-card" id="quiz">
+      <h2>📝 隨堂互動測驗（共 10 題）</h2>
+      <p>點選選項即可立即核對答案與觀念解析，並可篩選錯題反覆複習！</p>
+      <div class="quiz-header">
+        <div class="score-pill" id="quizScore">作答進度：0 / 10 題 ｜ 答對：0 題</div>
+        <div style="display:flex; gap:8px; flex-wrap:wrap;">
+          <button class="action-btn outline" onclick="filterWrongOnly()">只看答錯題目</button>
+          <button class="action-btn outline" onclick="showAllQuiz()">顯示全部題目</button>
+          <button class="action-btn" onclick="resetQuiz()">↺ 重新測驗</button>
+        </div>
+      </div>
+      <div id="quizContainer"></div>
+    </section>
+
+    <div class="chapter-nav"><a href="sci-2a-ch4.html">⬅ 上一單元：二上 Ch4 光、影像與顏色</a><a href="sci-2a-ch6.html">下一單元：二上 Ch6 元素與化合物 ➡</a></div>
+
+    <footer>
+      <p>自然與資訊教學資源網 ｜ 自然二上 Ch5 溫度與熱（GitHub Pages 獨立網頁版）</p>
+    </footer>
+  </div>
+
+  <script>
+    (function initCommon() {
+      const container = document.getElementById('fallingContainer');
+      if (container) {
+        const items = ['🍁', '🍃', '🌸', '🌼', '🌿'];
+        for (let i = 0; i < 18; i++) {
+          const item = document.createElement('span');
+          item.className = Math.random() > 0.5 ? 'leaf' : 'flower';
+          item.innerText = items[Math.floor(Math.random() * items.length)];
+          item.style.left = Math.random() * 100 + 'vw';
+          item.style.top = Math.random() * -20 + 'px';
+          item.style.fontSize = Math.random() * 14 + 16 + 'px';
+          item.style.animationDuration = Math.random() * 6 + 7 + 's';
+          item.style.animationDelay = Math.random() * 5 + 's';
+          container.appendChild(item);
+        }
+      }
+      window.setTheme = function(theme) {
+        document.body.classList.remove('theme-yellow', 'theme-orange');
+        if (theme === 'yellow') document.body.classList.add('theme-yellow');
+        if (theme === 'orange') document.body.classList.add('theme-orange');
+        document.querySelectorAll('[data-theme]').forEach(btn => {
+          btn.classList.toggle('active', btn.dataset.theme === theme);
+        });
+        try { localStorage.setItem('sci_theme', theme); } catch (e) {}
+      };
+      window.toggleLargeText = function(force) {
+        const isLarge = typeof force === 'boolean'
+          ? document.body.classList.toggle('large-text', force)
+          : document.body.classList.toggle('large-text');
+        const btn = document.getElementById('fontToggleBtn');
+        if (btn) {
+          btn.classList.toggle('active', isLarge);
+          btn.innerText = isLarge ? '🔍 恢復標準字級' : '🔍 切換投影大字模式';
+        }
+        try { localStorage.setItem('sci_large_text', isLarge ? '1' : '0'); } catch (e) {}
+      };
+      window.toggleFalling = function(force) {
+        const isOff = typeof force === 'boolean'
+          ? document.body.classList.toggle('no-falling', force)
+          : document.body.classList.toggle('no-falling');
+        const btn = document.getElementById('fallingToggleBtn');
+        if (btn) {
+          btn.classList.toggle('active', !isOff);
+          btn.innerText = isOff ? '🌸 開啟飄落特效' : '🌸 關閉飄落特效';
+        }
+        try { localStorage.setItem('sci_no_falling', isOff ? '1' : '0'); } catch (e) {}
+      };
+      try {
+        const t = localStorage.getItem('sci_theme');
+        if (t) window.setTheme(t);
+        if (localStorage.getItem('sci_large_text') === '1') window.toggleLargeText(true);
+        if (localStorage.getItem('sci_no_falling') === '1') window.toggleFalling(true);
+      } catch (e) {}
+    })();
+
+    function initQuiz(quizData) {
+      const container = document.getElementById('quizContainer');
+      const scoreEl = document.getElementById('quizScore');
+      if (!container) return;
+      const answers = {};
+      function updateScore() {
+        const done = Object.keys(answers).length;
+        let ok = 0;
+        for (const k in answers) if (answers[k] === quizData[k].ans) ok++;
+        scoreEl.textContent = `作答進度：${done} / ${quizData.length} 題 ｜ 答對：${ok} 題`;
+      }
+      function render() {
+        container.innerHTML = '';
+        quizData.forEach((item, idx) => {
+          const div = document.createElement('div');
+          div.className = 'quiz-item';
+          div.id = `q-item-${idx}`;
+          const opts = item.options.map((o, oi) => `<button class="opt-btn" data-q="${idx}" data-o="${oi}">${o}</button>`).join('');
+          div.innerHTML = `<div class="quiz-q">${idx + 1}. ${item.q}</div><div class="quiz-options">${opts}</div><div class="quiz-feedback" id="q-fb-${idx}"></div>`;
+          container.appendChild(div);
+        });
+        container.querySelectorAll('.opt-btn').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const qi = Number(btn.dataset.q), oi = Number(btn.dataset.o);
+            if (answers[qi] !== undefined) return;
+            answers[qi] = oi;
+            const item = quizData[qi];
+            document.getElementById(`q-item-${qi}`).querySelectorAll('.opt-btn').forEach((b, i) => {
+              b.disabled = true;
+              if (i === item.ans) b.classList.add('correct');
+              else if (i === oi) b.classList.add('wrong');
+            });
+            const fb = document.getElementById(`q-fb-${qi}`);
+            const right = oi === item.ans;
+            fb.className = `quiz-feedback show ${right ? 'ok' : 'err'}`;
+            fb.innerHTML = `${right ? '✅ 答對了！' : '❌ 答錯了，正確答案為 ' + item.options[item.ans]}<br><strong>觀念解析：</strong>${item.exp}`;
+            updateScore();
+          });
+        });
+        updateScore();
+      }
+      window.filterWrongOnly = () => quizData.forEach((item, idx) => {
+        const el = document.getElementById(`q-item-${idx}`);
+        el.style.display = (answers[idx] !== undefined && answers[idx] !== item.ans) ? 'block' : 'none';
+      });
+      window.showAllQuiz = () => quizData.forEach((_, idx) => {
+        document.getElementById(`q-item-${idx}`).style.display = 'block';
+      });
+      window.resetQuiz = () => { for (const k in answers) delete answers[k]; render(); };
+      render();
+    }
+
+    const pageQuiz = [{"q": "1 公克的某物質溫度上升 1°C 所需的熱量稱為？", "options": ["(A) 熱量", "(B) 比熱", "(C) 溫度", "(D) 熱傳導"], "ans": 1, "exp": "比熱（S）定義為 1 公克物質上升或下降 1°C 所需吸收或放出的熱量。"}, {"q": "質量相同的甲、乙兩物質，若甲的比熱較小，代表甲在加熱與冷卻時的物理意義為？", "options": ["(A) 吸熱慢、難升溫", "(B) 升溫快、降溫也快", "(C) 升溫快、降溫慢", "(D) 溫度永遠較低"], "ans": 1, "exp": "比熱小代表改變 1°C 所需熱量少，因此吸收相同熱量升溫快，散失相同熱量降溫也快。"}, {"q": "因為陸地與海洋比熱不同，海邊「白天」通常吹的是什麼風？", "options": ["(A) 陸風", "(B) 海風", "(C) 焚風", "(D) 山風"], "ans": 1, "exp": "白天陸地比熱小升溫快、熱空氣上升成低氣壓，冷空氣由海洋吹向陸地形成海風。"}, {"q": "將 200 公克、20°C 的冷水加熱至 70°C，水共吸收了多少卡的熱量？（水的比熱 = 1 cal/g·°C）", "options": ["(A) 4,000 卡", "(B) 10,000 卡", "(C) 14,000 卡", "(D) 20,000 卡"], "ans": 1, "exp": "H ＝ m × S × ΔT ＝ 200 × 1 × (70 － 20) ＝ 10,000 卡（10 大卡）。"}, {"q": "將 100 g、80°C 的熱水與 100 g、20°C 的冷水混合，若不計熱量散失，熱平衡後的末溫為？", "options": ["(A) 40°C", "(B) 50°C", "(C) 60°C", "(D) 70°C"], "ans": 1, "exp": "等質量的冷熱水混合且無散失，平衡溫度恰為兩者平均：(80 ＋ 20) ÷ 2 ＝ 50°C。"}, {"q": "當液態物質轉變為氣態（如水蒸發或酒精揮發）時，能量變化為何？", "options": ["(A) 吸熱", "(B) 放熱", "(C) 不吸熱也不放熱", "(D) 先放熱再吸熱"], "ans": 0, "exp": "液態變氣態需吸收能量打破分子間引力，屬於吸熱過程。"}, {"q": "在平地 1 大氣壓下純水沸點為 100°C，若在高山上煮開水，其沸點可能為？", "options": ["(A) 110°C", "(B) 100°C", "(C) 85°C", "(D) 無法煮沸"], "ans": 2, "exp": "高山大氣壓力較低，液體沸點隨氣壓降低而下降，故可能在約 85°C～90°C 即沸騰。"}, {"q": "一般液體進行「蒸發」作用時的溫度條件為？", "options": ["(A) 僅限沸點", "(B) 僅限熔點", "(C) 必須高於 50°C", "(D) 任何溫度皆可發生"], "ans": 3, "exp": "蒸發發生在液體表面，任何溫度皆可進行（溫度越高、表面積越大、通風越好蒸發越快）。"}, {"q": "保溫瓶構造中，內膽夾層抽成「真空」主要是為了防止哪兩種熱傳播方式？", "options": ["(A) 傳導與對流", "(B) 對流與輻射", "(C) 傳導與輻射", "(D) 只防止輻射"], "ans": 0, "exp": "傳導與對流皆須仰賴介質，真空夾層可有效阻絕傳導與對流；內壁鍍銀才是為了反射減少輻射。"}, {"q": "夏天穿白色衣服比黑色衣服涼爽，主要是因為白色表面對太陽的熱輻射具有什麼特性？", "options": ["(A) 容易吸收輻射熱", "(B) 容易反射、不易吸收輻射熱", "(C) 導熱係數極高", "(D) 促進空氣對流"], "ans": 1, "exp": "淺色光滑表面不易吸收輻射熱（反射率高），因此在大太陽下較不容易升溫。"}];
+    initQuiz(pageQuiz);
+
+    function calcHeat() {
+      const c = Number(document.getElementById('cInput').value) || 0;
+      const f = c * 9 / 5 + 32;
+      const m = Math.max(0, Number(document.getElementById('hMass').value) || 0);
+      const s = Number(document.getElementById('hSpec').value);
+      const dt = Number(document.getElementById('hDt').value) || 0;
+      const H = m * s * dt;
+      document.getElementById('heatResult').innerHTML =
+        `🌡️ <strong>溫標換算：</strong>${c}°C ＝ <strong>${f.toFixed(1)}°F</strong><br>`
+        + `🔥 <strong>熱量計算（H = mSΔT）：</strong>${m} × ${s} × ${dt} ＝ <span class="highlight">${H.toFixed(1)} 卡（cal）</span>（約 ${(H/1000).toFixed(2)} 大卡）<br>`
+        + `💡 若要讓同質量的水上升同樣 ${dt}°C，需耗熱 <strong>${(m * 1 * dt).toFixed(1)} 卡</strong>（可看出比熱越大越難升溫！）。`;
+    }
+    calcHeat();
+  
+  </script>
+</body>
+</html>
